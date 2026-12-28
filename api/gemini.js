@@ -4,11 +4,37 @@
    모델별 TPM: openai/gpt-oss-120b 8K, qwen/qwen3.6-27b 6K, llama-3.1-8b 6K */
 export const config = { runtime: 'edge' };
 
-const GROQ_MODELS = [
-  'llama-3.1-8b-instant',      /* 메인: TPM 6K이지만 경량 → 빠름, 안정적 */
-  'openai/gpt-oss-120b',       /* 폴백1: 고품질, TPM 8K */
-  'qwen/qwen3.6-27b',          /* 폴백2: 한국어 우수, TPM 6K */
+/* [v2.254] 모델 자동 선택 — 하드코딩 모델이 계정/시점에 따라 없을 수 있음(404 "model does not exist")
+   → Groq /models 로 실제 사용 가능한 모델을 조회해 선호 순서대로 시도. 조회 실패 시 아래 목록 사용 */
+const PREFERRED_MODELS = [
+  'llama-3.3-70b-versatile',   /* 한국어 우수, 범용 */
+  'llama-3.1-8b-instant',      /* 경량·빠름 */
+  'openai/gpt-oss-20b',
+  'openai/gpt-oss-120b',
+  'qwen/qwen3-32b',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
 ];
+const NON_CHAT = /whisper|guard|tts|playai|orpheus|embed|safeguard|transcri|speech/i;
+let _modelCache = { key: '', at: 0, list: null };
+
+async function getModels(apiKey) {
+  const now = Date.now();
+  if (_modelCache.list && _modelCache.key === apiKey && now - _modelCache.at < 600000) return _modelCache.list;
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { 'Authorization': `Bearer ${apiKey}` } });
+    if (r.ok) {
+      const j = await r.json();
+      const ids = (j.data || []).filter(m => m.active !== false).map(m => m.id).filter(id => id && !NON_CHAT.test(id));
+      if (ids.length) {
+        const ordered = PREFERRED_MODELS.filter(m => ids.includes(m));
+        ids.forEach(id => { if (!ordered.includes(id) && ordered.length < 8) ordered.push(id); });
+        _modelCache = { key: apiKey, at: now, list: ordered };
+        return ordered;
+      }
+    }
+  } catch (e) { /* 조회 실패 → 기본 목록 */ }
+  return PREFERRED_MODELS;
+}
 
 const MAX_TOKENS = 5500;       /* 안전 마진 (TPM 6K의 91%) */
 
@@ -147,7 +173,8 @@ export default async function handler(req) {
     }
 
     let lastError = null;
-    for (const model of GROQ_MODELS) {
+    const modelList = await getModels(apiKey);
+    for (const model of modelList) {
       const { status, ok, json } = await callGroq(apiKey, messages, model);
       if (ok) {
         const text = json.choices?.[0]?.message?.content || '결과를 가져올 수 없습니다.';
@@ -172,12 +199,18 @@ export default async function handler(req) {
         lastError = `${model} 종료됨`;
         continue;
       }
+      /* [v2.254] 모델 없음/접근 불가(404·403) → 다음 모델 시도 (기존엔 그대로 오류 반환되던 문제) */
+      if (status === 404 || status === 403 || /does not exist|not have access|model_not_found|not found/i.test(json.error?.message || '')) {
+        lastError = `${model} 사용 불가`;
+        continue;
+      }
+      /* upstream 404가 '/api/gemini 404(미배포)'로 오인되지 않도록 502로 변환 */
       return new Response(JSON.stringify({ error: json.error?.message || 'Groq API 오류' }), {
-        status, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        status: status === 404 ? 502 : status, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
       });
     }
 
-    return new Response(JSON.stringify({ error: `잠시 후 재시도하세요. (${lastError || ''})` }), {
+    return new Response(JSON.stringify({ error: `사용 가능한 모델이 없거나 한도 초과입니다. 잠시 후 재시도하세요. (${lastError || ''})` }), {
       status: 429, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
     });
 
