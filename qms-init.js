@@ -87,10 +87,14 @@ function setupHotkeys(){
      2. 있으면 → 앱 진입 + 마지막 페이지로 이동
      3. 파일 캐시는 FM.get() 호출 시 자동 복원 (lazy loading)
      4. 없으면 → 로그인 화면 표시 */
+  /* [v2.256] 가상 admin 제거에 따른 잔여 세션 정리 — 이전 버전의 admin(id 0) 세션/비밀번호 저장값 폐기 */
+  sessionStorage.removeItem('qms_admin');
+  if(window.Auth&&Auth._loadAdminContact) Auth._loadAdminContact();
   const savedAuth = sessionStorage.getItem('qms_auth');
   if(savedAuth){
     try{
       const {cur, u} = JSON.parse(savedAuth);
+      if(!u||!u.id||u.username==='admin'&&u.id===0){ throw new Error('유효하지 않은 세션(레거시 admin)'); }
       /* [v2.394 수정] 복원 시 저장된 사용자 정보로 표시 (admin 하드코딩 제거) */
       Auth._cur = cur;
       Auth._u   = u;

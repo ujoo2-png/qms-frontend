@@ -194,8 +194,7 @@ const Auth={
 
   /* ── 로그인 처리 ──
      [v2.394] A2: SHA-256 해시 비교
-     - admin/admin1234: 시스템 계정 (항상 허용)
-     - 일반 사용자: DB.users에서 username 조회 후 password(해시) 비교 */
+     - [v2.256] 하드코딩 계정 없음 — DB.users에서 username 조회 후 password(해시) 비교 */
   async login(){
     const id=(document.getElementById('lid')?.value||'').trim();
     const pw=(document.getElementById('lpw')?.value||'').trim();
@@ -207,21 +206,7 @@ const Auth={
     if(!pw){if(ePw){ePw.textContent='비밀번호를 입력하세요.';ePw.style.display='block'}if(iPw)iPw.classList.add('err');ok=false;}
     else{if(ePw)ePw.style.display='none';if(iPw)iPw.classList.remove('err');}
     if(!ok)return;
-    /* [v2.394] admin 계정 하드코딩 복구 — SB 장애 시 비상 접근 보장 */
-    if(id==='admin'){
-      const curHash=await H.sha256(pw);
-      const adminPwHash=await H.sha256('admin1234');
-      /* admin 비밀번호는 sessionStorage에 저장된 변경값 우선 적용 */
-      const savedAdmin=JSON.parse(sessionStorage.getItem('qms_admin')||'null');
-      const validHash=savedAdmin?.pwHash||adminPwHash;
-      if(curHash!==validHash){
-        if(ePw){ePw.textContent='비밀번호가 올바르지 않습니다.';ePw.style.display='block';}
-        if(iPw)iPw.classList.add('err');return;
-      }
-      const adminUser=savedAdmin?.info||{id:0,username:'admin',name:'시스템관리자',role:'admin',department:'IT팀',email:'admin@company.com'};
-      this._doLoginSuccess(adminUser);
-      return;
-    }
+    /* [v2.256] 하드코딩 가상 관리자(admin) 로그인 분기 제거 — 모든 계정은 DB(users) 조회로만 인증 */
     /* 일반 사용자: SB DB 조회 */
     if(!DB.users||DB.users.length===0) DB.users=await SB.getUsers();
     const user=DB.users.find(u=>u.username===id);
@@ -454,7 +439,7 @@ const Auth={
     const chk=async function(){
       try{
         const u=self._u;
-        if(!u||!u.id||!_sb) return;            /* 내장 관리자(id 0)·미로그인 제외 */
+        if(!u||!u.id||!_sb) return;            /* 미로그인·id 없는 세션 제외 */
         const r=await _sb.from('users').select('*').eq('id',u.id).maybeSingle();
         if(r.error) return;
         let gone=false;
@@ -565,11 +550,6 @@ const Auth={
     const name=(document.getElementById('findIdName')?.value||'').trim();
     const email=(document.getElementById('findIdEmail')?.value||'').trim();
     if(!name||!email){Toast.show('이름과 이메일을 입력하세요.','warn');return}
-    /* admin 계정 */
-    if(name==='시스템관리자'&&email.includes('@')){
-      const r=document.getElementById('findIdResult'),fi=document.getElementById('foundId');
-      if(fi)fi.textContent='admin';if(r)r.style.display='block';return;
-    }
     /* [v2.109] DB.users 항상 최신 재조회 + trim/대소문자 무시 비교
        — RLS 정책으로 비로그인 조회가 막힐 경우 콘솔에 원인 표시 */
     const users=await SB.getUsers();
@@ -606,10 +586,6 @@ const Auth={
     const id=(document.getElementById('fpId')?.value||'').trim();
     const email=(document.getElementById('fpEmail')?.value||'').trim();
     if(!id||!email){Toast.show('아이디와 이메일을 입력하세요.','warn');return}
-    /* admin 계정 */
-    if(id==='admin'){
-      Toast.show('관리자 계정은 비밀번호를 변경할 수 없습니다.','warn');return;
-    }
     /* DB.users 조회 */
     if(!DB.users||DB.users.length===0) DB.users=await SB.getUsers();
     const user=DB.users.find(u=>u.username===id&&(u.email||'')=== email);
@@ -623,23 +599,14 @@ const Auth={
 
   findPwStep2(){
     /* B2안: 코드 인증 없이 관리자 문의 안내 */
+    /* [v2.256] reset 이전에 요청자 ID를 담아 관리자 알림 저장(contactAdmin(true)) */
+    const _reqId=(document.getElementById('fpId')?.value||'').trim();
     this.resetFindPw();
     this.switchTab('login',document.querySelectorAll('.lo-tab')[0]);
-    /* contactAdmin 호출 */
-    setTimeout(()=>this.contactAdmin(),200);
+    setTimeout(()=>this.contactAdmin(true,_reqId),200);
   },
 
-  findPwStep2(){
-    const code=(document.getElementById('fpCode')?.value||'').trim();
-    const pw1=(document.getElementById('fpNewPw')?.value||'').trim();
-    const pw2=(document.getElementById('fpNewPw2')?.value||'').trim();
-    if(!code){Toast.show('인증 코드를 입력하세요.','warn');return}
-    if(code!=='123456'){Toast.show('인증 코드가 올바르지 않습니다.','err');return}
-    if(pw1.length<8){Toast.show('비밀번호는 8자 이상이어야 합니다.','warn');return}
-    if(pw1!==pw2){Toast.show('비밀번호가 일치하지 않습니다.','warn');return}
-    Toast.show('비밀번호가 변경되었습니다.','ok',5000);
-    this.resetFindPw();this.switchTab('login',document.querySelectorAll('.lo-tab')[0]);
-  },
+  /* [v2.256] 보안: 고정 인증코드('123456')로 '변경 완료'를 거짓 표시하던 중복 findPwStep2 삭제 — 위 B2안(관리자 문의)만 유지 */
 
   resetFindPw(){
     const s1=document.getElementById('fpStep1'),s2=document.getElementById('fpStep2');
@@ -647,10 +614,21 @@ const Auth={
     ['fpId','fpEmail','fpCode','fpNewPw','fpNewPw2'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   },
 
-  contactAdmin(fromPwFind=false){
+  /* [v2.256] 로그인 화면 '관리자 문의' 이메일 — 설정에 저장된 값 우선, 없으면 DB의 활성 관리자 이메일 */
+  async _loadAdminContact(){
+    try{
+      const span=document.getElementById('adminContactEmail'); if(!span) return;
+      const saved=localStorage.getItem('qms_admin_email');
+      if(saved){span.textContent=saved;return;}
+      const users=await SB.getUsers();
+      const adm=(users||[]).find(u=>u.role==='admin'&&u.active!==0&&u.email);
+      span.textContent=adm?adm.email:'관리자에게 직접 문의';
+    }catch(e){}
+  },
+  contactAdmin(fromPwFind=false,reqId=''){
     /* [v2.394] 비밀번호 찾기에서 호출 시 관리자 로그인 알림 저장 */
     if(fromPwFind){
-      const fpId=(document.getElementById('fpId')?.value||'').trim();
+      const fpId=reqId||(document.getElementById('fpId')?.value||'').trim();
       const req={type:'pw_reset',username:fpId,time:new Date().toLocaleString('ko-KR'),read:false};
       try{
         const arr=JSON.parse(localStorage.getItem('qms_admin_noti')||'[]');
@@ -658,7 +636,9 @@ const Auth={
         localStorage.setItem('qms_admin_noti',JSON.stringify(arr.slice(0,50)));
       }catch(e){}
     }
-    const adminEmail=localStorage.getItem('qms_admin_email')||(document.getElementById('adminContactEmail')?.textContent||'admin@company.com');
+    /* [v2.256] 가짜 기본 이메일(admin@company.com) 제거 — 설정값 → DB 관리자 이메일 → 안내문 순 */
+    const _spanTxt=document.getElementById('adminContactEmail')?.textContent||'';
+    const adminEmail=localStorage.getItem('qms_admin_email')||(_spanTxt.includes('@')?_spanTxt:'등록된 관리자 이메일이 없습니다. 관리자에게 직접 문의하세요.');
     const lo=document.getElementById('loginOv');
     let prev=document.getElementById('adminInqDlg');
     if(prev){prev.remove();return;}
@@ -670,7 +650,7 @@ const Auth={
       +'<div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:14px">시스템 관리자 문의</div>'
       +(fromPwFind?'<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400e;margin-bottom:12px">✅ 비밀번호 초기화 요청이 관리자에게 전달되었습니다.<br>관리자 로그인 시 알림이 표시됩니다.</div>':'')
       +'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;text-align:left;font-size:13px;line-height:2.2;color:#374151">'
-      +'📧 이메일: '+adminEmail+'<br>🕐 운영시간: 평일 09:00 ~ 18:00'
+      +'📧 이메일: '+H.e(adminEmail)+'<br>🕐 운영시간: 평일 09:00 ~ 18:00'
       +'</div>'
       +'<button onclick="document.getElementById(&quot;adminInqDlg&quot;).remove()" style="margin-top:16px;padding:9px 28px;background:var(--pri);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;width:100%">확인</button>'
       +'</div>';

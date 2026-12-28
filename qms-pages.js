@@ -30,7 +30,9 @@ async home(){
   const carO=DB.cars.filter(c=>c.status!=='완료').length;
   const unread=DB.mentions.filter(m=>!m.read).length;
   const today=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
-  const loginUser=DB.users.find(u=>u.username===(Auth._cur||'admin'))||{name:'관리자',username:'admin'};
+  /* [v2.256] 'admin' 하드코딩 폴백 제거 — 로그인 사용자(Auth._u) 기준, 없으면 중립 표기 */
+  const loginUser=DB.users.find(u=>u.username===(Auth._u&&Auth._u.username))||Auth._u||{name:'사용자',username:''};
+  if(!loginUser.name) loginUser.name=loginUser.username||'사용자';
 
   const cards=[
     {c:'mc-c1',icon:'📦',name:'기준정보',badge:0,
@@ -373,7 +375,7 @@ async _mentionReplySend(parentId){
    v2.255: 공용 키 보호 — 등록자/관리자 표시, 변경·삭제는 '등록자 승인 확인' 후에만 가능, 변경 이력 + 등록자/관리자 멘션 통보 ══ */
 _aiAdmins(){
   const l=(DB.users||[]).filter(u=>u.role==='admin'&&u.active!==0&&!u.deleted_at);
-  return [{username:'admin',label:'시스템관리자 (admin)'}].concat(l.map(u=>({username:u.username,label:(u.name||u.username)+' ('+u.username+')'})));
+  return l.map(u=>({username:u.username,label:(u.name||u.username)+' ('+u.username+')'})); /* [v2.256] 하드코딩 admin 항목 제거 */
 },
 _aiRegistrant(cfg){
   const by=cfg.registered_by||cfg.updated_by||'';
@@ -389,7 +391,7 @@ async _aiNotify(text,extraTo){
     const me=Auth._u||{};
     const cfg=await QmsAI.loadCfg();
     const set=new Set((extraTo||[]).filter(Boolean));
-    Pages._aiAdmins().forEach(a=>{if(a.username!=='admin')set.add(a.username);});
+    Pages._aiAdmins().forEach(a=>{set.add(a.username);});
     if(cfg.registered_by) set.add(cfg.registered_by);
     set.delete(me.username);
     const to_list=[...set];
@@ -612,22 +614,7 @@ async _changePw(){
   if(nw!==nw2){Toast.show('새 비밀번호가 일치하지 않습니다.','warn');return}
   const user=Auth._u;
   if(!user){Toast.show('로그인 정보를 찾을 수 없습니다.','err');return}
-  /* [v2.394] admin 비밀번호 변경 — sessionStorage 저장 */
-  if(user.username==='admin'){
-    const savedAdmin=JSON.parse(sessionStorage.getItem('qms_admin')||'null');
-    const curHash=await H.sha256(cur);
-    const defHash=await H.sha256('admin1234');
-    const validHash=savedAdmin?.pwHash||defHash;
-    if(curHash!==validHash){Toast.show('현재 비밀번호가 올바르지 않습니다.','err');return}
-    const newH=await H.sha256(nw);
-    const adminInfo={...user};
-    sessionStorage.setItem('qms_admin',JSON.stringify({pwHash:newH,info:adminInfo}));
-    Auth._u.password=newH;
-    sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u}));
-    ['sPwCur','sPwNew','sPwNew2'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-    Toast.show('관리자 비밀번호가 변경되었습니다.','ok');
-    return;
-  }
+  /* [v2.256] 가상 admin 세션 전용 비밀번호 변경 분기 제거 — 모든 계정은 DB 기준 */
   /* 일반 사용자 비밀번호 변경 */
   const curHash=await H.sha256(cur);
   if(curHash!==user.password){Toast.show('현재 비밀번호가 올바르지 않습니다.','err');return}
@@ -648,7 +635,8 @@ _profileEdit(){
   if(!user){
     try{ const s=sessionStorage.getItem('qms_auth'); user=s?JSON.parse(s).u:null; }catch(e){}
   }
-  if(!user) user={id:null,username:'admin',name:'시스템관리자',department:'IT팀',tel:'',email:'',role:'admin'};
+  /* [v2.256] 세션 없으면 가상 관리자(role:admin)를 만들지 않고 차단 */
+  if(!user){Toast.show('로그인 정보가 없습니다. 다시 로그인하세요.','err');return;}
   const roleMap={admin:'관리자',manager:'매니저',user:'사용자',viewer:'뷰어'};
   Modal.open({title:'👤 내 정보',size:'mmd',
     body:`<div style="text-align:center;margin-bottom:18px">
@@ -788,11 +776,9 @@ async _profileSave(userId, username){
   const today=H.today();
   const patch={name, department:g('pf_dept'), tel:g('pf_tel'), email, updated_at:today};
   if(pw) patch.password=await H.sha256(pw);
-  /* admin 계정은 DB에 없으므로 세션만 갱신 */
-  if(username==='admin'||!userId||userId==='null'){
-    if(Auth._u) Object.assign(Auth._u, patch);
-    sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u}));
-  } else {
+  /* [v2.256] 가상 admin 세션 전용 처리 제거 — 모든 계정은 DB(users)로만 수정 */
+  if(!userId||userId==='null'){Toast.show('사용자 정보를 찾을 수 없습니다. 다시 로그인하세요.','err');return;}
+  {
     const res=await SB.updateUser(userId,patch);
     if(!res.ok) return;
     /* 로컬 캐시 갱신 */
@@ -12548,7 +12534,7 @@ async settings(){
         <div class="ct" style="font-size:12px">📧 관리자 문의 이메일</div>
         <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
           <input class="fc" id="sAdminEmail" type="email"
-            placeholder="admin@company.com"
+            placeholder="name@company.com"
             value="${localStorage.getItem('qms_admin_email')||''}"
             style="font-size:12px;padding:5px 8px;flex:1">
           <button class="btn bpri bsm" onclick="Pages._saveAdminEmail()" style="font-size:12px">저장</button>
