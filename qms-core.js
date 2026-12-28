@@ -432,6 +432,7 @@ const Auth={
       };
       (function _startKeepalive(){
         Auth._startKeepalive();
+        if(window.QmsAI) QmsAI.start(); /* [v2.252] 챗봇 연결 상태 점검 시작 */
       })();
       /* [v2.394] 로그인 직후 멘션 배지 갱신 */
       setTimeout(()=>TopNav.updateMentionBadge(),500);
@@ -477,6 +478,13 @@ const Auth={
     if(!name){showErr('이름을 입력하세요.');return}
     if(!pw||pw.length<8){showErr('비밀번호는 8자 이상이어야 합니다.');return}
     if(pw!==pw2){showErr('비밀번호가 일치하지 않습니다.');return}
+    /* [v2.252] 부서/연락처/E-MAIL 필수 + 형식 검증 */
+    const suDept=g('suDept'),suTel=g('suTel'),suEmail=g('suEmail');
+    if(!suDept){showErr('부서명을 입력하세요.');return}
+    if(!suTel){showErr('연락처를 입력하세요.');return}
+    if(!/^[0-9+\-\s()]+$/.test(suTel)||suTel.replace(/\D/g,'').length<9){showErr('연락처 형식이 올바르지 않습니다. (숫자 9자리 이상, 예: 010-0000-0000)');return}
+    if(!suEmail){showErr('E-MAIL을 입력하세요.');return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail)){showErr('E-MAIL 형식이 올바르지 않습니다.');return}
     /* 중복 확인 */
     if(!DB.users||DB.users.length===0) DB.users=await SB.getUsers();
     if(id==='admin'||DB.users.some(u=>u.username===id)){
@@ -485,7 +493,7 @@ const Auth={
     const pwHash=await H.sha256(pw);
     const row={
       username:id, name,
-      department:g('suDept'), email:g('suEmail'), tel:g('suTel'),
+      department:suDept, email:suEmail, tel:suTel,
       password:pwHash,
       role:'user',
       active:0,          /* 관리자 승인 전: 비활성 */
@@ -2505,6 +2513,78 @@ _deactivateUser(id){
   }
 }
 
+/* ══════════════════════════════════════════════════════════
+   [v2.252] QmsAI — 챗봇(Groq) 연결 설정·상태 관리
+   - 키는 app_settings('ai_config')에 저장, 서버 환경변수 GROQ_API_KEY 우선
+   - 상태: ok(연결됨) / nokey(키 미등록) / nodeploy(API 미배포 404) / err / unknown
+   - 상단 #aiStatusChip 에 표시, 로그인 후 즉시 + 15분 주기 점검
+   ══════════════════════════════════════════════════════════ */
+const QmsAI={
+  KEY:'ai_config', _cfg:null, _status:'unknown', _msg:'', _timer:null, _started:false,
+  async loadCfg(force){
+    if(this._cfg&&!force) return this._cfg;
+    let v=null;
+    try{v=await SB.getAppSetting(this.KEY);}catch(e){}
+    try{if(typeof v==='string') v=JSON.parse(v);}catch(e){v=null;}
+    this._cfg=(v&&typeof v==='object')?v:{};
+    return this._cfg;
+  },
+  key(){return (this._cfg&&this._cfg.apiKey)||'';},
+  async saveCfg(cfg){
+    const r=await SB.saveAppSetting(this.KEY,JSON.stringify(cfg));
+    if(r&&r.ok) this._cfg=cfg;
+    return r;
+  },
+  statusInfo(){
+    const m={
+      ok:{icon:'🟢',label:'연결됨',bg:'#ecfdf5',bd:'#a7f3d0'},
+      nokey:{icon:'🟡',label:'키 미등록',bg:'#fffbeb',bd:'#fde68a'},
+      nodeploy:{icon:'🔴',label:'API 미배포(404)',bg:'#fef2f2',bd:'#fecaca'},
+      err:{icon:'🔴',label:'연결 오류',bg:'#fef2f2',bd:'#fecaca'},
+      unknown:{icon:'⚪',label:'확인중',bg:'#f1f5f9',bd:'#e2e8f0'},
+    };
+    return m[this._status]||m.unknown;
+  },
+  _render(){
+    const el=document.getElementById('aiStatusChip'); if(!el) return;
+    const st=this.statusInfo();
+    el.textContent=st.icon+' 챗봇 '+st.label;
+    el.title='챗봇 연결 상태: '+st.label+(this._msg?'\n'+this._msg:'')+'\n클릭: '+(Auth._u?.role==='admin'?'설정 > 챗봇 연결':'상태 확인');
+  },
+  async check(test){
+    try{
+      const res=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ping:true,test:!!test,apiKey:this.key()})});
+      if(res.status===404){this._status='nodeploy';this._msg='/api/gemini 함수가 배포되지 않았습니다. GitHub의 api/gemini.js 및 Vercel Functions를 확인하세요.';}
+      else{
+        let j=null;try{j=await res.json();}catch(e){}
+        if(!j){this._status='err';this._msg='응답 형식 오류 (HTTP '+res.status+')';}
+        else if(!j.configured){this._status='nokey';this._msg='API 키가 등록되지 않았습니다.';}
+        else if(test&&j.verified===false){this._status='err';this._msg='키 검증 실패: '+(j.error||'유효하지 않은 키');}
+        else{this._status='ok';this._msg=(j.source==='env'?'서버 환경변수 키 사용':'DB 등록 키 사용')+(test&&j.verified?' · 키 검증 완료':'');}
+      }
+    }catch(e){this._status='err';this._msg='서버 연결 실패: '+e.message;}
+    this._render();
+    return this._status;
+  },
+  chipClick(){
+    if(Auth._u?.role==='admin'){
+      Nav.go('settings');
+      setTimeout(function(){const b=document.querySelector('.stab-btn[data-tab="aiconn"]');if(b)b.click();},400);
+    }else{
+      Toast.show('챗봇 상태: '+this.statusInfo().label+(this._msg?' — '+this._msg:''),'info',4000);
+    }
+  },
+  async start(){
+    if(this._started){this._render();return;}
+    this._started=true;
+    await this.loadCfg();
+    await this.check(true);
+    this._timer=setInterval(()=>{this.check(true);},15*60*1000);
+  },
+};
+window.QmsAI=QmsAI;
+
 /* ════════════════════════════════════════════════════════════
    GeminiAI — Gemini 2.0 Flash AI 분석 모듈 [v2.168]
    - /api/gemini (Vercel Edge Function) 통해 안전하게 호출
@@ -2563,7 +2643,7 @@ const GeminiAI={
       const res=await fetch(this._ENDPOINT,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({prompt, data, mode}),
+        body:JSON.stringify({prompt, data, mode, apiKey:(window.QmsAI?QmsAI.key():'')}), /* [v2.252] DB 등록 키 전달 */
       });
       const json=await res.json();
       if(!res.ok||json.error){
@@ -2986,6 +3066,7 @@ ISO 9001, SPC, MSA, 8D, FMEA 등 제조업 품질관리 전문가입니다.
           messages: this._history,
           systemOverride: systemContent,
           mode: 'chat',
+          apiKey: (window.QmsAI?QmsAI.key():''), /* [v2.252] DB 등록 키 전달 */
         }),
       });
       const json = await res.json();

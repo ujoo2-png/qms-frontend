@@ -61,15 +61,28 @@ export default async function handler(req) {
   }
   if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
 
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
-    return new Response(JSON.stringify({ error: 'GROQ_API_KEY 미설정.' }), {
-      status: 500, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
-  }
-
   try {
+    /* [v2.252] 키 결정: 서버 환경변수 우선 → 없으면 DB 등록 키(요청 body.apiKey) 사용 */
     const body = await req.json();
+    const envKey = process.env.GROQ_API_KEY;
+    const apiKey = envKey || (typeof body.apiKey === 'string' ? body.apiKey.trim() : '');
+    const J = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+
+    /* [v2.252] 연결 상태 점검(ping) — 토큰 소모 없음. test=true 이면 Groq /models 로 키 유효성 검증 */
+    if (body.ping) {
+      const out = { ok: true, configured: !!apiKey, source: envKey ? 'env' : (apiKey ? 'client' : 'none') };
+      if (apiKey && body.test) {
+        try {
+          const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { 'Authorization': `Bearer ${apiKey}` } });
+          out.verified = r.ok;
+          if (!r.ok) out.error = r.status === 401 ? '키가 유효하지 않습니다(401)' : `Groq 응답 ${r.status}`;
+        } catch (e) { out.verified = false; out.error = e.message; }
+      }
+      return new Response(JSON.stringify(out), { status: 200, headers: J });
+    }
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: 'AI 키 미설정. 설정 > 챗봇 연결에서 등록하세요.' }), { status: 500, headers: J });
+    }
     const { prompt, data, mode, messages: chatMessages, systemOverride } = body;
     const requestTime = new Date().toISOString();
 

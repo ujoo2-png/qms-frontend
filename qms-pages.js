@@ -369,6 +369,65 @@ async _mentionReplySend(parentId){
   if(Array.isArray(fresh)) DB.mentions=fresh;
   Pages._mentionRefresh();
 },
+/* ══ [v2.252] 챗봇(Groq AI) 연결 설정 — 설정 > 챗봇 연결 탭 ══ */
+async _aiCfgRender(){
+  const el=document.getElementById('aiConnBody'); if(!el) return;
+  if(Auth._u?.role!=='admin'){el.innerHTML='<div class="es"><div>관리자만 접근 가능합니다.</div></div>';return;}
+  const cfg=await QmsAI.loadCfg(true);
+  const key=cfg.apiKey||'';
+  const masked=key?(key.slice(0,4)+'••••••••'+key.slice(-4)):'미등록';
+  const st=QmsAI.statusInfo();
+  el.innerHTML=`<div class="card" style="margin-bottom:14px">
+    <div class="ch"><div class="ct">🤖 챗봇(AI) 연결 설정</div></div>
+    <div style="padding:14px 16px;font-size:12px;line-height:1.7">
+      <div style="background:${st.bg};border:1px solid ${st.bd};border-radius:8px;padding:10px 12px;margin-bottom:12px">
+        <b>현재 상태: ${st.icon} ${st.label}</b>${QmsAI._msg?`<div style="color:var(--tm);margin-top:2px">${H.e(QmsAI._msg)}</div>`:''}
+        <div style="color:var(--tm);margin-top:2px">등록된 키(DB): ${H.e(masked)} · 서버 환경변수 GROQ_API_KEY가 있으면 그 값이 우선 사용됩니다.</div>
+      </div>
+      <label style="display:block;font-weight:800;color:#dc2626;margin-bottom:4px">API Key (Groq) <span style="color:#dc2626">*</span></label>
+      <input class="fc" id="aiCfgKey" type="password" autocomplete="off" placeholder="gsk_로 시작하는 키 입력 (비워두면 기존 키 유지)" style="width:100%;max-width:520px">
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn bpri bsm" onclick="Pages._aiCfgSave()">💾 저장</button>
+        <button class="btn bsm bout" onclick="Pages._aiCfgTest()">🔌 연결 테스트</button>
+        <button class="btn bsm berr" onclick="Pages._aiCfgClear()">🗑️ 키 삭제</button>
+      </div>
+      <div style="margin-top:12px;color:var(--tm)">
+        ① <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> 에서 무료 키 발급 → ② 위에 붙여넣기 → ③ 저장 후 상단 🤖 상태가 <b>연결됨</b>으로 바뀌면 완료.<br>
+        ⚠️ DB(app_settings)에 저장된 키는 로그인한 사용자 브라우저에서 조회 가능합니다. 보안이 중요하면 Vercel 환경변수 GROQ_API_KEY 사용을 권장합니다.
+      </div>
+    </div></div>`;
+},
+async _aiCfgSave(){
+  if(Auth._u?.role!=='admin'){Toast.show('관리자만 가능합니다.','err');return;}
+  const inp=document.getElementById('aiCfgKey');
+  const key=(inp?.value||'').trim();
+  if(!key){Toast.show('새 키를 입력하세요. (기존 키 유지하려면 저장 불필요)','warn');return;}
+  if(!/^gsk_[A-Za-z0-9]{20,}$/.test(key)){Toast.show('Groq 키 형식이 아닙니다. gsk_ 로 시작하는 키를 입력하세요.','err');return;}
+  const cfg={...(await QmsAI.loadCfg()),apiKey:key,provider:'groq',updated_at:new Date().toISOString(),updated_by:Auth._u?.username||''};
+  const r=await QmsAI.saveCfg(cfg);
+  if(!r||!r.ok){Toast.show('저장 실패: app_settings 테이블/권한(RLS)을 확인하세요.','err');return;}
+  Toast.show('키가 저장되었습니다. 연결 테스트 중…','ok');
+  await QmsAI.check(true);
+  Pages._aiCfgRender();
+},
+async _aiCfgTest(){
+  Toast.show('연결 테스트 중…','info');
+  await QmsAI.loadCfg(true);
+  await QmsAI.check(true);
+  Pages._aiCfgRender();
+  const st=QmsAI.statusInfo();
+  Toast.show(st.icon+' '+st.label+(QmsAI._msg?' — '+QmsAI._msg:''),QmsAI._status==='ok'?'ok':'warn',4000);
+},
+async _aiCfgClear(){
+  Modal.confirm({title:'키 삭제',msg:'DB에 저장된 챗봇 API 키를 삭제하시겠습니까?',danger:true,onOk:async()=>{
+    const cfg={...(await QmsAI.loadCfg()),apiKey:''};
+    const r=await QmsAI.saveCfg(cfg);
+    if(!r||!r.ok){Toast.show('삭제 실패','err');return;}
+    await QmsAI.check(true);
+    Pages._aiCfgRender();
+    Toast.show('키가 삭제되었습니다.','ok');
+  }});
+},
 async _approveUser(userId, username){
   if(Auth._u?.role!=='admin'){Toast.show('관리자만 승인 가능합니다.','err');return}
   const res=await SB.updateUser(userId,{active:1,pending:false,updated_at:H.today()});
@@ -385,10 +444,18 @@ async _rejectUser(userId, username){
   if(Auth._u?.role!=='admin'){Toast.show('관리자만 처리 가능합니다.','err');return}
   Modal.confirm({title:'가입 거절',msg:`"${username}" 가입 신청을 거절하고 계정을 삭제하시겠습니까?`,danger:true,
     onOk:async()=>{
-      await SB.deleteUser(userId);
-      DB.users=DB.users.filter(u=>u.id!==userId);
+      /* [v2.252 근본수정] 삭제 결과 검증 + DB 재조회 + 사용자관리 탭 유지
+         원인: getUsers가 deleted_at 미필터 → 거절 후 settings() 재조회 시 다시 노출 */
+      const res=await SB.deleteUser(userId);
+      if(!res||!res.ok) return;
+      DB.users=DB.users.filter(u=>Number(u.id)!==Number(userId));
       Toast.show(`${username} 가입 신청이 거절되었습니다.`,'ok');
-      Pages.settings();
+      try{const fresh=await SB.getUsers();if(Array.isArray(fresh)&&fresh.length)DB.users=fresh;}catch(e){}
+      await Pages.settings();
+      setTimeout(function(){
+        const btn=document.querySelector('.stab-btn[data-tab="usermgmt"]');
+        if(btn&&!btn.disabled) btn.click();
+      },200);
     }
   });
 },
@@ -12058,6 +12125,7 @@ async settings(){
     if(tab==='sbdash') setTimeout(()=>Pages._renderSbDash(),0);
     if(tab==='aidash') setTimeout(()=>Pages._renderAiDash(),0);
     if(tab==='codemgmt') { setTimeout(()=>{Pages._renderCodeMgmt();Pages._renderDocStd();},0); }
+    if(tab==='aiconn') setTimeout(()=>Pages._aiCfgRender(),0); /* [v2.252] 챗봇 연결 탭 */
   };
 
   const MENU_GROUPS=[
@@ -12267,7 +12335,8 @@ async settings(){
       onclick="renderTab('aidash')"
       style="border-radius:8px">🤖 AI 대시보드</button>
     <button class="btn stab-btn ${isAdmin?'':'bout'}" data-tab="codemgmt" onclick="${isAdmin?`renderTab('codemgmt')`:`Toast.show('관리자만 접근 가능합니다.','warn')`}" style="border-radius:8px;${isAdmin?'':'opacity:.5;cursor:not-allowed'}">&#128203; 코드 관리${isAdmin?'':' 🔒'}</button>
-    <!-- [v2.238] 표준분류 관리 탭 -->
+    <!-- [v2.252] 챗봇 연결 탭 -->
+    <button class="btn stab-btn ${isAdmin?'':'bout'}" data-tab="aiconn" onclick="${isAdmin?`renderTab('aiconn')`:`Toast.show('관리자만 접근 가능합니다.','warn')`}" style="border-radius:8px;${isAdmin?'':'opacity:.5;cursor:not-allowed'}">🔗 챗봇 연결${isAdmin?'':' 🔒'}</button>
   </div>
 
   <!-- 일반 설정 탭 -->
@@ -12379,6 +12448,11 @@ async settings(){
         🔄 탭 클릭 시 자동으로 로딩됩니다.
       </div>
     </div>
+  </div>
+
+  <!-- [v2.252] 챗봇 연결 탭 -->
+  <div class="stab-pane" data-tab="aiconn" style="display:none">
+    <div id="aiConnBody"><div class="es"><div class="es-icon">🔗</div><div>탭을 클릭하세요</div></div></div>
   </div>
 
   <!-- 코드 관리 탭 [v2.65] -->

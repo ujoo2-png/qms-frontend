@@ -371,7 +371,11 @@ const SB={
     /* [v2.394] _sbFetchAll: 1000건 제한 해제 */
     const data=await this._sbFetchAll('users','id',true);
     if(data===null){console.warn('[SB] users 조회 실패');return [];}
-    return data;
+    /* [v2.252 근본수정] 소프트삭제(deleted_at) 계정 제외
+       원인: users만 deleted_at 필터가 없어 삭제/거절 후 재조회 시 계속 목록에 노출,
+             삭제된 계정으로 로그인도 가능했음.
+       방식: 서버필터(.is) 대신 클라이언트 필터 — deleted_at 컬럼이 없는 DB에서도 안전 */
+    return data.filter(u=>!u.deleted_at);
   },
   async addUser(row){
     if(!_sb){const id=Math.max(0,...DB.users.map(u=>u.id))+1;DB.users.push({id,...row,updated_at:null});return{ok:true,id};}
@@ -392,8 +396,11 @@ const SB={
   /* [v2.396.1 버그수정] deleteUser: error 변수 미정의 수정 → _softDelete 결과로 판단 */
   async deleteUser(id){
     if(!_sb){DB.users=DB.users.filter(u=>Number(u.id)!==Number(id));return{ok:true};}
-    const res=await SB._softDelete('users', [id]);
-    if(!res.ok){Toast.show('삭제 실패: '+(res.msg||'알 수 없는 오류'),'err');return{ok:false};}
+    /* [v2.252] 삭제 반영 행 수 검증 — RLS로 0행 갱신돼도 오류가 없어 '성공'으로 오인되던 문제 방지 */
+    const {data:delRows,error:delErr}=await _sb.from('users')
+      .update({deleted_at:new Date().toISOString()}).eq('id',id).select('id');
+    if(delErr){Toast.show('삭제 실패: '+delErr.message,'err');return{ok:false};}
+    if(!delRows||delRows.length===0){Toast.show('삭제 실패: 대상 없음 또는 권한(RLS) 제한','err');return{ok:false};}
     DB.users=DB.users.filter(u=>Number(u.id)!==Number(id));
     return{ok:true};
   },
@@ -1268,8 +1275,10 @@ const SB={
   /* [v2.65] ── MSA ────────────────────────────────────── */
   async getMsa(){
     if(!_sb) return DB.msa;
+    /* [v2.252] msa_studies 테이블 미생성 시 404 반복 호출 방지 — 실패 후 10분간 재조회 생략 */
+    if(SB._msaFailAt && (Date.now()-SB._msaFailAt)<600000) return DB.msa;
     const data=await this._sbFetchAll('msa_studies','id',true,q=>q.is('deleted_at',null));
-    if(data===null) return DB.msa;
+    if(data===null){SB._msaFailAt=Date.now();return DB.msa;}
     DB.msa=data; return data;
   },
   async addMsa(row){

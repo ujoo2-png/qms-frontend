@@ -131,7 +131,7 @@ function setupHotkeys(){
         /* [v2.236] Auto Workflow 스케줄러 시작 */
         setTimeout(()=>{ if(window.QmsWorkflow) QmsWorkflow.startScheduler(); }, 3000);
         /* [v2.244] 세션 복원 시에도 keepalive 재시작 (로그인 버튼 없이 재방문 시 누락됐던 문제) */
-        setTimeout(()=>{ if(window.Auth) Auth._startKeepalive(); }, 2500);
+        setTimeout(()=>{ if(window.Auth) Auth._startKeepalive(); if(window.QmsAI) QmsAI.start(); }, 2500); /* [v2.252] 챗봇 상태 점검 */
         /* [v2.65] 세션 복원 후 Magic Indicator 초기화 */
         setTimeout(()=>{ if(typeof TopNav!=='undefined') TopNav._initIndicator(); }, 200);
         if(savedPage !== 'home'){
