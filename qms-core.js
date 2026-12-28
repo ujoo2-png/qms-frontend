@@ -433,12 +433,53 @@ const Auth={
       (function _startKeepalive(){
         Auth._startKeepalive();
         if(window.QmsAI) QmsAI.start(); /* [v2.252] 챗봇 연결 상태 점검 시작 */
+        Auth._startSessionGuard(); /* [v2.253] 삭제 계정 자동 로그아웃 */
       })();
       /* [v2.394] 로그인 직후 멘션 배지 갱신 */
       setTimeout(()=>TopNav.updateMentionBadge(),500);
     })();
   },
 
+  /* ── [v2.253] 세션 보호: 삭제/비활성/승인대기로 바뀐 계정은 5분 내 자동 로그아웃 ──
+     원인: 로그인 정보가 sessionStorage에 남아 있어 계정 삭제 후에도 접속이 유지됐음.
+     안전장치: 조회 오류·RLS로 행이 안 보이는 경우엔 판단 보류(오로그아웃 방지) */
+  _guardTimer:null,
+  _startSessionGuard(){
+    if(this._guardTimer) return;
+    const self=this;
+    const chk=async function(){
+      try{
+        const u=self._u;
+        if(!u||!u.id||!_sb) return;            /* 내장 관리자(id 0)·미로그인 제외 */
+        const r=await _sb.from('users').select('*').eq('id',u.id).maybeSingle();
+        if(r.error) return;
+        let gone=false;
+        if(!r.data){
+          const any=await _sb.from('users').select('id').limit(1);   /* 테이블 자체가 읽히는지 확인 */
+          if(any.error||!any.data||!any.data.length) return;
+          gone=true;
+        }else{
+          const d=r.data;
+          gone=!!d.deleted_at||d.active===0||d.pending===true;
+        }
+        if(gone) self._forceLogout('계정이 삭제/비활성화되어 로그아웃되었습니다.');
+      }catch(e){}
+    };
+    this._guardTimer=setInterval(chk,5*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden) chk();});
+    setTimeout(chk,3000);
+  },
+  _forceLogout(msg){
+    this._u=null;this._pwV=false;this._cur=null;
+    sessionStorage.removeItem('qms_auth');sessionStorage.removeItem('qms_page');
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('loginOv').style.display='';
+    document.getElementById('npOverlay')?.classList.add('hidden');
+    const li=document.getElementById('lid'),lp=document.getElementById('lpw');
+    if(li)li.value='';if(lp){lp.value='';lp.type='password';}
+    this.switchTab('login',document.querySelectorAll('.lo-tab')[0]);
+    Toast.show(msg||'로그아웃되었습니다.','warn',6000);
+  },
   logout(){
     /* [v2.102] 로그아웃 확인 팝업 */
     const self=this;
@@ -489,6 +530,10 @@ const Auth={
     if(!DB.users||DB.users.length===0) DB.users=await SB.getUsers();
     if(id==='admin'||DB.users.some(u=>u.username===id)){
       showErr(`아이디 "${id}"는 이미 사용 중입니다.`);return;
+    }
+    /* [v2.253] E-MAIL 중복 방지 */
+    if(DB.users.some(u=>(u.email||'').toLowerCase()===suEmail.toLowerCase())){
+      showErr('이미 등록된 E-MAIL입니다. 아이디/비밀번호 찾기를 이용하거나 관리자에게 문의하세요.');return;
     }
     const pwHash=await H.sha256(pw);
     const row={
@@ -2529,7 +2574,9 @@ const QmsAI={
     this._cfg=(v&&typeof v==='object')?v:{};
     return this._cfg;
   },
-  key(){return (this._cfg&&this._cfg.apiKey)||'';},
+  _serverKey:false,
+  /* [v2.253] 서버(환경변수/서버DB)가 키를 보유하면 브라우저는 키를 보내지 않음 */
+  key(){ if(this._serverKey) return ''; return (this._cfg&&this._cfg.apiKey)||''; },
   async saveCfg(cfg){
     const r=await SB.saveAppSetting(this.KEY,JSON.stringify(cfg));
     if(r&&r.ok) this._cfg=cfg;
@@ -2551,17 +2598,35 @@ const QmsAI={
     el.textContent=st.icon+' 챗봇 '+st.label;
     el.title='챗봇 연결 상태: '+st.label+(this._msg?'\n'+this._msg:'')+'\n클릭: '+(Auth._u?.role==='admin'?'설정 > 챗봇 연결':'상태 확인');
   },
+  async _ping(apiKey,test){
+    const res=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ping:true,test:!!test,apiKey:apiKey||''})});
+    let j=null;try{j=await res.json();}catch(e){}
+    return {status:res.status,j};
+  },
+  _apply(j,test){
+    if(test&&j.verified===false){this._status='err';this._msg='키 검증 실패: '+(j.error||'유효하지 않은 키');return;}
+    this._status='ok';
+    const src={env:'서버 환경변수 키 사용',db:'서버가 DB 등록 키 사용',client:'DB 등록 키 사용(브라우저 전달)'}[j.source]||'키 사용';
+    this._msg=src+(test&&j.verified?' · 키 검증 완료':'');
+  },
   async check(test){
     try{
-      const res=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ping:true,test:!!test,apiKey:this.key()})});
-      if(res.status===404){this._status='nodeploy';this._msg='/api/gemini 함수가 배포되지 않았습니다. GitHub의 api/gemini.js 및 Vercel Functions를 확인하세요.';}
+      /* ① 서버 보유 키 확인(클라이언트 키 미전송) */
+      let r=await this._ping('',test);
+      if(r.status===404){this._status='nodeploy';this._serverKey=false;this._msg='/api/gemini 가 배포되지 않았습니다(404). Vercel Functions 확인 필요.';}
+      else if(!r.j){this._status='err';this._msg='응답 형식 오류 (HTTP '+r.status+')';}
+      else if(r.j.configured){this._serverKey=true;this._apply(r.j,test);}
       else{
-        let j=null;try{j=await res.json();}catch(e){}
-        if(!j){this._status='err';this._msg='응답 형식 오류 (HTTP '+res.status+')';}
-        else if(!j.configured){this._status='nokey';this._msg='API 키가 등록되지 않았습니다.';}
-        else if(test&&j.verified===false){this._status='err';this._msg='키 검증 실패: '+(j.error||'유효하지 않은 키');}
-        else{this._status='ok';this._msg=(j.source==='env'?'서버 환경변수 키 사용':'DB 등록 키 사용')+(test&&j.verified?' · 키 검증 완료':'');}
+        /* ② 서버에 키 없음 → DB(app_settings) 등록 키로 재시도 */
+        this._serverKey=false;
+        await this.loadCfg();
+        if(!this.key()){this._status='nokey';this._msg='API 키가 등록되지 않았습니다.';}
+        else{
+          const r2=await this._ping(this.key(),test);
+          if(!r2.j||!r2.j.configured){this._status='err';this._msg='응답 오류 (HTTP '+r2.status+')';}
+          else this._apply(r2.j,test);
+        }
       }
     }catch(e){this._status='err';this._msg='서버 연결 실패: '+e.message;}
     this._render();
@@ -2578,8 +2643,7 @@ const QmsAI={
   async start(){
     if(this._started){this._render();return;}
     this._started=true;
-    await this.loadCfg();
-    await this.check(true);
+    await this.check(true); /* [v2.253] 서버 키 우선 확인 → 필요 시에만 DB 키 로드 */
     this._timer=setInterval(()=>{this.check(true);},15*60*1000);
   },
 };

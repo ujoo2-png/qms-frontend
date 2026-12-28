@@ -43,6 +43,52 @@ const SB={
      CHUNK=1000으로 SB 기본 단위와 일치시켜 페이지네이션
      data.length < CHUNK 이면 마지막 페이지 → 종료 */
 
+  /* ══ [v2.253] 삭제 데이터의 고유값 점유 해제 + 아이디/문서번호 재사용 ══
+     원인: 소프트삭제(deleted_at / status='deleted')는 행을 남기므로 UNIQUE 제약(doc_master_doc_no_key,
+           users.username)이 삭제된 값도 계속 점유 → 같은 문서번호/아이디로 재등록 시 duplicate key 오류.
+     해결: ① 삭제 시 값을 '원본__del_ID'로 변경(점유 해제)  ② 이미 삭제돼 있던 기존 데이터는
+           재등록 시 충돌 감지 → 자동 해제 후 1회 재시도  ③ 복구 시 원래 값으로 되돌림(충돌 시 차단) */
+  _DEL_SUF:'__del_',
+  stripDel(v){return String(v==null?'':v).replace(/__del_\d+$/,'');},
+  async _freeDeleted(table,col,val,mode){
+    if(!_sb||!val) return 0;
+    let q=_sb.from(table).select('id,'+col).eq(col,val);
+    q=(mode==='status')?q.eq('status','deleted'):q.not('deleted_at','is',null);
+    const {data,error}=await q;
+    if(error||!data||!data.length) return 0;
+    let n=0;
+    for(const r of data){
+      const {error:e2}=await _sb.from(table).update({[col]:val+this._DEL_SUF+r.id}).eq('id',r.id);
+      if(e2) console.warn('[SB] 삭제값 해제 실패',table,r.id,e2.message); else n++;
+    }
+    return n;
+  },
+  _isDup(err){return !!err&&/duplicate|unique|23505/i.test((err.message||'')+(err.code||''));},
+  async _userSoftDelete(id){
+    const u=DB.users.find(x=>Number(x.id)===Number(id));
+    const now=new Date().toISOString();
+    const patch={deleted_at:now};
+    if(u&&u.username) patch.username=this.stripDel(u.username)+this._DEL_SUF+id;
+    let {data,error}=await _sb.from('users').update(patch).eq('id',id).select('id');
+    if(error&&patch.username){ /* 아이디 길이 제한 등 → 이름 변경 없이 재시도 */
+      ({data,error}=await _sb.from('users').update({deleted_at:now}).eq('id',id).select('id'));
+    }
+    if(error) return {ok:false,msg:error.message};
+    if(!data||!data.length) return {ok:false,msg:'대상 없음 또는 권한(RLS) 제한'};
+    return {ok:true};
+  },
+  async restoreUser(id){
+    if(!_sb) return {ok:true};
+    const {data:row,error}=await _sb.from('users').select('id,username').eq('id',id).single();
+    if(error||!row){Toast.show('복구 실패: 대상을 찾을 수 없습니다.','err');return{ok:false};}
+    const orig=this.stripDel(row.username);
+    const {data:dup}=await _sb.from('users').select('id').eq('username',orig).is('deleted_at',null).neq('id',id).limit(1);
+    if(dup&&dup.length){Toast.show('복구 불가: 아이디 "'+orig+'"를 이미 다른 사용자가 사용 중입니다.','err',5000);return{ok:false};}
+    const {error:e2}=await _sb.from('users').update({deleted_at:null,username:orig}).eq('id',id);
+    if(e2){Toast.show('복구 실패: '+e2.message,'err');return{ok:false};}
+    return{ok:true};
+  },
+
   /* ── 소프트 삭제 공통 헬퍼 [v2.394] ──
      실제 삭제 대신 deleted_at = now() 로 표시
      복구: deleted_at = null 로 초기화 */
@@ -381,7 +427,12 @@ const SB={
     if(!_sb){const id=Math.max(0,...DB.users.map(u=>u.id))+1;DB.users.push({id,...row,updated_at:null});return{ok:true,id};}
     /* [v2.394] updated_at null로 명시 — 등록 시 수정일 비움 */
     const insertRow={...row, updated_at:null};
-    const {error}=await _sb.from('users').insert(insertRow);
+    let {error}=await _sb.from('users').insert(insertRow);
+    /* [v2.253] 삭제된 계정이 같은 아이디를 점유 중이면 해제 후 1회 재시도 */
+    if(SB._isDup(error)){
+      const n=await SB._freeDeleted('users','username',insertRow.username,'deleted_at');
+      if(n>0) ({error}=await _sb.from('users').insert(insertRow));
+    }
     if(error){Toast.show('사용자 저장 실패: '+error.message,'err');return{ok:false};}
     DB.users.push({id:Date.now(),...row});return{ok:true};
   },
@@ -396,11 +447,9 @@ const SB={
   /* [v2.396.1 버그수정] deleteUser: error 변수 미정의 수정 → _softDelete 결과로 판단 */
   async deleteUser(id){
     if(!_sb){DB.users=DB.users.filter(u=>Number(u.id)!==Number(id));return{ok:true};}
-    /* [v2.252] 삭제 반영 행 수 검증 — RLS로 0행 갱신돼도 오류가 없어 '성공'으로 오인되던 문제 방지 */
-    const {data:delRows,error:delErr}=await _sb.from('users')
-      .update({deleted_at:new Date().toISOString()}).eq('id',id).select('id');
-    if(delErr){Toast.show('삭제 실패: '+delErr.message,'err');return{ok:false};}
-    if(!delRows||delRows.length===0){Toast.show('삭제 실패: 대상 없음 또는 권한(RLS) 제한','err');return{ok:false};}
+    /* [v2.252] 반영 행 수 검증 + [v2.253] 아이디 점유 해제(username→원본__del_ID) */
+    const dr=await SB._userSoftDelete(id);
+    if(!dr.ok){Toast.show('삭제 실패: '+(dr.msg||'알 수 없는 오류'),'err');return{ok:false};}
     DB.users=DB.users.filter(u=>Number(u.id)!==Number(id));
     return{ok:true};
   },
@@ -409,9 +458,17 @@ const SB={
     const numIds=ids.map(Number);
     if(!numIds.length) return{ok:true};
     if(!_sb){DB.users=DB.users.filter(u=>!numIds.includes(Number(u.id)));return{ok:true};}
-    const res=await SB._softDelete('users', numIds);
-    if(!res.ok){console.error('[SB] deleteUsers 실패:',res.msg||'');return{ok:false,msg:res.msg||''};}
-    DB.users=DB.users.filter(u=>!numIds.includes(Number(u.id)));
+    /* [v2.253] 일괄삭제도 건별 반영 검증(RLS 0행 방지) + 아이디 점유 해제 */
+    const okIds=[];let failMsg='';
+    for(const nid of numIds){
+      const r=await SB._userSoftDelete(nid);
+      if(r.ok) okIds.push(nid); else failMsg=r.msg||failMsg;
+    }
+    DB.users=DB.users.filter(u=>!okIds.includes(Number(u.id)));
+    if(okIds.length!==numIds.length){
+      console.error('[SB] deleteUsers 일부 실패:',failMsg);
+      return{ok:false,msg:(numIds.length-okIds.length)+'건 삭제 실패 (성공 '+okIds.length+'건) '+failMsg};
+    }
     return{ok:true};
   },
 
@@ -1162,6 +1219,12 @@ const SB={
   };
   /* [v2.65 D1-2] select().single()으로 삽입된 id 반환 */
   var res=await _sb.from('doc_master').insert(allowed).select('id').single();
+  /* [v2.253] 삭제된 문서가 같은 문서번호를 점유 중이면 해제 후 1회 재시도 (기존 삭제분 포함) */
+  if(SB._isDup(res.error)){
+    var nFree=await SB._freeDeleted('doc_master','doc_no',allowed.doc_no,'status');
+    if(nFree>0){ res=await _sb.from('doc_master').insert(allowed).select('id').single(); }
+    else { Toast.show('문서번호 "'+allowed.doc_no+'"는 이미 사용 중인 문서가 있습니다. (삭제되지 않은 문서)','err',5000); return{ok:false}; }
+  }
   if(res.error){Toast.show('문서 저장 실패: '+res.error.message,'err');return{ok:false};}
   return{ok:true, id:res.data?.id};
 },
@@ -1171,6 +1234,12 @@ const SB={
   if(!_sb)return{ok:false};
   patch.updated_at=new Date().toISOString();
   var res=await _sb.from('doc_master').update(patch).eq('id',id);
+  /* [v2.253] 문서번호 변경 시 삭제 문서와 충돌하면 해제 후 재시도 */
+  if(patch.doc_no&&SB._isDup(res.error)){
+    var nF=await SB._freeDeleted('doc_master','doc_no',patch.doc_no,'status');
+    if(nF>0){ res=await _sb.from('doc_master').update(patch).eq('id',id); }
+    else { Toast.show('문서번호 "'+patch.doc_no+'"는 이미 사용 중입니다.','err',5000); return{ok:false}; }
+  }
   if(res.error){Toast.show('문서 수정 실패: '+res.error.message,'err');return{ok:false};}
   return{ok:true};
 },
@@ -1214,7 +1283,15 @@ const SB={
       if(d) d.status='deleted';
       return{ok:true};
     }
-    var res=await _sb.from('doc_master').update({status:'deleted'}).eq('id',id);
+    /* [v2.253] 삭제 시 문서번호 점유 해제 — doc_no를 '원본__del_ID'로 변경해 동일 번호로 재등록 가능 */
+    var patch={status:'deleted'};
+    try{
+      var cur=await _sb.from('doc_master').select('doc_no').eq('id',id).maybeSingle();
+      var no=cur&&cur.data&&cur.data.doc_no;
+      if(no&&String(no).indexOf('__del_')<0) patch.doc_no=no+'__del_'+id;
+    }catch(e){}
+    var res=await _sb.from('doc_master').update(patch).eq('id',id);
+    if(res.error&&patch.doc_no){ res=await _sb.from('doc_master').update({status:'deleted'}).eq('id',id); } /* 컬럼 길이 제한 등 → 상태만 변경 */
     if(res.error){Toast.show('삭제 실패: '+res.error.message,'err');return{ok:false};}
     return{ok:true};
   },
@@ -1747,6 +1824,12 @@ SB.updateDocMaster=async function(id,patch){
   if(!_sb)return{ok:false};
   patch.updated_at=new Date().toISOString();
   var res=await _sb.from('doc_master').update(patch).eq('id',id);
+  /* [v2.253] 문서번호 변경 시 삭제 문서와 충돌하면 해제 후 재시도 */
+  if(patch.doc_no&&SB._isDup(res.error)){
+    var nF=await SB._freeDeleted('doc_master','doc_no',patch.doc_no,'status');
+    if(nF>0){ res=await _sb.from('doc_master').update(patch).eq('id',id); }
+    else { Toast.show('문서번호 "'+patch.doc_no+'"는 이미 사용 중입니다.','err',5000); return{ok:false}; }
+  }
   if(res.error){Toast.show('문서 수정 실패: '+res.error.message,'err');return{ok:false};}
   return{ok:true};
 };;

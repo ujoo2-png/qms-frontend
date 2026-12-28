@@ -384,6 +384,14 @@ async _aiCfgRender(){
         <b>현재 상태: ${st.icon} ${st.label}</b>${QmsAI._msg?`<div style="color:var(--tm);margin-top:2px">${H.e(QmsAI._msg)}</div>`:''}
         <div style="color:var(--tm);margin-top:2px">등록된 키(DB): ${H.e(masked)} · 서버 환경변수 GROQ_API_KEY가 있으면 그 값이 우선 사용됩니다.</div>
       </div>
+      ${QmsAI._status==='nodeploy'?`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+        <b>🔧 API 배포 점검 (Vercel)</b><br>
+        ① Vercel > Deployments 최신 배포가 <b>Ready</b>인지, 빌드 로그에 vercel.json 오류가 없는지 확인<br>
+        ② Vercel > 해당 배포 > <b>Functions</b> 탭에 <code>api/gemini</code>, <code>api/keepalive</code>가 보이는지 확인<br>
+        ③ Settings > General: Framework Preset <b>Other</b>, Root Directory 비움, Output Directory 오버라이드 <b>끔</b><br>
+        ④ 브라우저에서 <code>/api/gemini</code> 를 직접 열어 JSON(ok:true)이 보이면 배포 완료
+      </div>`:''}
+      ${(QmsAI._serverKey&&key)?`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;margin-bottom:12px">⚠️ 서버가 이미 키를 보유 중입니다. DB에 저장된 키는 불필요하며 노출 위험이 있으니 <b>키 삭제</b>를 권장합니다.</div>`:''}
       <label style="display:block;font-weight:800;color:#dc2626;margin-bottom:4px">API Key (Groq) <span style="color:#dc2626">*</span></label>
       <input class="fc" id="aiCfgKey" type="password" autocomplete="off" placeholder="gsk_로 시작하는 키 입력 (비워두면 기존 키 유지)" style="width:100%;max-width:520px">
       <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
@@ -1487,18 +1495,18 @@ _uForm(row=null){
       <!-- 부서 / 연락처 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">부서</label>
+          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">부서 *</b></label>
           <input class="fc" id="uf_dept" value="${H.e(row?.department||'')}" placeholder="예) 품질팀">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">연락처</label>
+          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">연락처 *</b></label>
           <input class="fc" id="uf_tel" value="${H.e(row?.tel||'')}" placeholder="010-0000-0000">
         </div>
       </div>
       <!-- E-MAIL / 권한 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">E-MAIL</label>
+          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">E-MAIL *</b></label>
           <input class="fc" id="uf_email" type="email" value="${H.e(row?.email||'')}" placeholder="example@company.com">
         </div>
         <div>
@@ -1551,7 +1559,21 @@ async _uSave(id){
   if(pw&&pw.length<8){Toast.show('비밀번호는 8자 이상이어야 합니다.','warn');return}
   if(pw&&pw!==pw2){Toast.show('비밀번호가 일치하지 않습니다.','warn');return}
   const email=g('uf_email');
+  /* [v2.253] 신규 등록 시 부서/연락처/E-MAIL 필수 (기존 사용자 수정은 기존 데이터 호환을 위해 강제하지 않음) */
+  if(!id){
+    if(!g('uf_dept')){Toast.show('부서는 필수입니다.','warn');return}
+    if(!g('uf_tel')){Toast.show('연락처는 필수입니다.','warn');return}
+    if(!email){Toast.show('E-MAIL은 필수입니다.','warn');return}
+  }
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){Toast.show('올바른 이메일 형식을 입력하세요.','warn');return}
+  /* [v2.253] 이메일 중복 방지 (수정 시에는 이메일을 변경한 경우만) */
+  if(email){
+    const orig=id?(DB.users.find(u=>u.id===id)?.email||''):'';
+    if(!id||orig.toLowerCase()!==email.toLowerCase()){
+      const dupE=DB.users.find(u=>(u.email||'').toLowerCase()===email.toLowerCase()&&u.id!==id);
+      if(dupE){Toast.show('이미 등록된 E-MAIL입니다. (사용자: '+(dupE.username||'')+')','err',5000);return}
+    }
+  }
   // 아이디 중복 검사 (신규 등록 시)
   if(!id){
     const dup=DB.users.find(u=>u.username===uid);
@@ -5022,6 +5044,12 @@ _docSave:async function(editId){
            next_review_at:document.getElementById('fnNextReview')?.value||null,
            dept:document.getElementById('fnDept')?.value?.trim()||null,
            tags:tags};
+  /* [v2.253] 버전 정규화 — 입력값 유지('5.0'→'v5.0'), 빈 값만 v1.0
+     원인: 신규 등록 시 아래에서 current_ver를 'v1.0'으로 덮어써 입력한 버전이 무시되던 버그 */
+  var vIn=(row.current_ver||'').trim(); if(!vIn) vIn='v1.0'; if(/^\d/.test(vIn)) vIn='v'+vIn; row.current_ver=vIn;
+  /* [v2.253] 문서번호 중복 사전 점검 (삭제된 문서는 제외) */
+  var dupDoc=(window._docRows||[]).find(function(d){return d.status!=='deleted'&&String(d.doc_no||'').toLowerCase()===docNo.toLowerCase()&&(!editId||d.id!==editId);});
+  if(dupDoc){Toast.show('문서번호 "'+docNo+'"는 이미 사용 중입니다. (제목: '+(dupDoc.title||'-')+')','err',5000);return;}
   /* [v2.132] 수정 모드 — doc_master 기본 정보만 UPDATE, 신규 버전/결재 요청 로직은 건너뜀 */
   if(editId){
     var ur=await SB.updateDocMaster(editId,row); if(!ur.ok)return;
@@ -5041,14 +5069,14 @@ _docSave:async function(editId){
     var freshE=await SB.getDocMaster(); if(freshE&&freshE.length) window._docRows=freshE; Pages._docRender(); Pages._docKanban();
     return;
   }
-  row.status='draft'; row.current_ver='v1.0';
+  row.status='draft'; /* [v2.253] current_ver는 입력값 유지(위에서 정규화) */
   /* [v2.151] 작성자 저장 */
   row.created_by=Auth._u?.name||Auth._u?.username||Auth._cur||null;
   /* [v2.65 D1-2] r.id 직접 사용 — getDocMaster 타이밍 이슈 해소 */
   var r=await SB.addDocMaster(row); if(!r.ok)return;
   var newDoc=r.id ? {id:r.id,doc_no:docNo} : (await SB.getDocMaster()).find(function(d){return d.doc_no===docNo;});
   if(newDoc){
-    var vr=await SB.addDocVersion({doc_id:newDoc.id,ver_no:'v1.0',
+    var vr=await SB.addDocVersion({doc_id:newDoc.id,ver_no:row.current_ver,
       change_summary:document.getElementById('fnSummary')?.value?.trim()||'신규 등록',status:'draft'});
     var appId=document.getElementById('fnApprover')?.value;
     if(appId&&vr.ok&&vr.id){
@@ -5057,7 +5085,7 @@ _docSave:async function(editId){
       await SB.updateDocVersion(vr.id,{status:'in_review'});
       var cur=Auth.cur();
       await SB.addMention({from:cur?cur.name||cur.username:'시스템',to:String(appId),
-        text:'[문서 결재 요청] '+title+' (v1.0) 결재를 요청드립니다.',ref:'doc_approval'});
+        text:'[문서 결재 요청] '+title+' ('+row.current_ver+') 결재를 요청드립니다.',ref:'doc_approval'});
     }
   }
   /* [v2.65 fix D1] 파일 업로드 → doc_master.file_url 직접 저장 */
@@ -13629,7 +13657,7 @@ async _renderTrash(){
       const key=row[r.key]||row.id;
       const delAt=(row.deleted_at||'').slice(0,16).replace('T',' ');
       h+='<tr style="background:'+bg+';border-bottom:1px solid #f1f5f9">';
-      h+='<td style="padding:5px 10px;font-weight:600">'+H.e(String(key))+'</td>';
+      h+='<td style="padding:5px 10px;font-weight:600">'+H.e(SB.stripDel(String(key)))+'</td>'; /* [v2.253] 삭제 표식 제거 */
       h+='<td style="padding:5px 10px;color:#94a3b8">'+delAt+'</td>';
       h+='<td style="padding:5px 10px;text-align:center">';
       h+='<button class="btn bsm bgrn" style="font-size:11px;padding:2px 10px"';
@@ -13648,8 +13676,10 @@ async _restoreItem(table, id){
     title:'↩ 데이터 복구',
     msg:'이 데이터를 복구하시겠습니까?',
     onOk:async()=>{
-      const res=await SB._restoreDeleted(table,[id]);
+      /* [v2.253] 사용자 복구는 아이디 원복+충돌검사 */
+      const res=(table==='users')?await SB.restoreUser(id):await SB._restoreDeleted(table,[id]);
       if(!res.ok) return;
+      if(table==='users'){try{const f=await SB.getUsers();if(Array.isArray(f)&&f.length)DB.users=f;}catch(e){}}
       Toast.show('복구되었습니다.','ok');
       Pages._renderTrash();
     }

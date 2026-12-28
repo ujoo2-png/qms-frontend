@@ -51,6 +51,20 @@ async function callGroq(apiKey, messages, model) {
   return { status: res.status, ok: res.ok, json };
 }
 
+/* [v2.253] 서버가 Supabase(app_settings.ai_config)에서 키를 직접 읽음 — 환경변수 SUPABASE_URL/SUPABASE_KEY 필요(keepalive와 동일) */
+async function getDbKey() {
+  const u = process.env.SUPABASE_URL, k = process.env.SUPABASE_KEY;
+  if (!u || !k) return '';
+  try {
+    const r = await fetch(`${u}/rest/v1/app_settings?key=eq.ai_config&select=value`, { headers: { apikey: k, Authorization: `Bearer ${k}` } });
+    if (!r.ok) return '';
+    const a = await r.json();
+    let v = a && a[0] && a[0].value;
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+    return (v && v.apiKey) || '';
+  } catch (e) { return ''; }
+}
+
 export default async function handler(req) {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: {
@@ -59,18 +73,26 @@ export default async function handler(req) {
       'Access-Control-Allow-Headers': 'Content-Type',
     }});
   }
+  /* [v2.253] GET = 배포 진단용 — 브라우저에서 /api/gemini 를 열어 JSON이 보이면 배포 정상 */
+  if (req.method === 'GET') {
+    return new Response(JSON.stringify({ ok: true, service: 'gemini', runtime: 'edge',
+      envKey: !!process.env.GROQ_API_KEY, supabaseEnv: !!(process.env.SUPABASE_URL && process.env.SUPABASE_KEY) }),
+      { status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
+  }
   if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
 
   try {
     /* [v2.252] 키 결정: 서버 환경변수 우선 → 없으면 DB 등록 키(요청 body.apiKey) 사용 */
     const body = await req.json();
     const envKey = process.env.GROQ_API_KEY;
-    const apiKey = envKey || (typeof body.apiKey === 'string' ? body.apiKey.trim() : '');
+    /* 우선순위: 환경변수 → 서버가 읽은 DB 키 → 요청에 실린 키 */
+    const dbKey = envKey ? '' : await getDbKey();
+    const apiKey = envKey || dbKey || (typeof body.apiKey === 'string' ? body.apiKey.trim() : '');
     const J = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
 
     /* [v2.252] 연결 상태 점검(ping) — 토큰 소모 없음. test=true 이면 Groq /models 로 키 유효성 검증 */
     if (body.ping) {
-      const out = { ok: true, configured: !!apiKey, source: envKey ? 'env' : (apiKey ? 'client' : 'none') };
+      const out = { ok: true, configured: !!apiKey, source: envKey ? 'env' : (dbKey ? 'db' : (apiKey ? 'client' : 'none')) };
       if (apiKey && body.test) {
         try {
           const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { 'Authorization': `Bearer ${apiKey}` } });

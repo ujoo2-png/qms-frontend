@@ -1,0 +1,6 @@
+{
+  "name": "qms-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Innodis QMS — 정적 프런트 + Vercel api/ 함수(gemini, keepalive)"
+}
