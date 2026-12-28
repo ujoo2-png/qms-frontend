@@ -139,11 +139,15 @@ function setupHotkeys(){
         }
         /* [v2.139] 세션 복원 후에도 멘션 폴링 시작 */
         if(window._mentionPollTimer) clearInterval(window._mentionPollTimer);
+        /* [v2.255] 세션 복원 시에도 읽지 않은 멘션 팝업 + 새 멘션 팝업 */
+        window._mentionSeen=null;
+        setTimeout(async()=>{try{const f=await SB.getMentions();if(Array.isArray(f)){DB.mentions=f;UI.mentionNotify(f,true);TopNav.updateMentionBadge();}}catch(e){}},3500);
         window._mentionPollTimer=setInterval(async()=>{
           if(!Auth._cur) return;
           try{
             const fresh=await SB.getMentions();
             if(Array.isArray(fresh)){
+              UI.mentionNotify(fresh);
               DB.mentions=fresh;
               Pages._updateMentionBadge&&Pages._updateMentionBadge();
               TopNav.updateMentionBadge&&TopNav.updateMentionBadge();

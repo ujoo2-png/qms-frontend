@@ -317,11 +317,15 @@ const Auth={
     /* [v2.139] 멘션 실시간 폴링 — 30초마다 새 멘션 체크 + 배지 갱신
        기존엔 멘션함 진입 시에만 DB 로드해서 다른 화면에서는 알림 배지가 갱신 안됐음 */
     if(window._mentionPollTimer) clearInterval(window._mentionPollTimer);
+    /* [v2.255] 로그인 직후 읽지 않은 멘션 팝업 + 이후 30초마다 새 멘션 팝업 */
+    window._mentionSeen=null;
+    setTimeout(async()=>{try{const f=await SB.getMentions();if(Array.isArray(f)){DB.mentions=f;UI.mentionNotify(f,true);TopNav.updateMentionBadge();}}catch(e){}},3500);
     window._mentionPollTimer=setInterval(async()=>{
       if(!Auth._cur) return;
       try{
         const fresh=await SB.getMentions();
         if(Array.isArray(fresh)){
+          UI.mentionNotify(fresh);
           DB.mentions=fresh;
           Pages._updateMentionBadge&&Pages._updateMentionBadge();
           TopNav.updateMentionBadge&&TopNav.updateMentionBadge();
@@ -695,16 +699,69 @@ const UI={
     }
     document.getElementById('bdot').style.display='none';
   },
+  /* ══ [v2.255] 멘션 수신 판별/중복 묶음/신규 알림 팝업 ══
+     원인1: 내 멘션 판별에 Auth._cur(='user'/'admin' 역할 표식)을 사용 → 일반 사용자는 자신에게 온 멘션·'전체(all)'을
+            못 보고 배지도 0이었음. 아이디/ID/이름/all 로 정확히 판별.
+     원인2: 멘션 전송은 수신자별로 행을 따로 저장(읽음 처리 때문) → 관리자(전체 열람) 팝업에 같은 내용이
+            수신자 수만큼 반복 표시. 같은 보낸이+내용+참조(2분 이내)는 1건으로 묶어 표시. */
+  _meIds(){const u=Auth._u||{};return [u.username,u.id,u.name].filter(x=>x!==undefined&&x!==null&&x!=='').map(x=>String(x).toLowerCase());},
+  _mentionToMe(m){
+    const ids=this._meIds();
+    const to=[m.to].concat(m.to_list||[]).filter(Boolean).map(x=>String(x).toLowerCase());
+    return to.includes('all')||to.some(t=>ids.includes(t));
+  },
+  _mentionFromMe(m){const f=String(m.from||'').toLowerCase();return !!f&&this._meIds().includes(f);},
+  _mentionMine(m){return Auth._u?.role==='admin'||this._mentionToMe(m);},
+  _mentionGroup(list){
+    const out=[];
+    list.forEach(m=>{
+      const t=Date.parse(m.created_at||'')||0;
+      const k=(m.from||'')+'|'+(m.text||m.message||'')+'|'+(m.ref||'');
+      const g=out.find(g=>g.k===k&&Math.abs(g.t-t)<=120000);
+      if(g){g.rcp.push(m.to);g.rows.push(m);}else out.push({k,t,m,rcp:[m.to],rows:[m]});
+    });
+    return out;
+  },
+  mentionNotify(fresh,initial){
+    try{
+      if(!Auth._u||!Array.isArray(fresh)) return;
+      const seen=window._mentionSeen||(window._mentionSeen=new Set());
+      const sortDesc=(a,b)=>(b.created_at||'').localeCompare(a.created_at||'');
+      const toMe=fresh.filter(m=>!m.read&&this._mentionToMe(m)&&!this._mentionFromMe(m)).sort(sortDesc);
+      const news=initial?toMe:toMe.filter(m=>!seen.has(m.id));
+      fresh.forEach(m=>seen.add(m.id));
+      if(!news.length) return;
+      this._mentionPopup(this._mentionGroup(news).map(g=>g.m),initial);
+    }catch(e){console.warn('[mentionNotify]',e.message);}
+  },
+  _mentionPopup(rows,initial){
+    let el=document.getElementById('mnPop');
+    if(!el){
+      el=document.createElement('div');el.id='mnPop';
+      el.style.cssText='position:fixed;top:64px;right:16px;width:330px;max-width:calc(100vw - 32px);z-index:10050;background:#fff;border:1px solid #bfdbfe;border-left:4px solid #3b82f6;border-radius:10px;box-shadow:0 8px 28px rgba(30,64,175,.18);font-size:12px;overflow:hidden';
+      document.body.appendChild(el);
+    }
+    const items=rows.slice(0,3).map(m=>'<div style="padding:7px 12px;border-top:1px solid #eff6ff;cursor:pointer" onclick="document.getElementById(\'mnPop\').remove();Pages._mentionReplyOpen('+Number(m.id)+')">'
+      +'<b>'+H.e(m.from||'?')+'</b> <span style="color:#94a3b8">'+H.e((m.created_at||'').replace('T',' ').slice(5,16))+'</span>'
+      +'<div style="color:#334155;margin-top:2px">'+H.e((m.text||m.message||'').slice(0,60))+((m.text||'').length>60?'…':'')+'</div></div>').join('');
+    el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#eff6ff">'
+      +'<b>💬 '+(initial?'읽지 않은 멘션 ':'새 멘션 ')+rows.length+'건</b>'
+      +'<span style="cursor:pointer;color:#64748b;font-size:15px" onclick="document.getElementById(\'mnPop\').remove()">✕</span></div>'
+      +items
+      +'<div style="padding:7px 12px;text-align:right;background:#f8fafc"><button class="btn bsm bpri" onclick="document.getElementById(\'mnPop\').remove();Nav.go(\'mentions\')">멘션함 열기</button></div>';
+    if(window._mnPopTimer) clearTimeout(window._mnPopTimer);
+    window._mnPopTimer=setTimeout(()=>{document.getElementById('mnPop')?.remove();},15000);
+    try{TopNav.updateMentionBadge();}catch(e){}
+  },
   renderMpop(){
     const list=document.getElementById('mpopList');
     if(!list) return;
-    const me=Auth._cur||'admin';
-    const isAdmin=Auth._u?.role==='admin';
-    /* 미읽음 + 내 멘션 최신 10개 */
-    const myMentions=(DB.mentions||[])
-      .filter(m=>(m.to===me||(m.to_list||[]).includes(me)||isAdmin))
-      .sort((a,b)=>(b.created_at||b.time||'').localeCompare(a.created_at||a.time||''))
-      .slice(0,10);
+    /* [v2.255] 내 멘션 판별 수정 + 같은 내용 1건으로 묶기 */
+    const myRows=(DB.mentions||[])
+      .filter(m=>UI._mentionMine(m))
+      .sort((a,b)=>(b.created_at||b.time||'').localeCompare(a.created_at||a.time||''));
+    const myMentions=UI._mentionGroup(myRows).slice(0,10)
+      .map(g=>({...g.m,read:!g.rows.some(r=>!r.read),_rcp:[...new Set(g.rcp.filter(Boolean))]}));
     const unreadCnt=myMentions.filter(m=>!m.read).length;
     /* 헤더 배지 업데이트 */
     const mph=document.querySelector('.mph span');
@@ -727,7 +784,7 @@ const UI={
           ${unread?'<span style="width:6px;height:6px;background:#ef4444;border-radius:50%;display:inline-block;flex-shrink:0"></span>':''}
           <span style="font-size:10px">${tIcon}</span>
           <span style="font-weight:600">${H.e(m.from||'?')}</span>
-          <span style="color:var(--tm);font-size:10px">→ ${H.e((m.to_list||[m.to]).slice(0,1).join(','))}</span>
+          <span style="color:var(--tm);font-size:10px">→ ${H.e((m._rcp&&m._rcp.length?m._rcp:[m.to]).slice(0,2).join(', '))}${(m._rcp||[]).length>2?' 외 '+((m._rcp||[]).length-2)+'명':''}</span>
           <span style="margin-left:auto;font-size:9px;color:${pColor}">${m.priority==='urgent'?'🔴긴급':''}</span>
         </div>
         <div class="mpt">${H.e((m.text||'').slice(0,50))}${(m.text||'').length>50?'…':''}</div>
@@ -737,11 +794,7 @@ const UI={
   },
   markAllRead(){
     /* [v2.394] 모두 읽음 처리 */
-    const me=Auth._cur||'admin';
-    const isAdmin=Auth._u?.role==='admin';
-    const unread=(DB.mentions||[]).filter(m=>
-      !m.read&&(m.to===me||(m.to_list||[]).includes(me)||isAdmin)
-    );
+    const unread=(DB.mentions||[]).filter(m=>!m.read&&UI._mentionMine(m)); /* [v2.255] 내 멘션 판별 수정 */
     Promise.all(unread.map(m=>SB.updateMention(m.id,{read:true}))).then(()=>{
       unread.forEach(m=>m.read=true);
       TopNav.updateMentionBadge();
@@ -1434,10 +1487,10 @@ const TopNav={
   },
   /* [v2.394] 멘션 미읽음 배지 업데이트 */
   updateMentionBadge(){
-    const me=Auth._cur||'admin';
-    const unread=(DB.mentions||[]).filter(m=>
-      !m.read&&(m.to===me||(m.to_list||[]).includes(me)||Auth._u?.role==='admin')
-    ).length;
+    /* [v2.255] 내 멘션 판별 수정 + 같은 내용(수신자별 복제행) 1건으로 집계 */
+    const unreadRows=(DB.mentions||[]).filter(m=>!m.read&&UI._mentionMine(m))
+      .sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+    const unread=UI._mentionGroup(unreadRows).length;
     const badge=document.getElementById('tbMentionBadge');
     if(badge){
       badge.textContent=unread>9?'9+':unread||'';

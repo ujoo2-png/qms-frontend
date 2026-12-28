@@ -369,7 +369,35 @@ async _mentionReplySend(parentId){
   if(Array.isArray(fresh)) DB.mentions=fresh;
   Pages._mentionRefresh();
 },
-/* ══ [v2.252] 챗봇(Groq AI) 연결 설정 — 설정 > 챗봇 연결 탭 ══ */
+/* ══ [v2.252/v2.255] 챗봇(Groq AI) 연결 설정 — 설정 > 챗봇 연결 탭
+   v2.255: 공용 키 보호 — 등록자/관리자 표시, 변경·삭제는 '등록자 승인 확인' 후에만 가능, 변경 이력 + 등록자/관리자 멘션 통보 ══ */
+_aiAdmins(){
+  const l=(DB.users||[]).filter(u=>u.role==='admin'&&u.active!==0&&!u.deleted_at);
+  return [{username:'admin',label:'시스템관리자 (admin)'}].concat(l.map(u=>({username:u.username,label:(u.name||u.username)+' ('+u.username+')'})));
+},
+_aiRegistrant(cfg){
+  const by=cfg.registered_by||cfg.updated_by||'';
+  if(!cfg.apiKey) return {by:'',label:QmsAI._serverKey?'서버 환경변수 (Vercel 관리자가 관리)':'미등록'};
+  if(!by) return {by:'',label:'알 수 없음 (이전 등록분)'};
+  const u=(DB.users||[]).find(x=>x.username===by);
+  return {by,label:(u&&u.name?u.name+' ':'')+'('+by+')'};
+},
+_aiIsUnlocked(){const u=window._aiUnlock;return !!(u&&u.user===(Auth._u?.username||'')&&Date.now()<u.until);},
+async _aiNotify(text,extraTo){
+  /* 등록자 + 다른 관리자에게 멘션 통보 (본인 제외, 중복 제거) */
+  try{
+    const me=Auth._u||{};
+    const cfg=await QmsAI.loadCfg();
+    const set=new Set((extraTo||[]).filter(Boolean));
+    Pages._aiAdmins().forEach(a=>{if(a.username!=='admin')set.add(a.username);});
+    if(cfg.registered_by) set.add(cfg.registered_by);
+    set.delete(me.username);
+    const to_list=[...set];
+    for(const to of to_list){
+      await SB.addMention({from:me.name||me.username||'시스템',to,to_list,text,message:text,dept:me.department||'',ref:'ai_cfg',reply_to:null,read:false,created_at:new Date().toISOString()});
+    }
+  }catch(e){console.warn('[aiNotify]',e.message);}
+},
 async _aiCfgRender(){
   const el=document.getElementById('aiConnBody'); if(!el) return;
   if(Auth._u?.role!=='admin'){el.innerHTML='<div class="es"><div>관리자만 접근 가능합니다.</div></div>';return;}
@@ -377,6 +405,12 @@ async _aiCfgRender(){
   const key=cfg.apiKey||'';
   const masked=key?(key.slice(0,4)+'••••••••'+key.slice(-4)):'미등록';
   const st=QmsAI.statusInfo();
+  const reg=Pages._aiRegistrant(cfg);
+  const hasExisting=!!key||QmsAI._serverKey;
+  const unlocked=!hasExisting||Pages._aiIsUnlocked();
+  const fmt=t=>t?String(t).replace('T',' ').slice(0,16):'-';
+  const admins=Pages._aiAdmins().map(a=>H.e(a.label)).join(', ');
+  const hist=(cfg.history||[]).slice(-5).reverse().map(h=>`<tr><td style="padding:2px 8px">${fmt(h.at)}</td><td style="padding:2px 8px">${H.e(h.by||'')}</td><td style="padding:2px 8px">${H.e(h.action||'')}</td><td style="padding:2px 8px">${H.e(h.note||'')}</td></tr>`).join('');
   el.innerHTML=`<div class="card" style="margin-bottom:14px">
     <div class="ch"><div class="ct">🤖 챗봇(AI) 연결 설정</div></div>
     <div style="padding:14px 16px;font-size:12px;line-height:1.7">
@@ -384,37 +418,95 @@ async _aiCfgRender(){
         <b>현재 상태: ${st.icon} ${st.label}</b>${QmsAI._msg?`<div style="color:var(--tm);margin-top:2px">${H.e(QmsAI._msg)}</div>`:''}
         <div style="color:var(--tm);margin-top:2px">등록된 키(DB): ${H.e(masked)} · 서버 환경변수 GROQ_API_KEY가 있으면 그 값이 우선 사용됩니다.</div>
       </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+        <b>🔒 공용 키입니다. 변경·삭제는 반드시 등록자 승인 후 진행하세요.</b>
+        <div style="margin-top:4px">• 등록자: <b>${H.e(reg.label)}</b>${cfg.registered_at?' · 등록일시 '+fmt(cfg.registered_at):''}</div>
+        ${cfg.updated_by&&cfg.updated_by!==(cfg.registered_by||'')?`<div>• 최근 변경: ${H.e(cfg.updated_by)} · ${fmt(cfg.updated_at)}</div>`:''}
+        <div>• 관리자: ${admins}</div>
+        ${hist?`<details style="margin-top:4px"><summary style="cursor:pointer">변경 이력 (최근 5건)</summary><table style="font-size:11px;margin-top:4px"><tr style="color:#64748b"><td style="padding:2px 8px">일시</td><td style="padding:2px 8px">처리자</td><td style="padding:2px 8px">구분</td><td style="padding:2px 8px">승인 메모</td></tr>${hist}</table></details>`:''}
+      </div>
       ${QmsAI._status==='nodeploy'?`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;margin-bottom:12px">
         <b>🔧 API 배포 점검 (Vercel)</b><br>
         ① Vercel > Deployments 최신 배포가 <b>Ready</b>인지, 빌드 로그에 vercel.json 오류가 없는지 확인<br>
-        ② Vercel > 해당 배포 > <b>Functions</b> 탭에 <code>api/gemini</code>, <code>api/keepalive</code>가 보이는지 확인<br>
-        ③ Settings > General: Framework Preset <b>Other</b>, Root Directory 비움, Output Directory 오버라이드 <b>끔</b><br>
-        ④ 브라우저에서 <code>/api/gemini</code> 를 직접 열어 JSON(ok:true)이 보이면 배포 완료
+        ② 배포 상세 > <b>Functions</b> 탭에 <code>api/gemini</code>, <code>api/keepalive</code>가 보이는지 확인<br>
+        ③ 브라우저에서 <code>/api/gemini</code> 를 직접 열어 JSON(ok:true)이 보이면 배포 완료
       </div>`:''}
       ${(QmsAI._serverKey&&key)?`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;margin-bottom:12px">⚠️ 서버가 이미 키를 보유 중입니다. DB에 저장된 키는 불필요하며 노출 위험이 있으니 <b>키 삭제</b>를 권장합니다.</div>`:''}
-      <label style="display:block;font-weight:800;color:#dc2626;margin-bottom:4px">API Key (Groq) <span style="color:#dc2626">*</span></label>
-      <input class="fc" id="aiCfgKey" type="password" autocomplete="off" placeholder="gsk_로 시작하는 키 입력 (비워두면 기존 키 유지)" style="width:100%;max-width:520px">
+      <label style="display:block;font-weight:800;color:#dc2626;margin-bottom:4px">API Key (Groq) <span style="color:#dc2626">*</span> ${unlocked?(hasExisting?'<span style="color:#059669;font-weight:600">🔓 변경 승인 확인됨 (10분간 유효)</span>':'<span style="color:#059669;font-weight:600">최초 등록</span>'):'<span style="color:#b45309;font-weight:600">🔒 잠김 — 변경하려면 아래 [변경 시작]</span>'}</label>
+      <input class="fc" id="aiCfgKey" type="password" autocomplete="off" ${unlocked?'':'disabled'} placeholder="${unlocked?'gsk_로 시작하는 새 키 입력':'잠금 상태 — [변경 시작]으로 등록자 승인 확인 후 입력'}" style="width:100%;max-width:520px">
       <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn bpri bsm" onclick="Pages._aiCfgSave()">💾 저장</button>
+        ${unlocked?'':'<button class="btn bsm bpri" onclick="Pages._aiCfgUnlock()">🔓 변경 시작 (등록자 승인 확인)</button>'}
+        <button class="btn bpri bsm" ${unlocked?'':'disabled style="opacity:.45;cursor:not-allowed"'} onclick="Pages._aiCfgSave()">💾 저장</button>
         <button class="btn bsm bout" onclick="Pages._aiCfgTest()">🔌 연결 테스트</button>
-        <button class="btn bsm berr" onclick="Pages._aiCfgClear()">🗑️ 키 삭제</button>
+        <button class="btn bsm berr" ${(unlocked&&key)?'':'disabled style="opacity:.45;cursor:not-allowed"'} onclick="Pages._aiCfgClear()">🗑️ 키 삭제</button>
       </div>
       <div style="margin-top:12px;color:var(--tm)">
-        ① <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> 에서 무료 키 발급 → ② 위에 붙여넣기 → ③ 저장 후 상단 🤖 상태가 <b>연결됨</b>으로 바뀌면 완료.<br>
+        ① <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> 에서 무료 키 발급 → ② [변경 시작]으로 승인 확인 → ③ 키 붙여넣기 후 저장<br>
         ⚠️ DB(app_settings)에 저장된 키는 로그인한 사용자 브라우저에서 조회 가능합니다. 보안이 중요하면 Vercel 환경변수 GROQ_API_KEY 사용을 권장합니다.
       </div>
     </div></div>`;
 },
+async _aiCfgUnlock(){
+  if(Auth._u?.role!=='admin'){Toast.show('관리자만 가능합니다.','err');return;}
+  const cfg=await QmsAI.loadCfg(true);
+  const reg=Pages._aiRegistrant(cfg);
+  const isRegistrant=!!reg.by&&reg.by===Auth._u?.username;
+  const target=reg.by?reg.label:'관리자';
+  Modal.open({title:'🔒 챗봇 API 키 변경 — 등록자 승인 확인',size:'msm',
+    body:`<div style="font-size:12px;line-height:1.7">
+      <div style="margin-bottom:8px">• 등록자: <b>${H.e(reg.label)}</b>${cfg.registered_at?' ('+H.e(String(cfg.registered_at).replace('T',' ').slice(0,16))+')':''}<br>• 관리자: ${Pages._aiAdmins().map(a=>H.e(a.label)).join(', ')}</div>
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;margin-bottom:10px;color:#991b1b">
+        ⚠️ <b>등록자 승인 후 진행하세요.</b> 공용 키를 승인 없이 바꾸거나 삭제하면 모든 사용자의 챗봇이 중단될 수 있습니다.
+      </div>
+      ${isRegistrant?'<div style="color:#059669">✔ 본인이 등록한 키입니다. 승인 확인 없이 진행할 수 있습니다.</div>':`
+      <label style="display:flex;gap:6px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" id="aiApprChk" style="margin-top:3px"><span><b>${H.e(target)}</b>의 승인을 받았습니다.</span></label>
+      <label style="display:block;font-weight:800;color:#dc2626;margin-bottom:3px">승인 내용 메모 *</label>
+      <input class="fc" id="aiApprNote" placeholder="예) 12/28 오영준 구두 승인" style="width:100%">`}
+    </div>`,
+    foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
+      ${isRegistrant?'':'<button class="btn bsm" onclick="Pages._aiCfgRequestApproval()">📨 등록자에게 승인 요청</button>'}
+      <button class="btn bpri" onclick="Pages._aiCfgUnlockConfirm(${isRegistrant?'true':'false'})">변경 시작</button>`});
+},
+async _aiCfgRequestApproval(){
+  const cfg=await QmsAI.loadCfg();
+  const me=Auth._u||{};
+  const text='[승인 요청] 챗봇 API 키 변경 요청 — 요청자: '+(me.name||me.username)+' ('+me.username+'). 등록자 승인 후 요청자에게 알려주세요.';
+  await Pages._aiNotify(text,cfg.registered_by?[cfg.registered_by]:[]);
+  Toast.show('등록자/관리자에게 승인 요청 멘션을 보냈습니다.','ok');
+},
+_aiCfgUnlockConfirm(isRegistrant){
+  let note='본인(등록자) 변경';
+  if(!isRegistrant){
+    if(!document.getElementById('aiApprChk')?.checked){Toast.show('등록자 승인 여부를 체크하세요.','warn');return;}
+    note=(document.getElementById('aiApprNote')?.value||'').trim();
+    if(note.length<2){Toast.show('승인 내용 메모를 입력하세요.','warn');return;}
+  }
+  window._aiUnlock={user:Auth._u?.username||'',until:Date.now()+10*60*1000,note};
+  Modal.close();
+  Pages._aiCfgRender();
+},
 async _aiCfgSave(){
   if(Auth._u?.role!=='admin'){Toast.show('관리자만 가능합니다.','err');return;}
+  const prev=await QmsAI.loadCfg(true);
+  const hasExisting=!!prev.apiKey||QmsAI._serverKey;
+  if(hasExisting&&!Pages._aiIsUnlocked()){Toast.show('먼저 [변경 시작]에서 등록자 승인을 확인하세요.','warn');return;}
   const inp=document.getElementById('aiCfgKey');
   const key=(inp?.value||'').trim();
-  if(!key){Toast.show('새 키를 입력하세요. (기존 키 유지하려면 저장 불필요)','warn');return;}
+  if(!key){Toast.show('새 키를 입력하세요.','warn');return;}
   if(!/^gsk_[A-Za-z0-9]{20,}$/.test(key)){Toast.show('Groq 키 형식이 아닙니다. gsk_ 로 시작하는 키를 입력하세요.','err');return;}
-  const cfg={...(await QmsAI.loadCfg()),apiKey:key,provider:'groq',updated_at:new Date().toISOString(),updated_by:Auth._u?.username||''};
+  const me=Auth._u?.username||'',now=new Date().toISOString();
+  const isFirst=!prev.apiKey;
+  const hist=(prev.history||[]).slice(-19);
+  hist.push({at:now,by:me,action:isFirst?'등록':'변경',note:window._aiUnlock?.note||''});
+  const cfg={...prev,apiKey:key,provider:'groq',
+    registered_by:isFirst?me:(prev.registered_by||prev.updated_by||me),
+    registered_at:isFirst?now:(prev.registered_at||prev.updated_at||now),
+    updated_at:now,updated_by:me,history:hist};
   const r=await QmsAI.saveCfg(cfg);
   if(!r||!r.ok){Toast.show('저장 실패: app_settings 테이블/권한(RLS)을 확인하세요.','err');return;}
+  window._aiUnlock=null;
   Toast.show('키가 저장되었습니다. 연결 테스트 중…','ok');
+  await Pages._aiNotify('[챗봇 API 키 '+(isFirst?'등록':'변경')+'] 처리자: '+(Auth._u?.name||me)+' ('+me+')'+(hist[hist.length-1].note?' / 승인 메모: '+hist[hist.length-1].note:''));
   await QmsAI.check(true);
   Pages._aiCfgRender();
 },
@@ -427,10 +519,16 @@ async _aiCfgTest(){
   Toast.show(st.icon+' '+st.label+(QmsAI._msg?' — '+QmsAI._msg:''),QmsAI._status==='ok'?'ok':'warn',4000);
 },
 async _aiCfgClear(){
-  Modal.confirm({title:'키 삭제',msg:'DB에 저장된 챗봇 API 키를 삭제하시겠습니까?',danger:true,onOk:async()=>{
-    const cfg={...(await QmsAI.loadCfg()),apiKey:''};
-    const r=await QmsAI.saveCfg(cfg);
+  if(!Pages._aiIsUnlocked()){Toast.show('먼저 [변경 시작]에서 등록자 승인을 확인하세요.','warn');return;}
+  Modal.confirm({title:'키 삭제',msg:'DB에 저장된 챗봇 API 키를 삭제하시겠습니까?<br><b>등록자 승인을 받았는지 다시 확인하세요.</b>',danger:true,onOk:async()=>{
+    const prev=await QmsAI.loadCfg(true);
+    const me=Auth._u?.username||'',now=new Date().toISOString();
+    const hist=(prev.history||[]).slice(-19);
+    hist.push({at:now,by:me,action:'삭제',note:window._aiUnlock?.note||''});
+    const r=await QmsAI.saveCfg({...prev,apiKey:'',updated_at:now,updated_by:me,history:hist});
     if(!r||!r.ok){Toast.show('삭제 실패','err');return;}
+    window._aiUnlock=null;
+    await Pages._aiNotify('[챗봇 API 키 삭제] 처리자: '+(Auth._u?.name||me)+' ('+me+')');
     await QmsAI.check(true);
     Pages._aiCfgRender();
     Toast.show('키가 삭제되었습니다.','ok');
@@ -11492,7 +11590,13 @@ async _mentionForm(){
 },
 
 /* ── 멘션 전송 [v2.394] ── */
+/* [v2.255] 더블클릭 등으로 같은 멘션이 2번 저장되던 문제 방지 — 전송 중 재진입 차단 */
 async _mentionSend(){
+  if(Pages._mentionSending) return;
+  Pages._mentionSending=true;
+  try{ await Pages._mentionSendRaw(); } finally { Pages._mentionSending=false; }
+},
+async _mentionSendRaw(){
   const toSel=document.getElementById('mnTo');
   const toList=toSel?Array.from(toSel.selectedOptions).map(o=>o.value):[];
   const text=(document.getElementById('mnText')?.value||'').trim();
