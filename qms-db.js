@@ -426,6 +426,34 @@ const SB={
     const m=(err&&err.message)||'';
     return !!err&&(err.code==='PGRST202'||err.code==='42883'||/could not find the function/i.test(m));
   },
+  /* [v2.258] 서버 오류코드 → 사용자가 스스로 해결할 수 있는 안내문(원인+조치). 서버 msg가 있으면 우선 사용 */
+  errMsg(d){
+    if(!d) return '알 수 없는 오류입니다. 잠시 후 다시 시도하세요.';
+    if(d.msg) return d.msg;
+    const M={
+      UNAUTH:'로그인이 만료되었습니다. 다시 로그인하세요.',
+      FORBIDDEN:'이 작업을 수행할 권한이 없습니다. 관리자 권한이 필요합니다.',
+      NOT_FOUND:'대상을 찾을 수 없습니다. 목록을 새로고침한 뒤 다시 시도하세요.',
+      BAD_ID:'아이디 형식이 올바르지 않습니다. 영문·숫자·_ . - @ 만 사용하여 2~50자로 입력하세요(공백·한글 불가).',
+      DUP_ID:'이미 사용 중인 아이디입니다. 다른 아이디를 입력하세요.',
+      DUP_EMAIL:'이미 등록된 E-MAIL입니다. 다른 E-MAIL을 입력하세요.',
+      BAD_EMAIL:'E-MAIL 형식이 올바르지 않습니다. 예) name@company.com',
+      BAD_PW:'비밀번호가 올바르지 않습니다.',
+      BAD_ROLE:'권한 값이 올바르지 않습니다. 관리자/매니저/사용자/조회 중에서 선택하세요.',
+      REQUIRED:'필수 항목(붉은색 * 표시)을 모두 입력하세요.',
+      REASON:'사유를 입력하세요.',
+      HAS_DATA:'이 사용자에게 담당/소유 자료가 남아 있어 삭제할 수 없습니다. 개별 삭제 화면에서 자료를 이관한 뒤 삭제하세요.',
+      LAST_ADMIN:'마지막 남은 관리자입니다. 다른 관리자를 먼저 지정하세요.',
+      SELF:'본인 계정에는 허용되지 않는 작업입니다.',
+      BAD_TARGET:'이관받을 사용자를 올바르게 선택하세요(삭제 대상 본인 제외, 활성 사용자만 가능).',
+      BAD_MODE:'이관 방식이 올바르지 않습니다. 직접 선택 또는 자동 이관을 선택하세요.',
+      BAD_REQUEST:'요청 값이 올바르지 않습니다. 입력 내용을 확인하세요.',
+      ALREADY:'이미 처리된 건입니다.',
+      LOCKED:'로그인 시도 횟수를 초과했습니다. 잠시 후 다시 시도하세요.',
+      NET:'서버에 연결할 수 없습니다. 네트워크를 확인한 뒤 다시 시도하세요.'
+    };
+    return M[d.code]||('처리하지 못했습니다. (오류코드: '+(d.code||'알 수 없음')+') 문제가 반복되면 관리자에게 이 코드를 알려 주세요.');
+  },
   tok(){ try{ return (typeof Auth!=='undefined'&&Auth._tok)||null; }catch(e){ return null; } },
   async rpc(fn,args){
     if(!_sb||typeof _sb.rpc!=='function') return {missing:true};
@@ -500,7 +528,7 @@ const SB={
         d=r.missing?{missing:true}:(r.error?{ok:false,code:'NET',msg:'서버 연결 실패: '+(r.error.message||'')}:(r.data||{ok:false}));
       }
       if(!d.missing){
-        if(!d.ok){ Toast.show('사용자 저장 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',5000); return {ok:false,code:d.code}; }
+        if(!d.ok){ Toast.show('사용자 저장 실패: '+this.errMsg(d),'err',5000); return {ok:false,code:d.code}; }
         return {ok:true,id:d.id};
       }
     }
@@ -515,7 +543,7 @@ const SB={
       if(keys.length){
         const d=await this._tokCall('qms_user_update',{p_id:Number(id),p_patch:p});
         if(d.missing) return this._updateUserLegacy(id,patch);
-        if(!d.ok){ Toast.show('수정 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',5000); return {ok:false,code:d.code}; }
+        if(!d.ok){ Toast.show('수정 실패: '+this.errMsg(d),'err',5000); return {ok:false,code:d.code}; }
       }
       if(pw){
         const d2=await this._tokCall('qms_user_set_password',{p_id:Number(id),p_pw_hash:pw});
@@ -536,7 +564,7 @@ const SB={
     if(_sb&&this.tok()){
       const d=await this._deleteUserSrv(id,reason);
       if(!d.missing){
-        if(!d.ok){ Toast.show('삭제 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',6000); return {ok:false,code:d.code,count:d.count,msg:d.msg}; }
+        if(!d.ok){ Toast.show('삭제 실패: '+this.errMsg(d),'err',6000); return {ok:false,code:d.code,count:d.count,msg:d.msg}; }
         DB.users=DB.users.filter(u=>Number(u.id)!==Number(id));
         return {ok:true};
       }
@@ -553,7 +581,7 @@ const SB={
         if(d.missing) return this._deleteUsersLegacy(ids);
         if(d.ok){ okN++; DB.users=DB.users.filter(u=>Number(u.id)!==nid); }
         else if(d.code==='HAS_DATA') hasData++;
-        else other=d.msg||d.code||other;
+        else other=this.errMsg(d)||other;
       }
       if(okN===numIds.length) return {ok:true};
       const parts=[];
@@ -567,7 +595,7 @@ const SB={
     if(_sb&&this.tok()){
       const d=await this._tokCall('qms_user_restore',{p_id:Number(id)});
       if(!d.missing){
-        if(!d.ok){ Toast.show('복구 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',5000); return {ok:false}; }
+        if(!d.ok){ Toast.show('복구 실패: '+this.errMsg(d),'err',5000); return {ok:false}; }
         return {ok:true};
       }
     }

@@ -621,7 +621,7 @@ async _changePw(){
   /* [v2.257] 서버 세션이 있으면 서버가 현재 비밀번호를 검증하고 변경(해시를 브라우저에 두지 않음) */
   const _sd=Auth._tok?await SB.changePassword(curHash,newHash):{missing:true};
   if(!_sd.missing){
-    if(!_sd.ok){ Toast.show(_sd.code==='BAD_PW'?'현재 비밀번호가 올바르지 않습니다.':('비밀번호 변경 실패: '+(_sd.msg||_sd.code||'')),'err'); return; }
+    if(!_sd.ok){ Toast.show(_sd.code==='BAD_PW'?'현재 비밀번호가 올바르지 않습니다.':('비밀번호 변경 실패: '+SB.errMsg(_sd)),'err'); return; }
   } else {
     if(curHash!==user.password){Toast.show('현재 비밀번호가 올바르지 않습니다.','err');return}
     const res=await SB.updateUser(user.id,{password:newHash,updated_at:H.today()});
@@ -696,7 +696,7 @@ async _uDelete(userId){
   if(sc.missing){ Modal.close(); return Pages._uDeleteLegacy(u); }   /* 서버 함수 미배포 → 구형 */
   const body=document.getElementById('udBody'); if(!body) return;      /* 그 사이 창을 닫음 */
   if(!sc.ok){
-    body.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">자료 조회에 실패했습니다: '+H.e(sc.msg||sc.code||'알 수 없는 오류')+'</div>';
+    body.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">자료 조회에 실패했습니다: '+H.e(SB.errMsg(sc))+'</div>';
     return;
   }
   window._udScan=sc;
@@ -770,7 +770,7 @@ async _uDeleteConfirm(){
   if(need){
     const tr=await SB.userTransfer({from:uid,to,mode,includeB:inclB,includeAmb:inclAmb,reason});
     if(tr.missing||!tr.ok){
-      Toast.show('자료 이관에 실패했습니다: '+(tr.msg||tr.code||'알 수 없는 오류')+' — 삭제하지 않았고 자료는 그대로입니다.','err',8000);
+      Toast.show('자료 이관에 실패했습니다: '+SB.errMsg(tr)+' — 삭제하지 않았고 자료는 그대로입니다.','err',8000);
       busy(false); return;
     }
     moved=tr;
@@ -804,7 +804,7 @@ async _uTransferLog(){
   const d=await SB.userTransferLog();
   const el=document.getElementById('utlBody'); if(!el) return;
   if(d.missing){ el.innerHTML='<div style="padding:20px;font-size:13px">서버 함수(v2.257 STEP 1 SQL)가 아직 적용되지 않았습니다.</div>'; return; }
-  if(!d.ok){ el.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">조회 실패: '+H.e(d.msg||d.code||'')+'</div>'; return; }
+  if(!d.ok){ el.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">조회 실패: '+H.e(SB.errMsg(d))+'</div>'; return; }
   window._utlRows=d.rows||[]; window._utlSort={k:'id',d:-1};
   Pages._utlRender();
 },
@@ -842,7 +842,7 @@ _utlRevert(id){
   Modal.confirm({title:'이관 원복',danger:true,msg:'이관 이력 #'+id+'을(를) 원복하시겠습니까?<br><span style="font-size:12px;color:#64748b">이관했던 자료가 원래 사용자에게 돌아갑니다.</span>',
     onOk:async()=>{
       const d=await SB.userTransferRevert(id);
-      if(!d.ok){ Toast.show('원복 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',6000); }
+      if(!d.ok){ Toast.show('원복 실패: '+SB.errMsg(d),'err',6000); }
       else Toast.show('원복되었습니다. (복원 '+d.restored+'건'+(d.skipped?', 변경되어 건너뜀 '+d.skipped+'건':'')+')','ok',6000);
       Pages._uTransferLog();
     }});
@@ -1610,7 +1610,8 @@ _staffForm(row=null){
         +'<button class="btn bpri btn-f8" onclick="Pages._staffSave()">저장 <span class="kbd">F8</span></button>',
     body:`<div class="fg2">
       <div class="fgroup ff"><label class="fl req">아이디</label>
-        <input class="fc" id="sfId" value="${H.e(row?.username||'')}" placeholder="로그인 아이디" ${isEdit?'readonly':''}></div>
+        <input class="fc" id="sfId" value="${H.e(row?.username||'')}" placeholder="영문·숫자·_ . - @ (2~50자)" ${isEdit?'readonly':''}>
+        ${isEdit?'':'<div style="font-size:11px;color:#64748b;margin-top:3px">공백·한글 불가, admin 사용 불가</div>'}</div>
       <div class="fgroup ff"><label class="fl req">이름</label>
         <input class="fc" id="sfName" value="${H.e(row?.name||'')}" placeholder="홍길동"></div>
       <div class="fgroup"><label class="fl">부서</label>
@@ -1717,7 +1718,8 @@ _uForm(row=null){
           <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
             <b style="color:#e11d48">아이디 *</b>
           </label>
-          <input class="fc" id="uf_id" value="${H.e(row?.username||'')}" ${e?'readonly':''} placeholder="영문/숫자 조합" style="background:${e?'var(--bg2)':''}">
+          <input class="fc" id="uf_id" value="${H.e(row?.username||'')}" ${e?'readonly':''} placeholder="영문·숫자·_ . - @ (2~50자)" style="background:${e?'var(--bg2)':''}">
+          ${e?'':'<div style="font-size:11px;color:#64748b;margin-top:3px">영문·숫자와 _ . - @ 만 사용, 2~50자, 공백·한글 불가 (admin 사용 불가)</div>'}
         </div>
         <div>
           <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
@@ -1818,6 +1820,9 @@ async _uSave(id){
   const g=k=>document.getElementById(k)?.value.trim()||'';
   const uid=g('uf_id'),name=g('uf_name'),pw=g('uf_pw'),pw2=g('uf_pw2');
   if(!uid){Toast.show('아이디는 필수입니다.','warn');return}
+  /* [v2.258] 신규 등록 시 서버 규칙을 먼저 안내 (수정 시 기존 아이디는 검사하지 않음) */
+  if(!id&&!/^[A-Za-z0-9_.@-]{2,50}$/.test(uid)){Toast.show('아이디 형식 오류: 영문·숫자·_ . - @ 만 사용하여 2~50자로 입력하세요. 공백·한글은 사용할 수 없습니다.','warn',6000);return}
+  if(!id&&uid.toLowerCase()==='admin'){Toast.show('admin 은 시스템 예약어라 사용할 수 없습니다. 다른 아이디를 입력하세요.','warn',6000);return}
   if(!name){Toast.show('이름은 필수입니다.','warn');return}
   if(!id&&!pw){Toast.show('비밀번호는 필수입니다.','warn');return}
   if(pw&&pw.length<8){Toast.show('비밀번호는 8자 이상이어야 합니다.','warn');return}
@@ -7889,13 +7894,80 @@ _qnaSave:async function(editId){
    기록 관리 [v2.396 — doc_type='record' 조회]
    Phase 1 포함 기능: doc_master record 유형 문서 관리
    ══════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════
+   [v2.258] 기록 관리 — 카드형 목록(사진 구성) + 표 전환
+   · 상단 통계 카드 유지 · [진행 중/완료/중요/전체] 탭 · 내 기록함/회사 기록함
+   · 필터(작성자·표준분류·부서·업데이트일) · 정렬 · 선택 삭제 · 열람/파일/상세 기존 기능 유지
+   · 표 보기: 기존 화면 그대로(열 정렬·자동 너비) — [카드|표] 버튼으로 전환(선택값 기억)
+   · 중요 표시는 doc_master.is_important 컬럼(v2.258 SQL) 필요 — 없으면 [중요] 탭/별표 자동 숨김
+   ══════════════════════════════════════════════════════════════════ */
+_recUI:null,
+_recUIget:function(){
+  if(!Pages._recUI){
+    var mode='card'; try{ mode=localStorage.getItem('qms_rec_mode')||'card'; }catch(e){}
+    Pages._recUI={mode:mode==='table'?'table':'card',box:'all',tab:'all',author:'',std:'',dept:'',upd:'',sort:'new',kw:'',sel:{}};
+  }
+  return Pages._recUI;
+},
+_recCss:function(){
+  if(document.getElementById('recCss')) return;
+  var st=document.createElement('style'); st.id='recCss';
+  st.textContent=
+   '.rc-wrap{background:#fff;border:1px solid #e5e9f2;border-radius:14px;overflow:hidden}'+
+   '.rc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #eef1f7}'+
+   '.rc-box{font-size:20px;font-weight:800;color:#c3cbd9;cursor:pointer;padding:0 4px}.rc-box.on{color:#1e293b}'+
+   '.rc-tabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid #eef1f7}'+
+   '.rc-tab{padding:11px 2px;font-size:13px;font-weight:600;color:#7b8798;cursor:pointer;border-bottom:2px solid transparent}'+
+   '.rc-tab.on{color:#1e293b;border-bottom-color:#1e293b}.rc-tab small{color:#a0aabb;font-weight:500;margin-left:3px}'+
+   '.rc-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #eef1f7;background:#fafbfe}'+
+   '.rc-filter select{font-size:12px;border:1px solid #dfe5f0;border-radius:16px;padding:4px 10px;background:#fff;color:#475569;max-width:150px}'+
+   '.rc-cnt{margin-left:auto;font-size:12px;color:#8b97ab}.rc-cnt b{color:#1e293b}'+
+   '.rc-seg{display:inline-flex;border:1px solid #dfe5f0;border-radius:8px;overflow:hidden}'+
+   '.rc-seg button{border:0;background:#fff;padding:5px 11px;font-size:12px;cursor:pointer;color:#64748b}.rc-seg button.on{background:#e8f0fe;color:#1a5fa8;font-weight:700}'+
+   '.rc-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #f0f3f9;cursor:pointer}.rc-row:hover{background:#f7faff}'+
+   '.rc-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}'+
+   '.rc-main{flex:1;min-width:0}.rc-l1{display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;margin-bottom:3px;flex-wrap:wrap}.rc-l1 b{color:#1e293b;font-size:13px}'+
+   '.rc-l2{font-size:14px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   '.rc-l2 span{font-weight:400;font-size:12px;color:#8b97ab;margin-left:8px}'+
+   '.rc-r{display:flex;align-items:center;gap:8px;flex:none}'+
+   '.rc-av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;border:2px solid #fff;margin-left:-8px}'+
+   '.rc-star{font-size:18px;color:#d5dbe6;cursor:pointer;line-height:1}.rc-star.on{color:#f5b301}.rc-star.off{opacity:.35;cursor:not-allowed}'+
+   '.rc-b{font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;display:inline-block}'+
+   '.rc-selbar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff7ed;border-bottom:1px solid #fde4c8;font-size:12px}'+
+   '.rc-empty{padding:50px;text-align:center;color:#94a3b8}';
+  document.head.appendChild(st);
+},
+/* 결재 진행 정보: {문서id:{done,total,rejected,names:[...]}} — 최신 버전 결재선 기준. 실패해도 목록은 정상 표시 */
+async _recLoadApprovals(rows){
+  var map={}; window._recAppr=map;
+  if(typeof _sb==='undefined'||!_sb||!rows.length) return;
+  try{
+    var ids=rows.map(function(r){return r.id;});
+    var vr=await _sb.from('doc_versions').select('id,doc_id,ver_no').in('doc_id',ids);
+    if(vr.error||!vr.data||!vr.data.length) return;
+    var latest={}; vr.data.forEach(function(v){ var c=latest[v.doc_id]; if(!c||String(v.ver_no).localeCompare(String(c.ver_no),undefined,{numeric:true})>0||v.id>c.id) latest[v.doc_id]=v; });
+    var vids=Object.keys(latest).map(function(k){return latest[k].id;});
+    var ar=await _sb.from('doc_approvals').select('doc_ver_id,approver_id,action,step_order').in('doc_ver_id',vids).order('step_order',{ascending:true});
+    if(ar.error||!ar.data) return;
+    var v2d={}; Object.keys(latest).forEach(function(k){v2d[latest[k].id]=Number(k);});
+    ar.data.forEach(function(a){
+      var did=v2d[a.doc_ver_id]; if(!did) return;
+      var m=map[did]||(map[did]={done:0,total:0,rejected:false,ids:[]});
+      m.total++; if(a.action==='approved') m.done++; if(a.action==='rejected') m.rejected=true; m.ids.push(a.approver_id);
+    });
+  }catch(e){ console.warn('[rec] 결재 진행 조회 실패(무시):',e.message); }
+},
 async rec(){
   var w=document.getElementById('pw');
   w.innerHTML='<div class="es" style="margin:60px auto"><div class="es-icon">⏳</div><div>로딩 중...</div></div>';
   window._recRows=[];
   try{ window._recRows=await SB.getDocMaster({doc_type:'record'}); }catch(e){ Toast.show('기록 조회 실패: '+e.message,'err'); }
-
   var rows=window._recRows;
+  window._recHasImp=rows.length?('is_important' in rows[0]):true;   /* 컬럼 유무 감지 */
+  if(!(DB.users&&DB.users.length)){ try{ DB.users=await SB.getUsers(); }catch(e){} }
+  await Pages._recLoadApprovals(rows);
+  Pages._recCss();
+  var U=Pages._recUIget(); U.sel={};
   var cnt={all:rows.length,active:0,draft:0};
   rows.forEach(function(r){if(r.status==='active')cnt.active++;if(r.status==='draft')cnt.draft++;});
 
@@ -7914,22 +7986,159 @@ async rec(){
       '</div>'+
     '</div>'+
     '<div class="tbar">'+
-      '<div class="sw2"><input type="text" id="recKw" placeholder="기록번호, 제목..." oninput="Pages._recKwFilter(this.value)"></div>'+
+      '<div class="sw2"><input type="text" id="recKw" placeholder="기록번호, 제목..." value="'+H.e(U.kw||'')+'" oninput="Pages._recKwFilter(this.value)"></div>'+
       '<button class="btn bout bsm" onclick="SearchPop.open(\'rec\')" title="통합 검색 (F3)">🔎 Search <span class="kbd">F3</span></button>'+
+      '<span class="rc-seg" style="margin-left:auto"><button id="recModeCard" onclick="Pages._recSetMode(\'card\')">▤ 카드</button><button id="recModeTbl" onclick="Pages._recSetMode(\'table\')">▦ 표</button></span>'+
     '</div>'+
-    '<div id="recTbl"></div>';
-
-  Pages._recRender(rows);
+    '<div id="recBar"></div><div id="recTbl"></div>';
+  Pages._recRefresh();
 },
-_recKwFilter:function(kw){
-  var rows=window._recRows||[];
-  if(kw) rows=rows.filter(function(r){
-    return (r.title||'').toLowerCase().includes(kw.toLowerCase())||
-           (r.doc_no||'').toLowerCase().includes(kw.toLowerCase());
+_recSetMode:function(m){ var U=Pages._recUIget(); U.mode=m; try{localStorage.setItem('qms_rec_mode',m);}catch(e){} Pages._recRefresh(); },
+_recKwFilter:function(kw){ Pages._recUIget().kw=kw||''; Pages._recRender(); },
+/* 현재 상태(기록함/탭/필터/검색/정렬) 적용 결과 */
+_recFiltered:function(){
+  var U=Pages._recUIget(), rows=(window._recRows||[]).slice(), me=Auth._u||{}, kw=(U.kw||'').toLowerCase();
+  var now=Date.now(), days={'7':7,'30':30,'90':90}[U.upd];
+  rows=rows.filter(function(r){
+    if(U.box==='my' && r.created_by!==me.name && r.created_by!==me.username) return false;
+    if(U.tab==='prog' && ['draft','in_review','pending'].indexOf(r.status)<0) return false;
+    if(U.tab==='done' && r.status!=='active') return false;
+    if(U.tab==='imp' && !r.is_important) return false;
+    if(U.author && r.created_by!==U.author) return false;
+    if(U.std && r.standard_type!==U.std) return false;
+    if(U.dept && r.dept!==U.dept) return false;
+    if(days && (now-new Date(r.updated_at||r.created_at||0).getTime())>days*86400000) return false;
+    if(kw && (r.title||'').toLowerCase().indexOf(kw)<0 && (r.doc_no||'').toLowerCase().indexOf(kw)<0) return false;
+    return true;
   });
-  Pages._recRender(rows);
+  var S={
+    new:function(a,b){return String(b.created_at||'').localeCompare(String(a.created_at||''));},
+    old:function(a,b){return String(a.created_at||'').localeCompare(String(b.created_at||''));},
+    upd:function(a,b){return String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||''));},
+    no:function(a,b){return String(a.doc_no||'').localeCompare(String(b.doc_no||''),undefined,{numeric:true});},
+    title:function(a,b){return String(a.title||'').localeCompare(String(b.title||''));},
+    status:function(a,b){return String(a.status||'').localeCompare(String(b.status||''));},
+    author:function(a,b){return String(a.created_by||'').localeCompare(String(b.created_by||''));},
+    review:function(a,b){return String(a.next_review_at||'9999').localeCompare(String(b.next_review_at||'9999'));}
+  };
+  rows.sort(S[U.sort]||S.new);
+  return rows;
 },
-_recRender:function(rows){
+/* 탭·필터 막대(옵션 목록은 현재 데이터에서 생성) + 본문 */
+_recRefresh:function(){
+  var U=Pages._recUIget(), all=window._recRows||[], me=Auth._u||{};
+  if(!document.getElementById('recBar')){ Pages._recRender(); return; }   /* 분할보기: 필터 막대 없음 */
+  var mine=function(r){return r.created_by===me.name||r.created_by===me.username;};
+  var base=U.box==='my'?all.filter(mine):all;
+  var c={all:base.length,prog:0,done:0,imp:0};
+  base.forEach(function(r){ if(['draft','in_review','pending'].indexOf(r.status)>=0)c.prog++; if(r.status==='active')c.done++; if(r.is_important)c.imp++; });
+  var uniq=function(k){var o={};all.forEach(function(r){if(r[k])o[r[k]]=1;});return Object.keys(o).sort();};
+  var std=Pages._getDocStdTypes?Pages._getDocStdTypes():[];
+  var opt=function(list,sel,ph){return '<option value="">'+ph+'</option>'+list.map(function(x){return '<option value="'+H.e(x[0])+'"'+(sel===x[0]?' selected':'')+'>'+H.e(x[1])+'</option>';}).join('');};
+  var stdUsed={};all.forEach(function(r){if(r.standard_type)stdUsed[r.standard_type]=1;});
+  var stdList=Object.keys(stdUsed).map(function(k){var f=std.find(function(s){return s.code===k;});return [k,f?f.label:k];});
+  var tab=function(k,l,n){return '<div class="rc-tab'+(U.tab===k?' on':'')+'" onclick="Pages._recSet(\'tab\',\''+k+'\')">'+l+'<small>'+n+'</small></div>';};
+  var SORT=[['new','최신 등록순'],['old','오래된 등록순'],['upd','최근 수정순'],['no','기록번호순'],['title','제목순'],['status','상태순'],['author','작성자순'],['review','다음 검토일순']];
+  document.getElementById('recBar').innerHTML=
+   '<div class="rc-wrap" style="border-bottom-left-radius:0;border-bottom-right-radius:0;margin-top:6px">'+
+    '<div class="rc-top"><span class="rc-box'+(U.box==='my'?' on':'')+'" onclick="Pages._recSet(\'box\',\'my\')">내 기록함</span>'+
+      '<span class="rc-box'+(U.box==='all'?' on':'')+'" onclick="Pages._recSet(\'box\',\'all\')">회사 기록함</span></div>'+
+    '<div class="rc-tabs">'+tab('prog','진행 중',c.prog)+tab('done','완료',c.done)+(window._recHasImp?tab('imp','중요',c.imp):'')+tab('all','전체',c.all)+'</div>'+
+    '<div class="rc-filter">'+
+      '<select onchange="Pages._recSet(\'author\',this.value)">'+opt(uniq('created_by').map(function(x){return [x,x];}),U.author,'작성자 전체')+'</select>'+
+      '<select onchange="Pages._recSet(\'std\',this.value)">'+opt(stdList,U.std,'표준분류 전체')+'</select>'+
+      '<select onchange="Pages._recSet(\'dept\',this.value)">'+opt(uniq('dept').map(function(x){return [x,x];}),U.dept,'부서 전체')+'</select>'+
+      '<select onchange="Pages._recSet(\'upd\',this.value)">'+opt([['7','최근 7일'],['30','최근 30일'],['90','최근 90일']],U.upd,'업데이트일 전체')+'</select>'+
+      '<select onchange="Pages._recSet(\'sort\',this.value)" title="정렬 기준">'+SORT.map(function(x){return '<option value="'+x[0]+'"'+(U.sort===x[0]?' selected':'')+'>↕ '+x[1]+'</option>';}).join('')+'</select>'+
+      '<button class="btn bout bsm" onclick="Pages._recReset()">초기화</button>'+
+      '<span class="rc-cnt" id="recCnt"></span>'+
+    '</div></div>';
+  var cb=document.getElementById('recModeCard'),tb=document.getElementById('recModeTbl');
+  if(cb) cb.classList.toggle('on',U.mode==='card'); if(tb) tb.classList.toggle('on',U.mode==='table');
+  Pages._recRender();
+},
+_recSet:function(k,v){ var U=Pages._recUIget(); U[k]=v; if(k==='box'||k==='tab') U.sel={}; Pages._recRefresh(); },
+_recReset:function(){ var U=Pages._recUIget(); U.tab='all';U.author='';U.std='';U.dept='';U.upd='';U.sort='new';U.kw='';U.sel={}; var k=document.getElementById('recKw'); if(k)k.value=''; Pages._recRefresh(); },
+/* 본문 렌더 — 분할보기(#recTbl만 존재)에서도 호출되므로 rows 인자는 무시하고 현재 상태로 계산 */
+_recRender:function(){
+  var U=Pages._recUIget(), rows=Pages._recFiltered(), el=document.getElementById('recTbl'); if(!el) return;
+  var cnt=document.getElementById('recCnt'); if(cnt) cnt.innerHTML='<b>'+rows.length+'</b> / '+(window._recRows||[]).length;
+  if(U.mode==='table'){ el.innerHTML=''; Pages._recRenderTable(rows); return; }
+  Pages._recRenderCards(rows);
+},
+_recRenderCards:function(rows){
+  var U=Pages._recUIget(), el=document.getElementById('recTbl'); if(!el) return;
+  var PAL=[['#e0f2fe','#0369a1'],['#fef3c7','#b45309'],['#dcfce7','#15803d'],['#fce7f3','#be185d'],['#ede9fe','#6d28d9'],['#ffedd5','#c2410c']];
+  var AV=['#6b8dd6','#e08a6b','#6bbf9a','#b58ad6','#d6b36b','#6bb3d6'];
+  var users={}; (DB.users||[]).forEach(function(u){users[u.id]=u.name||u.username;});
+  var std=Pages._getDocStdTypes?Pages._getDocStdTypes():[];
+  var yr=new Date().getFullYear();
+  var dt=function(v){ if(!v) return ''; var d=new Date(v); if(isNaN(d)) return String(v).slice(0,10); return (d.getFullYear()!==yr?String(d.getFullYear()).slice(2)+'. ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일'; };
+  var badge=function(r){
+    var ap=(window._recAppr||{})[r.id];
+    if(ap&&ap.rejected) return '<span class="rc-b" style="background:#fee2e2;color:#b91c1c">반려</span>';
+    if(r.status==='pending'||r.status==='in_review'){
+      return ap&&ap.total?'<span class="rc-b" style="background:#dbeafe;color:#1d4ed8">진행 중 '+ap.done+'/'+ap.total+'</span>'
+                         :'<span class="rc-b" style="background:#fef3c7;color:#b45309">'+(Pages._DS[r.status]||r.status)+'</span>';
+    }
+    var m={draft:['#f1f5f9','#64748b'],active:['#dcfce7','#15803d'],obsolete:['#fee2e2','#b91c1c'],archived:['#f1f5f9','#64748b']}[r.status]||['#f1f5f9','#64748b'];
+    return '<span class="rc-b" style="background:'+m[0]+';color:'+m[1]+'">'+H.e(Pages._DS[r.status]||r.status||'-')+'</span>';
+  };
+  var selN=Object.keys(U.sel).length;
+  var html='<div class="rc-wrap" style="border-top:0;border-top-left-radius:0;border-top-right-radius:0">';
+  html+='<div class="rc-selbar" style="'+(selN?'':'background:#fafbfe;border-color:#eef1f7')+'">'+
+    '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="recAll" onchange="Pages._recSelAll(this.checked)"'+(rows.length&&rows.every(function(r){return U.sel[r.id];})?' checked':'')+'> 현재 목록 전체 선택</label>'+
+    (selN?'<b style="color:#c2410c">'+selN+'건 선택</b><button class="btn berr bsm" onclick="Pages._recDelete(Object.keys(Pages._recUIget().sel).map(Number))">🗑 선택 삭제</button>':'')+'</div>';
+  if(!rows.length) html+='<div class="rc-empty">조건에 맞는 기록이 없습니다.</div>';
+  rows.forEach(function(r){
+    var p=PAL[(Number(r.id)||0)%PAL.length];
+    var lb=std.find(function(s){return s.code===r.standard_type;});
+    var k='doc-'+r.id;
+    if(r.file_url && !(App.files[k]&&App.files[k].length)) App.files[k]=[{name:r.file_name||'첨부파일',path:null,url:r.file_url,size:'',date:''}];
+    var ap=(window._recAppr||{})[r.id]; var avs='';
+    if(ap&&ap.ids) ap.ids.slice(0,3).forEach(function(i){var n=users[i]||'?'; avs+='<span class="rc-av" style="background:'+AV[(Number(i)||0)%AV.length]+'" title="'+H.e(n)+'">'+H.e(n.charAt(0))+'</span>';});
+    if(ap&&ap.ids&&ap.ids.length>3) avs+='<span style="margin-left:4px;font-size:12px;color:#8b97ab">+'+(ap.ids.length-3)+'명</span>';
+    var star=window._recHasImp?'<span class="rc-star'+(r.is_important?' on':'')+'" title="중요 표시" onclick="event.stopPropagation();Pages._recStar('+r.id+')">★</span>':'';
+    var due=r.next_review_at?(' · 검토일 '+H.e(r.next_review_at)+' '+Pages._dDay(r.next_review_at)):'';
+    html+='<div class="rc-row" onclick="Pages._recOpen('+r.id+')">'+
+      '<input type="checkbox" '+(U.sel[r.id]?'checked ':'')+'onclick="event.stopPropagation()" onchange="Pages._recSelOne('+r.id+',this.checked)">'+
+      '<div class="rc-ic" style="background:'+p[0]+';color:'+p[1]+'">📋</div>'+
+      '<div class="rc-main"><div class="rc-l1"><b>'+H.e(r.created_by||'-')+'</b><span>'+dt(r.updated_at||r.created_at)+'</span>'+badge(r)+
+        (lb?'<span class="badge bpur" style="font-size:10px">'+H.e(lb.label)+'</span>':'')+(r.dept?'<span>'+H.e(r.dept)+'</span>':'')+'</div>'+
+        '<div class="rc-l2">'+H.e(r.title||'-')+'<span>기록번호: '+H.e(r.doc_no||'-')+(r.current_ver?' · '+H.e(r.current_ver):'')+due+'</span></div></div>'+
+      '<div class="rc-r">'+FM.btn(k)+
+        '<button class="btn bxs bblu" style="font-size:11px;padding:3px 8px" title="문서 열람(화면 분할)" data-doc-id="'+Number(r.id)+'" data-doc-title="'+H.e(r.title||'')+'" onclick="event.stopPropagation();window._docViewTarget={id:+this.dataset.docId,title:this.dataset.docTitle};Pages._docSplitView(window._docViewTarget.id,window._docViewTarget.title)">👁 열람</button>'+
+        '<span style="display:inline-flex;padding-left:8px">'+avs+'</span>'+star+'</div></div>';
+  });
+  el.innerHTML=html+'</div>';
+},
+_recOpen:function(id){ var r=(window._recRows||[]).find(function(x){return x.id===id;}); if(r) Pages._docDetail(r); },
+_recSelOne:function(id,on){ var U=Pages._recUIget(); if(on)U.sel[id]=1; else delete U.sel[id]; Pages._recRender(); },
+_recSelAll:function(on){ var U=Pages._recUIget(); Pages._recFiltered().forEach(function(r){ if(on)U.sel[r.id]=1; else delete U.sel[r.id]; }); Pages._recRender(); },
+async _recStar(id){
+  var r=(window._recRows||[]).find(function(x){return x.id===id;}); if(!r) return;
+  var nv=!r.is_important, res=await SB.updateDocMaster(id,{is_important:nv});
+  if(!res||!res.ok){ Toast.show('중요 표시를 저장하지 못했습니다. v2.258 SQL(is_important 컬럼 추가)이 적용되었는지 확인하세요.','err',6000); return; }
+  r.is_important=nv; Pages._recRefresh();
+},
+_recDelete:function(ids){
+  if(!ids||!ids.length){Toast.show('삭제할 항목을 선택하세요.','warn');return;}
+  Modal.confirm({
+    title:'🗑️ 기록 삭제',
+    msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+
+        '<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">'+ids.length+'건</b>을 삭제합니다.</div></div>',
+    danger:true,
+    onOk:async function(){
+      for(var i=0;i<ids.length;i++) await SB.deleteDocMaster(ids[i]);
+      window._recRows=(window._recRows||[]).filter(function(x){return!ids.includes(x.id);});
+      Pages._recUIget().sel={};
+      Pages._recRefresh();
+      Toast.show(ids.length+'건 삭제되었습니다.','ok');
+    }
+  });
+},
+/* [v2.258] 표 보기(기존 화면 그대로) — 카드/표 전환의 '표' 모드 */
+_recRenderTable:function(rows){
   /* [v2.134 EQS] 기록번호 헤더 너비 글자수 비례 동적 조정 */
   var recNoMaxLen=Math.max(8,...(rows||[]).map(r=>(r.doc_no||'').length));
   var recNoW=Math.min(160,Math.max(100,recNoMaxLen*9+24))+'px';
@@ -7987,21 +8196,7 @@ _recRender:function(rows){
         }},
     ],
     data:rows,
-    onDel:async function(ids){
-      if(!ids.length){Toast.show('삭제할 항목을 선택하세요.','warn');return;}
-      Modal.confirm({
-        title:'🗑️ 기록 삭제',
-        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+
-            '<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">'+ids.length+'건</b>을 삭제합니다.</div></div>',
-        danger:true,
-        onOk:async function(){
-          for(var i=0;i<ids.length;i++) await SB.deleteDocMaster(ids[i]);
-          window._recRows=(window._recRows||[]).filter(function(x){return!ids.includes(x.id);});
-          Pages._recRender(window._recRows);
-          Toast.show(ids.length+'건 삭제되었습니다.','ok');
-        }
-      });
-    },
+    onDel:function(ids){Pages._recDelete(ids);},
     onRow:function(row){if(row)Pages._docDetail(row);},
   });
 },
