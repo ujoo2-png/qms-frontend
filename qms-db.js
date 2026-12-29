@@ -77,7 +77,7 @@ const SB={
     if(!data||!data.length) return {ok:false,msg:'대상 없음 또는 권한(RLS) 제한'};
     return {ok:true};
   },
-  async restoreUser(id){
+  async _restoreUserLegacy(id){   /* [v2.257] 구형 복구 — 서버 함수 미배포 시 폴백 */
     if(!_sb) return {ok:true};
     const {data:row,error}=await _sb.from('users').select('id,username').eq('id',id).single();
     if(error||!row){Toast.show('복구 실패: 대상을 찾을 수 없습니다.','err');return{ok:false};}
@@ -412,6 +412,168 @@ const SB={
   },
 
   /* ── 사용자 ── */
+  /* ══════════════════════════════════════════════════════════════════════
+     [v2.257] 서버 로그인 · 사용자 관리 · 자료 이관 RPC 계층
+     ─ 배경: 로그인이 브라우저에서 이루어져 users 테이블(비밀번호 해시 포함)을 anon 키로 내려받아 비교했고,
+             anon 키로 users 를 직접 수정(권한 상승 포함)할 수 있었음.
+     ─ 방식: Supabase 함수(RPC)가 서버에서 비밀번호를 검증하고 세션 토큰을 발급. 사용자 변경·삭제·이관은
+             토큰으로 관리자 권한을 서버가 직접 확인. 해시는 외부 접근 불가 테이블(user_credentials)에 보관.
+     ─ 호환: 함수가 아직 배포되지 않은 환경(STEP 1 SQL 미실행)에서는 구형 경로로 자동 폴백 → 배포 순서 무관하게 안전.
+     ══════════════════════════════════════════════════════════════════════ */
+  _missing:{},          /* 서버에 없는 함수 이름 캐시 → 이후 호출은 즉시 구형 경로 */
+  _deployed:null,       /* 서버 함수 배포 여부(true/false/null=미확인) */
+  _isMissingFn(err){
+    const m=(err&&err.message)||'';
+    return !!err&&(err.code==='PGRST202'||err.code==='42883'||/could not find the function/i.test(m));
+  },
+  tok(){ try{ return (typeof Auth!=='undefined'&&Auth._tok)||null; }catch(e){ return null; } },
+  async rpc(fn,args){
+    if(!_sb||typeof _sb.rpc!=='function') return {missing:true};
+    if(this._missing[fn]) return {missing:true};
+    try{
+      const {data,error}=await _sb.rpc(fn,args||{});
+      if(error){
+        if(this._isMissingFn(error)){ this._missing[fn]=true; return {missing:true,error}; }
+        return {error};
+      }
+      return {data};
+    }catch(e){ return {error:{message:String((e&&e.message)||e)}}; }
+  },
+  /* 토큰이 필요한 호출: 토큰 없음/함수 없음 → {missing:true}, 만료 → 자동 로그아웃 */
+  async _tokCall(fn,args){
+    const t=this.tok(); if(!t) return {missing:true};
+    const r=await this.rpc(fn,Object.assign({p_token:t},args||{}));
+    if(r.missing) return {missing:true};
+    if(r.error) return {ok:false,code:'NET',msg:'서버 연결 실패: '+(r.error.message||'')};
+    const d=r.data||{ok:false,code:'EMPTY'};
+    if(d.code==='UNAUTH'&&typeof Auth!=='undefined'&&Auth._forceLogout){
+      Auth._forceLogout('세션이 만료되었거나 계정 상태가 변경되었습니다. 다시 로그인하세요.');
+    }
+    return d;
+  },
+  async srvLogin(username,pwHash){
+    const r=await this.rpc('qms_login',{p_username:username,p_pw_hash:pwHash});
+    if(r.missing) return {missing:true};
+    if(r.error) return {ok:false,code:'NET',msg:r.error.message||''};
+    this._deployed=true;
+    return r.data||{ok:false,code:'NET'};
+  },
+  async srvSession(){
+    const t=this.tok(); if(!t) return {ok:false,code:'NOTOKEN'};
+    const r=await this.rpc('qms_session',{p_token:t});
+    if(r.missing) return {ok:true,missing:true};
+    if(r.error) return {ok:true,net:true};          /* 네트워크 오류는 만료로 판단하지 않음 */
+    return r.data||{ok:true,net:true};
+  },
+  async srvLogout(){ const t=this.tok(); if(t) await this.rpc('qms_logout',{p_token:t}); },
+  async srvDeployed(){                                 /* 서버 함수 배포 여부: true/false, 확인 불가 시 null */
+    if(this._deployed!=null) return this._deployed;
+    const r=await this.rpc('qms_admin_contact',{});
+    if(r.missing){ this._deployed=false; return false; }
+    if(r.error) return null;
+    this._deployed=true; return true;
+  },
+  async adminContact(){
+    const r=await this.rpc('qms_admin_contact',{});
+    return (!r.missing&&!r.error&&r.data&&r.data.email)?r.data.email:null;
+  },
+  async changePassword(oldHash,newHash){
+    const d=await this._tokCall('qms_change_password',{p_old_hash:oldHash,p_new_hash:newHash});
+    return d;
+  },
+  /* 사용자 삭제 전 등록 자료 조회 / 이관 / 이력 / 원복 */
+  async userScan(id){ return await this._tokCall('qms_user_data_scan',{p_user_id:Number(id)}); },
+  async userTransfer(o){
+    return await this._tokCall('qms_user_transfer',{p_from:Number(o.from),p_to:o.to!=null?Number(o.to):null,
+      p_mode:o.mode,p_include_b:!!o.includeB,p_reason:o.reason||'',p_include_ambiguous:!!o.includeAmb});
+  },
+  async userTransferLog(){ return await this._tokCall('qms_user_transfer_log',{p_limit:100}); },
+  async userTransferRevert(logId){ return await this._tokCall('qms_user_transfer_revert',{p_log_id:Number(logId)}); },
+
+  /* 사용자 등록: 토큰 있으면 관리자 등록, 없으면 가입 신청(서버 검증). 함수 없으면 구형 INSERT */
+  async addUser(row){
+    if(_sb){
+      let d;
+      if(this.tok()) d=await this._tokCall('qms_user_create',{p_row:row});
+      else{
+        const r=await this.rpc('qms_signup',{p_row:row});
+        d=r.missing?{missing:true}:(r.error?{ok:false,code:'NET',msg:'서버 연결 실패: '+(r.error.message||'')}:(r.data||{ok:false}));
+      }
+      if(!d.missing){
+        if(!d.ok){ Toast.show('사용자 저장 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',5000); return {ok:false,code:d.code}; }
+        return {ok:true,id:d.id};
+      }
+    }
+    return this._addUserLegacy(row);
+  },
+  /* 사용자 수정: 비밀번호(patch.password=SHA-256 해시)는 별도 서버 함수로 분리 처리 */
+  async updateUser(id,patch){
+    if(_sb&&this.tok()){
+      const p=Object.assign({},patch); let pw=null;
+      if('password' in p){ pw=p.password; delete p.password; }
+      const keys=Object.keys(p).filter(k=>k!=='updated_at');
+      if(keys.length){
+        const d=await this._tokCall('qms_user_update',{p_id:Number(id),p_patch:p});
+        if(d.missing) return this._updateUserLegacy(id,patch);
+        if(!d.ok){ Toast.show('수정 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',5000); return {ok:false,code:d.code}; }
+      }
+      if(pw){
+        const d2=await this._tokCall('qms_user_set_password',{p_id:Number(id),p_pw_hash:pw});
+        if(d2.missing) return this._updateUserLegacy(id,patch);
+        if(!d2.ok){ Toast.show('비밀번호 변경 실패: '+(d2.msg||d2.code||'알 수 없는 오류'),'err',5000); return {ok:false,code:d2.code}; }
+      }
+      const u=DB.users.find(x=>Number(x.id)===Number(id)); if(u) Object.assign(u,p);   /* 캐시에는 비밀번호 저장 안 함 */
+      return {ok:true};
+    }
+    return this._updateUserLegacy(id,patch);
+  },
+  /* 삭제: 서버가 (a)관리자 권한 (b)마지막 관리자 보호 (c)담당/소유 자료 잔존 여부를 직접 검사 */
+  async _deleteUserSrv(id,reason){
+    const d=await this._tokCall('qms_user_delete',{p_id:Number(id),p_reason:reason||''});
+    return d;
+  },
+  async deleteUser(id,reason){
+    if(_sb&&this.tok()){
+      const d=await this._deleteUserSrv(id,reason);
+      if(!d.missing){
+        if(!d.ok){ Toast.show('삭제 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',6000); return {ok:false,code:d.code,count:d.count,msg:d.msg}; }
+        DB.users=DB.users.filter(u=>Number(u.id)!==Number(id));
+        return {ok:true};
+      }
+    }
+    return this._deleteUserLegacy(id);
+  },
+  async deleteUsers(ids){
+    const numIds=(ids||[]).map(Number);
+    if(!numIds.length) return {ok:true};
+    if(_sb&&this.tok()){
+      let okN=0,hasData=0,other='';
+      for(const nid of numIds){
+        const d=await this._deleteUserSrv(nid,'일괄 삭제');
+        if(d.missing) return this._deleteUsersLegacy(ids);
+        if(d.ok){ okN++; DB.users=DB.users.filter(u=>Number(u.id)!==nid); }
+        else if(d.code==='HAS_DATA') hasData++;
+        else other=d.msg||d.code||other;
+      }
+      if(okN===numIds.length) return {ok:true};
+      const parts=[];
+      if(hasData) parts.push(hasData+'명은 등록 자료가 있어 삭제되지 않았습니다. 해당 사용자는 개별 삭제 창에서 자료를 이관한 뒤 삭제하세요.');
+      if(other) parts.push(other);
+      return {ok:false,msg:'(성공 '+okN+'명 / 미처리 '+(numIds.length-okN)+'명) '+parts.join(' ')};
+    }
+    return this._deleteUsersLegacy(ids);
+  },
+  async restoreUser(id){
+    if(_sb&&this.tok()){
+      const d=await this._tokCall('qms_user_restore',{p_id:Number(id)});
+      if(!d.missing){
+        if(!d.ok){ Toast.show('복구 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',5000); return {ok:false}; }
+        return {ok:true};
+      }
+    }
+    return this._restoreUserLegacy(id);
+  },
+
   async getUsers(){
     if(!_sb) return DB.users;
     /* [v2.394] _sbFetchAll: 1000건 제한 해제 */
@@ -423,7 +585,7 @@ const SB={
        방식: 서버필터(.is) 대신 클라이언트 필터 — deleted_at 컬럼이 없는 DB에서도 안전 */
     return data.filter(u=>!u.deleted_at);
   },
-  async addUser(row){
+  async _addUserLegacy(row){   /* [v2.257] 구형 직접 INSERT — 서버 함수 미배포 시 폴백 */
     if(!_sb){const id=Math.max(0,...DB.users.map(u=>u.id))+1;DB.users.push({id,...row,updated_at:null});return{ok:true,id};}
     /* [v2.394] updated_at null로 명시 — 등록 시 수정일 비움 */
     const insertRow={...row, updated_at:null};
@@ -436,7 +598,7 @@ const SB={
     if(error){Toast.show('사용자 저장 실패: '+error.message,'err');return{ok:false};}
     DB.users.push({id:Date.now(),...row});return{ok:true};
   },
-  async updateUser(id,patch){
+  async _updateUserLegacy(id,patch){   /* [v2.257] 구형 직접 UPDATE — 서버 함수 미배포 시 폴백 */
     if(!_sb){const u=DB.users.find(u=>u.id===id);if(u)Object.assign(u,patch);return{ok:true};}
     /* [v2.394] updated_at 오늘 날짜로 명시 — 수정 시만 기록 */
     const patchWithDate={...patch, updated_at:H.today()};
@@ -445,7 +607,7 @@ const SB={
     const u=DB.users.find(u=>u.id===id);if(u)Object.assign(u,patch);return{ok:true};
   },
   /* [v2.396.1 버그수정] deleteUser: error 변수 미정의 수정 → _softDelete 결과로 판단 */
-  async deleteUser(id){
+  async _deleteUserLegacy(id){   /* [v2.257] 구형 소프트삭제 — 서버 함수 미배포 시 폴백 */
     if(!_sb){DB.users=DB.users.filter(u=>Number(u.id)!==Number(id));return{ok:true};}
     /* [v2.252] 반영 행 수 검증 + [v2.253] 아이디 점유 해제(username→원본__del_ID) */
     const dr=await SB._userSoftDelete(id);
@@ -454,7 +616,7 @@ const SB={
     return{ok:true};
   },
   /* [v2.394] deleteUsers: 일괄 삭제 [v2.396.1 error변수 버그 수정] */
-  async deleteUsers(ids){
+  async _deleteUsersLegacy(ids){   /* [v2.257] 구형 일괄 소프트삭제 — 서버 함수 미배포 시 폴백 */
     const numIds=ids.map(Number);
     if(!numIds.length) return{ok:true};
     if(!_sb){DB.users=DB.users.filter(u=>!numIds.includes(Number(u.id)));return{ok:true};}

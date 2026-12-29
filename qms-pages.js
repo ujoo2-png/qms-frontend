@@ -617,12 +617,18 @@ async _changePw(){
   /* [v2.256] 가상 admin 세션 전용 비밀번호 변경 분기 제거 — 모든 계정은 DB 기준 */
   /* 일반 사용자 비밀번호 변경 */
   const curHash=await H.sha256(cur);
-  if(curHash!==user.password){Toast.show('현재 비밀번호가 올바르지 않습니다.','err');return}
   const newHash=await H.sha256(nw);
-  const res=await SB.updateUser(user.id,{password:newHash,updated_at:H.today()});
-  if(!res.ok) return;
-  Auth._u.password=newHash;
-  sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u}));
+  /* [v2.257] 서버 세션이 있으면 서버가 현재 비밀번호를 검증하고 변경(해시를 브라우저에 두지 않음) */
+  const _sd=Auth._tok?await SB.changePassword(curHash,newHash):{missing:true};
+  if(!_sd.missing){
+    if(!_sd.ok){ Toast.show(_sd.code==='BAD_PW'?'현재 비밀번호가 올바르지 않습니다.':('비밀번호 변경 실패: '+(_sd.msg||_sd.code||'')),'err'); return; }
+  } else {
+    if(curHash!==user.password){Toast.show('현재 비밀번호가 올바르지 않습니다.','err');return}
+    const res=await SB.updateUser(user.id,{password:newHash,updated_at:H.today()});
+    if(!res.ok) return;
+    Auth._u.password=newHash;
+    sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u,tok:Auth._tok||null}));
+  }
   ['sPwCur','sPwNew','sPwNew2'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   Toast.show('비밀번호가 변경되었습니다.','ok');
 },
@@ -671,16 +677,186 @@ _uFormById(userId){
   else Toast.show('사용자 정보를 찾을 수 없습니다.','err');
 },
 
-/* ── 사용자 삭제 (목록 버튼) [v2.394] ── */
+/* ══════════════════════════════════════════════════════════════════════════
+   [v2.257] 사용자 삭제 — 등록 자료 확인 → 이관(직접 선택/자동) → 삭제
+   원칙: ① 등록된 자료는 어떤 경우에도 삭제하지 않는다(계정만 비활성 삭제, 복구 가능)
+         ② 담당/소유 자료(진행중 부적합·시정조치 담당, 문서 소유, 결재 대기)는 이관 없이는 삭제 불가(서버가 차단)
+         ③ 작성·수행 기록(등록자·검사자 등)은 품질기록의 원본이므로 기본 보존, 체크 시에만 인수자로 변경
+         ④ 이관은 서버에서 한 번에 처리(중간 오류 시 전체 취소) + 이관 이력 저장 + 원복 가능
+   ══════════════════════════════════════════════════════════════════════════ */
 async _uDelete(userId){
   const u=DB.users.find(x=>Number(x.id)===Number(userId));
   if(!u){Toast.show('사용자 정보를 찾을 수 없습니다.','err');return;}
+  window._uDeleteTargetId=userId;
+  if(!Auth._tok) return Pages._uDeleteLegacy(u);          /* 서버 세션 없음 → 구형 확인창 */
+  Modal.open({title:'🗑️ 사용자 삭제 — 등록 자료 확인',size:'mlg',
+    body:'<div id="udBody" style="padding:36px;text-align:center;color:var(--tm)">⏳ 등록된 자료를 조회하는 중입니다...</div>',
+    foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'});
+  const sc=await SB.userScan(userId);
+  if(sc.missing){ Modal.close(); return Pages._uDeleteLegacy(u); }   /* 서버 함수 미배포 → 구형 */
+  const body=document.getElementById('udBody'); if(!body) return;      /* 그 사이 창을 닫음 */
+  if(!sc.ok){
+    body.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">자료 조회에 실패했습니다: '+H.e(sc.msg||sc.code||'알 수 없는 오류')+'</div>';
+    return;
+  }
+  window._udScan=sc;
+  Pages._udRender();
+},
+_udNeed(sc,inclB,inclAmb){ return (sc.a_total>0)||(inclB&&sc.b_total>0)||(inclAmb&&(sc.ambiguous_rows||0)>0); },
+_udRender(){
+  const sc=window._udScan, u=sc.user, body=document.getElementById('udBody'); if(!body) return;
+  const A=(sc.groups||[]).filter(g=>g.grp==='A'), B=(sc.groups||[]).filter(g=>g.grp==='B');
+  const rowsOf=arr=>arr.length
+    ?arr.map(g=>'<tr><td>'+H.e(g.label)+'</td><td style="color:var(--tm);font-size:11px">'+H.e(g.tbl)+'.'+H.e(g.col)+'</td><td style="text-align:right;font-weight:700">'+g.count+'건</td></tr>').join('')
+    :'<tr><td colspan="3" style="text-align:center;color:var(--tm);padding:10px">해당 자료 없음</td></tr>';
+  const cands=(DB.users||[]).filter(x=>Number(x.id)!==Number(u.id)&&!x.deleted_at&&!x.pending&&x.active!==0&&x.active!==false)
+    .sort((x,y)=>String(x.department||'').localeCompare(String(y.department||''))||String(x.name||'').localeCompare(String(y.name||'')));
+  const opts='<option value="">-- 이관받을 사용자 선택 --</option>'+cands.map(x=>'<option value="'+x.id+'">'+H.e(x.name||x.username)+' ('+H.e(x.username)+')'+(x.department?' · '+H.e(x.department):'')+'</option>').join('');
+  const at=sc.auto_target||{}; const amb=sc.ambiguous_rows||0;
+  const req='<b style="color:#dc2626">';   /* 필수값 라벨: 굵은 적색 */
+  body.innerHTML=
+   '<div style="font-size:13px;margin-bottom:10px"><span class="badge bblu">'+H.e(u.username)+'</span> <b>'+H.e(u.name||'')+'</b>'+(u.department?' · '+H.e(u.department):'')+' 사용자를 삭제합니다.</div>'
+  +'<div style="background:#eef6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 12px;margin-bottom:10px">'
+  +  '<div style="font-weight:700;font-size:12px;color:#1d4ed8;margin-bottom:6px">① 담당/소유 자료 — 삭제 전 반드시 이관 ('+sc.a_total+'건)</div>'
+  +  '<table class="dt" style="font-size:12px;width:100%"><tbody>'+rowsOf(A)+'</tbody></table></div>'
+  +'<div style="background:#effcf3;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;margin-bottom:10px">'
+  +  '<div style="font-weight:700;font-size:12px;color:#15803d;margin-bottom:6px">② 작성·수행 기록 — 원본 보존, 삭제되지 않음 ('+sc.b_total+'건)</div>'
+  +  '<table class="dt" style="font-size:12px;width:100%"><tbody>'+rowsOf(B)+'</tbody></table>'
+  +  '<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:8px;color:#475569"><input type="checkbox" id="udInclB" onchange="Pages._udUpdate()"> 작성자·수행자 표기도 인수자 이름으로 변경 <span style="color:#b45309">(비권장 — 품질기록의 원 작성자 정보가 바뀝니다)</span></label></div>'
+  +(amb>0?'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#92400e">'
+  +  '⚠️ 이름이 같은 사용자(동명이인)가 있어, <b>이름으로만 저장된 자료 '+amb+'건</b>은 누구의 것인지 알 수 없어 기본 제외됩니다(아이디로 저장된 자료만 이관).'
+  +  '<label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="udInclAmb" onchange="Pages._udUpdate()"> 이 사용자의 자료가 맞음을 확인했으며, 이름으로 저장된 자료도 이관</label></div>':'')
+  +'<div id="udTarget" style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px">'
+  +  '<div style="font-size:12px;margin-bottom:6px">'+req+'이관받을 사람 *</b> <span id="udNeedTxt" style="color:var(--tm);margin-left:6px"></span></div>'
+  +  '<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-bottom:6px"><input type="radio" name="udMode" value="manual" checked onchange="Pages._udUpdate()"> 직접 선택</label>'
+  +  '<select class="fc" id="udTo" style="font-size:12px;width:100%;margin-bottom:8px">'+opts+'</select>'
+  +  '<label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="radio" name="udMode" value="auto" onchange="Pages._udUpdate()"> 자동 이관 — <span style="color:#1d4ed8"><b>'+H.e(at.name||'-')+'</b> ('+H.e(at.username||'-')+') · '+H.e(at.reason||'')+'</span></label>'
+  +'</div>'
+  +'<div><label style="font-size:12px;display:block;margin-bottom:4px">'+req+'삭제 사유 *</b></label>'
+  +  '<textarea class="fc" id="uDelReason" rows="2" placeholder="삭제 사유를 입력하세요 (예: 퇴사, 중복계정 등) — 이관 이력에도 기록됩니다" style="font-size:12px;width:100%"></textarea></div>'
+  +'<div style="font-size:11px;color:var(--tm);margin-top:8px;line-height:1.7">※ 등록된 자료는 삭제되지 않습니다. 계정만 비활성 삭제되며 [휴지통]에서 복구할 수 있습니다.<br>※ 이관 내역은 [사용자 관리 → 📦 이관 이력]에서 확인하고 원복할 수 있습니다.</div>';
+  const ft=document.getElementById('mFoot');
+  if(ft) ft.innerHTML='<button class="btn bout" onclick="Modal.close()">취소</button><button class="btn berr" id="udOk" onclick="Pages._uDeleteConfirm()">이관 후 삭제</button>';
+  Pages._udUpdate();
+},
+_udUpdate(){
+  const sc=window._udScan; if(!sc) return;
+  const inclB=!!document.getElementById('udInclB')?.checked, inclAmb=!!document.getElementById('udInclAmb')?.checked;
+  const need=Pages._udNeed(sc,inclB,inclAmb);
+  const mode=document.querySelector('input[name="udMode"]:checked')?.value||'manual';
+  const t=document.getElementById('udTarget'), sel=document.getElementById('udTo'), nt=document.getElementById('udNeedTxt'), ok=document.getElementById('udOk');
+  if(t) t.style.opacity=need?'1':'.45';
+  if(sel) sel.disabled=!need||mode==='auto';
+  document.querySelectorAll('input[name="udMode"]').forEach(r=>{r.disabled=!need;});
+  const n=sc.a_total+(inclB?sc.b_total:0)+(inclAmb?(sc.ambiguous_rows||0):0);
+  if(nt) nt.textContent=need?('이관 대상 '+n+'건'):'이관할 담당/소유 자료가 없습니다 — 바로 삭제할 수 있습니다.';
+  if(ok) ok.textContent=need?'이관 후 삭제':'삭제';
+},
+async _uDeleteConfirm(){
+  const sc=window._udScan; if(!sc||!sc.ok) return;
+  const reason=(document.getElementById('uDelReason')?.value||'').trim();
+  if(!reason){Toast.show('삭제 사유를 입력하세요.','warn');return;}
+  const inclB=!!document.getElementById('udInclB')?.checked, inclAmb=!!document.getElementById('udInclAmb')?.checked;
+  const need=Pages._udNeed(sc,inclB,inclAmb);
+  const mode=document.querySelector('input[name="udMode"]:checked')?.value||'manual';
+  let to=null;
+  if(need&&mode==='manual'){
+    to=Number(document.getElementById('udTo')?.value||0);
+    if(!to){Toast.show('이관받을 사용자를 선택하세요.','warn');return;}
+  }
+  const okBtn=document.getElementById('udOk'); const busy=b=>{if(okBtn){okBtn.disabled=b;okBtn.textContent=b?'처리 중...':(need?'이관 후 삭제':'삭제');}};
+  busy(true);
+  const uid=Number(sc.user.id); let moved=null;
+  if(need){
+    const tr=await SB.userTransfer({from:uid,to,mode,includeB:inclB,includeAmb:inclAmb,reason});
+    if(tr.missing||!tr.ok){
+      Toast.show('자료 이관에 실패했습니다: '+(tr.msg||tr.code||'알 수 없는 오류')+' — 삭제하지 않았고 자료는 그대로입니다.','err',8000);
+      busy(false); return;
+    }
+    moved=tr;
+  }
+  const res=await SB.deleteUser(uid,reason);           /* 서버가 남은 담당/소유 자료를 다시 검사 */
+  if(!res||!res.ok){
+    if(moved) Toast.show('자료 이관은 완료되었으나 계정 삭제에 실패했습니다. 이관 이력에서 확인하세요.','warn',8000);
+    busy(false); return;
+  }
+  /* 인수자에게 멘션 통보(실패해도 삭제/이관에는 영향 없음) */
+  if(moved&&moved.to){
+    try{
+      const me=Auth._u||{}; const txt='[자료 이관] '+(sc.user.name||sc.user.username)+' 님의 자료 '+(moved.moved_a+moved.moved_b)+'건이 회원님께 이관되었습니다. (사유: '+reason+') — 설정 > 사용자 관리 > 이관 이력에서 확인하세요.';
+      await SB.addMention({from:me.name||me.username||'시스템',to:moved.to.username,to_list:[moved.to.username],text:txt,message:txt,dept:me.department||'',ref:'user_transfer',reply_to:null,read:false,created_at:new Date().toISOString()});
+    }catch(e){console.warn('[이관 알림]',e.message);}
+  }
+  Modal.close();
+  Toast.show(moved?('사용자가 삭제되었습니다. 자료 '+(moved.moved_a+moved.moved_b)+'건을 '+(moved.to.name||moved.to.username)+' 님에게 이관했습니다.'):'사용자가 삭제되었습니다.','ok',6000);
+  DB.users=DB.users.filter(x=>Number(x.id)!==uid);
+  try{ const fresh=await SB.getUsers(); if(Array.isArray(fresh)) DB.users=fresh; }catch(e){}
+  await Pages.settings();
+  setTimeout(function(){ const btn=document.querySelector('.stab-btn[data-tab="usermgmt"]'); if(btn&&!btn.disabled) btn.click(); },200);
+},
+
+/* ── [v2.257] 자료 이관 이력 (관리자) — 조회/정렬/원복 ── */
+async _uTransferLog(){
+  if(Auth._u?.role!=='admin'){Toast.show('관리자만 조회할 수 있습니다.','err');return;}
+  Modal.open({title:'📦 사용자 자료 이관 이력',size:'mlg',
+    body:'<div id="utlBody" style="padding:30px;text-align:center;color:var(--tm)">⏳ 조회 중...</div>',
+    foot:'<button class="btn bout" onclick="Modal.close()">닫기</button>'});
+  const d=await SB.userTransferLog();
+  const el=document.getElementById('utlBody'); if(!el) return;
+  if(d.missing){ el.innerHTML='<div style="padding:20px;font-size:13px">서버 함수(v2.257 STEP 1 SQL)가 아직 적용되지 않았습니다.</div>'; return; }
+  if(!d.ok){ el.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">조회 실패: '+H.e(d.msg||d.code||'')+'</div>'; return; }
+  window._utlRows=d.rows||[]; window._utlSort={k:'id',d:-1};
+  Pages._utlRender();
+},
+_utlSortBy(k){ const s=window._utlSort||{k:'id',d:-1}; window._utlSort={k:k,d:(s.k===k?-s.d:1)}; Pages._utlRender(); },
+_utlRender(){
+  const el=document.getElementById('utlBody'); if(!el) return;
+  const s=window._utlSort||{k:'id',d:-1};
+  const NUMK=['id','total'];   /* 숫자 정렬 키 */
+  const rows=[...(window._utlRows||[])].sort((a,b)=>{
+    const va=a[s.k]==null?'':a[s.k], vb=b[s.k]==null?'':b[s.k];
+    const c=NUMK.includes(s.k)?(Number(va)-Number(vb)):String(va).localeCompare(String(vb));
+    return c*s.d;
+  });
+  const th=(k,l)=>'<th style="cursor:pointer;white-space:nowrap" onclick="Pages._utlSortBy(\''+k+'\')">'+l+(s.k===k?(s.d===1?' ↑':' ↓'):' <span style="opacity:.3">↕</span>')+'</th>';
+  const fmt=v=>{ try{return new Date(v).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16);}catch(e){return String(v||'');} };
+  el.innerHTML=(rows.length?
+    '<div class="ts" style="overflow:auto"><table class="dt" style="font-size:12px;table-layout:auto;width:100%"><thead><tr>'
+    +th('id','No')+th('at','일시')+th('from_username','원 사용자')+th('to_username','인수자')+th('mode','방식')+th('total','건수')
+    +'<th>내역</th>'+th('reason','사유')+th('actor_name','처리자')+'<th>상태</th></tr></thead><tbody>'
+    +rows.map(r=>{
+      const sm=(r.summary||[]).map(x=>H.e(x.label||(x.tbl+'.'+x.col))+' '+x.count).join(' · ');
+      return '<tr><td style="text-align:center">'+r.id+'</td><td style="white-space:nowrap">'+H.e(fmt(r.at))+'</td>'
+       +'<td>'+H.e(r.from_name||'')+' <span style="color:var(--tm)">('+H.e(r.from_username||'')+')</span></td>'
+       +'<td>'+H.e(r.to_name||'')+' <span style="color:var(--tm)">('+H.e(r.to_username||'')+')</span></td>'
+       +'<td>'+(r.mode==='auto'?'자동':'직접')+(r.include_b?'<br><span style="color:#b45309;font-size:10px">작성기록 포함</span>':'')+'</td>'
+       +'<td style="text-align:right;font-weight:700">'+r.total+'</td>'
+       +'<td style="font-size:11px;color:#475569;min-width:180px">'+(sm||'-')+'</td>'
+       +'<td style="min-width:120px">'+H.e(r.reason||'')+'</td><td>'+H.e(r.actor_name||'')+'</td>'
+       +'<td style="white-space:nowrap">'+(r.reverted_at?'<span class="badge bgry">원복됨</span>':'<button class="btn bsm bamb" onclick="Pages._utlRevert('+r.id+')">↩ 원복</button>')+'</td></tr>';
+    }).join('')+'</tbody></table></div>'
+    +'<div style="font-size:11px;color:var(--tm);margin-top:8px;line-height:1.7">※ 원복하면 이관했던 자료가 원래 사용자에게 돌아갑니다. 이관 후 다른 사람이 값을 바꾼 행은 원복되지 않고 건너뜁니다.<br>※ 이미 삭제된 사용자에게 원복했다면 [휴지통]에서 사용자를 복구한 뒤 다시 삭제·이관하세요.</div>'
+    :'<div style="padding:30px;text-align:center;color:var(--tm)">이관 이력이 없습니다.</div>');
+},
+_utlRevert(id){
+  Modal.confirm({title:'이관 원복',danger:true,msg:'이관 이력 #'+id+'을(를) 원복하시겠습니까?<br><span style="font-size:12px;color:#64748b">이관했던 자료가 원래 사용자에게 돌아갑니다.</span>',
+    onOk:async()=>{
+      const d=await SB.userTransferRevert(id);
+      if(!d.ok){ Toast.show('원복 실패: '+(d.msg||d.code||'알 수 없는 오류'),'err',6000); }
+      else Toast.show('원복되었습니다. (복원 '+d.restored+'건'+(d.skipped?', 변경되어 건너뜀 '+d.skipped+'건':'')+')','ok',6000);
+      Pages._uTransferLog();
+    }});
+},
+
+/* ── [v2.257] 구형 사용자 삭제(서버 함수 미배포/세션 토큰 없음일 때만 사용) ── */
+async _uDeleteLegacy(u){
+  const userId=u.id;
   /* 사유 입력 Modal */
   Modal.open({
     title:'🗑️ 사용자 삭제',
     size:'msm',
     foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'
-        +'<button class="btn berr" onclick="Pages._uDeleteConfirm('+userId+')">삭제 확인</button>',
+        +'<button class="btn berr" onclick="Pages._uDeleteLegacyConfirm('+userId+')">삭제 확인</button>',
     body:`<div style="margin-bottom:12px">
       <div style="font-size:13px;font-weight:600;margin-bottom:8px">
         <span class="badge bblu">${H.e(u.username)}</span> ${H.e(u.name||'')} 사용자를 삭제합니다.
@@ -697,7 +873,7 @@ async _uDelete(userId){
 },
 
 /* ── 사용자 삭제 확인 실행 [v2.394] ── */
-async _uDeleteConfirm(userId){
+async _uDeleteLegacyConfirm(userId){
   const reason=document.getElementById('uDelReason')?.value.trim();
   if(!reason){Toast.show('삭제 사유를 입력하세요.','warn');return;}
   const uid=userId||window._uDeleteTargetId;
@@ -781,12 +957,13 @@ async _profileSave(userId, username){
   {
     const res=await SB.updateUser(userId,patch);
     if(!res.ok) return;
-    /* 로컬 캐시 갱신 */
+    /* 로컬 캐시 갱신 — [v2.257] 서버 세션이면 비밀번호 해시는 캐시/세션에 저장하지 않음 */
+    const _cp=Object.assign({},patch); if(Auth._tok) delete _cp.password;
     const idx=DB.users.findIndex(u=>u.username===username);
-    if(idx>=0) Object.assign(DB.users[idx],patch);
+    if(idx>=0) Object.assign(DB.users[idx],_cp);
     /* Auth._u 갱신 */
-    if(Auth._u?.username===username) Object.assign(Auth._u,patch);
-    sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u}));
+    if(Auth._u?.username===username) Object.assign(Auth._u,_cp);
+    sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u,tok:Auth._tok||null}));
   }
   /* TopNav 이름 즉시 반영 */
   const tbuser=document.getElementById('tbuser');
@@ -1460,7 +1637,8 @@ async _staffSave(){
   const editId=window._staffEditId;
   if(editId){
     /* 수정 */
-    if(_sb) await _sb.from('users').update({name,department:dept,tel,email,updated_at:H.today()}).eq('id',editId);
+    /* [v2.257] users 직접 쓰기 제거 — 서버 함수 경로(SB.updateUser) 사용 */
+    const _rs=await SB.updateUser(editId,{name,department:dept,tel,email,updated_at:H.today()}); if(!_rs.ok) return;
     const u=DB.users.find(u=>u.id===editId);
     if(u){u.name=name;u.department=dept;u.tel=tel;u.email=email;}
   } else {
@@ -1468,8 +1646,9 @@ async _staffSave(){
     if(!pw||pw.length<8){Toast.show('비밀번호는 8자 이상입니다.','warn');return;}
     const pwHash=await H.sha256(pw);
     const newUser={username:id,name,department:dept,tel,email,password:pwHash,role:'user',active:1,pending:0,created_at:H.today()};
-    if(_sb){const {data}=await _sb.from('users').insert(newUser).select().single();if(data)DB.users.push(data);}
-    else DB.users.push({id:Date.now(),...newUser});
+    /* [v2.257] users 직접 쓰기 제거 — 서버 함수 경로(SB.addUser) 사용 */
+    const _ra=await SB.addUser(newUser); if(!_ra.ok) return;
+    try{ const _f=await SB.getUsers(); if(Array.isArray(_f)&&_f.length) DB.users=_f; }catch(e){}
   }
   Modal.close();
   Toast.show(editId?'수정되었습니다.':'등록되었습니다.','ok');
@@ -1511,11 +1690,12 @@ _uRender(data){
       const _doDelete=async()=>{
         const numIds=ids.map(Number);
         if(!numIds.length) return;
-        DB.users=DB.users.filter(u=>!numIds.includes(Number(u.id)));
-        Pages._uRender();
+        /* [v2.257] 서버 처리 결과를 먼저 확인한 뒤 목록 갱신 — 자료가 있는 사용자는 삭제되지 않음(개별 삭제에서 이관) */
         const res=await SB.deleteUsers(numIds);
+        try{ const f=await SB.getUsers(); if(Array.isArray(f)&&f.length) DB.users=f; }catch(e){}
+        Pages._uRender();
         if(res.ok) Toast.show(numIds.length+'건 삭제되었습니다.','ok');
-        else Toast.show('삭제 오류: '+(res.msg||''),'warn',5000);
+        else Toast.show('삭제 오류: '+(res.msg||''),'warn',8000);
       };
       Modal.confirm({
         title:'🗑️ 사원 삭제 확인',
@@ -1689,14 +1869,16 @@ async _uSave(id){
   if(id){
     const res=await SB.updateUser(id,{...row,updated_at:today});
     if(!res.ok) return;
+    /* [v2.257] 서버 세션이면 캐시/세션에 비밀번호 해시를 남기지 않음 */
+    const _rowC={...row}; if(Auth._tok) delete _rowC.password;
     // 로컬 캐시 갱신
     const idx=DB.users.findIndex(u=>u.id===id);
-    if(idx>=0) DB.users[idx]={...DB.users[idx],...row,updated_at:today};
+    if(idx>=0) DB.users[idx]={...DB.users[idx],..._rowC,updated_at:today};
     Toast.show('사용자가 수정되었습니다.','ok');
     /* [v2.394] admin 계정 이메일 수정 시 로그인창 footer 반영 */
     if(Auth._u&&Auth._u.role==='admin'&&Auth._u.id===id){
-      Auth._u={...Auth._u,...row};
-      sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u}));
+      Auth._u={...Auth._u,..._rowC};
+      sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u,tok:Auth._tok||null}));
       const eSpan=document.getElementById('adminContactEmail');
       if(eSpan&&email) eSpan.textContent=email;
     }
@@ -1736,11 +1918,13 @@ async _uSave(id){
 async _uResetPw(userId, username){
   if(Auth._u?.role!=='admin'){Toast.show('관리자만 사용할 수 있습니다.','err');return}
   const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-  const tmpPw=Array.from({length:8},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  /* [v2.257] Math.random(예측 가능) → crypto.getRandomValues */
+  const _rnd=new Uint32Array(10); crypto.getRandomValues(_rnd);
+  const tmpPw=Array.from(_rnd,x=>chars[x%chars.length]).slice(0,10).join('');
   const pwHash=await H.sha256(tmpPw);
   const res=await SB.updateUser(userId,{password:pwHash,updated_at:H.today()});
   if(!res.ok) return;
-  const u=DB.users.find(u=>u.id===userId);if(u) u.password=pwHash;
+  const u=DB.users.find(u=>u.id===userId);if(u&&!Auth._tok) u.password=pwHash;   /* [v2.257] 서버 세션이면 해시 캐시 금지 */
   Modal.close();
   Modal.open({title:'🔑 임시비밀번호 발급 완료',size:'sm',
     body:`<div style="text-align:center;padding:16px 0">
@@ -12342,7 +12526,8 @@ async settings(){
       </tr>`).join('')}</tbody></table></div></div>`:'')
     +`<div class="card" style="margin-bottom:14px">
       <div class="ch"><div class="ct">👥 사용자 목록 (${activeUsers.length}명)</div>
-        <button class="btn bpri bsm" onclick="Pages._uForm(null)">+ 사용자 등록</button>
+        <span style="display:flex;gap:6px">${Auth._u?.role==='admin'?'<button class="btn bout bsm" onclick="Pages._uTransferLog()" title="사용자 삭제 시 이관한 자료 이력 / 원복">📦 이관 이력</button>':''}
+        <button class="btn bpri bsm" onclick="Pages._uForm(null)">+ 사용자 등록</button></span>
       </div>
       <div class="ts"><table class="dt" style="font-size:12px">
         <thead><tr>

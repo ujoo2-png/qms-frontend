@@ -93,11 +93,12 @@ function setupHotkeys(){
   const savedAuth = sessionStorage.getItem('qms_auth');
   if(savedAuth){
     try{
-      const {cur, u} = JSON.parse(savedAuth);
+      const {cur, u, tok} = JSON.parse(savedAuth);   /* [v2.257] tok: 서버 세션 토큰 */
       if(!u||!u.id||u.username==='admin'&&u.id===0){ throw new Error('유효하지 않은 세션(레거시 admin)'); }
       /* [v2.394 수정] 복원 시 저장된 사용자 정보로 표시 (admin 하드코딩 제거) */
       Auth._cur = cur;
       Auth._u   = u;
+      Auth._tok = tok || null;   /* [v2.257] 서버 세션 토큰 복원(없으면 구형 세션 → 서버 배포 시 재로그인 유도) */
       const roleLabel={'admin':'관','manager':'장','user':'사'};
       ['uav','uname','urole','tbuser'].forEach((id,i)=>{
         const el=document.getElementById(id);

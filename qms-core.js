@@ -207,7 +207,25 @@ const Auth={
     else{if(ePw)ePw.style.display='none';if(iPw)iPw.classList.remove('err');}
     if(!ok)return;
     /* [v2.256] 하드코딩 가상 관리자(admin) 로그인 분기 제거 — 모든 계정은 DB(users) 조회로만 인증 */
-    /* 일반 사용자: SB DB 조회 */
+    /* [v2.257] 서버 로그인(RPC): 비밀번호 해시를 브라우저로 내려받지 않고 서버가 검증 + 세션 토큰 발급.
+       5회 실패 시 10분 잠금. 서버 함수가 아직 배포되지 않았으면(missing) 아래 구형 경로로 자동 폴백. */
+    const _pwHash0=await H.sha256(pw);
+    const _sr=await SB.srvLogin(id,_pwHash0);
+    if(!_sr.missing){
+      const _showId=m=>{if(eId){eId.textContent=m;eId.style.display='block';}if(iId)iId.classList.add('err');};
+      const _showPw=m=>{if(ePw){ePw.textContent=m;ePw.style.display='block';}if(iPw)iPw.classList.add('err');};
+      if(_sr.ok&&_sr.token&&_sr.user){ await this._doLoginSuccess(_sr.user,_sr.token); return; }
+      switch(_sr.code){
+        case 'NOT_FOUND': _showId('등록되지 않은 아이디입니다.'); break;
+        case 'BAD_PW':    _showPw('비밀번호가 올바르지 않습니다.'+(_sr.left!=null?' (남은 시도 '+_sr.left+'회)':'')); break;
+        case 'PENDING':   _showId('승인 대기 중입니다. 관리자 승인 후 로그인하세요.'); break;
+        case 'INACTIVE':  _showId('비활성화된 계정입니다. 관리자에게 문의하세요.'); break;
+        case 'LOCKED':    _showPw('로그인 시도 횟수를 초과했습니다. '+Math.max(1,Math.ceil((_sr.retry_sec||600)/60))+'분 후 다시 시도하세요.'); break;
+        default:          _showPw('서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.'+(_sr.msg?' ('+_sr.msg+')':''));
+      }
+      return;
+    }
+    /* ── 구형 경로(서버 함수 미배포 시에만 사용) ── */
     if(!DB.users||DB.users.length===0) DB.users=await SB.getUsers();
     const user=DB.users.find(u=>u.username===id);
     if(!user){
@@ -225,8 +243,8 @@ const Auth={
       if(eId){eId.textContent='비활성화된 계정입니다. 관리자에게 문의하세요.';eId.style.display='block';}
       if(iId)iId.classList.add('err');return;
     }
-    /* SHA-256 해시 비교 */
-    const pwHash=await H.sha256(pw);
+    /* SHA-256 해시 비교 (구형) */
+    const pwHash=_pwHash0;
     const match=user.password===pwHash;
     if(match){
       this._doLoginSuccess(user);
@@ -237,9 +255,10 @@ const Auth={
   },
 
   /* 로그인 성공 공통 처리 */
-  async _doLoginSuccess(user){
-    this._cur='user'; this._u=user;
-    sessionStorage.setItem('qms_auth',JSON.stringify({cur:'user',u:user}));
+  async _doLoginSuccess(user,tok){
+    /* [v2.257] tok: 서버 세션 토큰(서버 로그인 시). 비밀번호 해시는 세션/메모리에 두지 않음 */
+    this._cur='user'; this._u=user; this._tok=tok||null;
+    sessionStorage.setItem('qms_auth',JSON.stringify({cur:'user',u:user,tok:tok||null}));
     /* [v2.129] 회사 로고 복원 — app_settings(logo_url)에서 로드.
        기존엔 base64를 App.logo(메모리)에만 저장해 영속화/복원이 전혀
        없었음. 처음 한 번만 영속 저장소에서 읽어와 적용 */
@@ -255,7 +274,8 @@ const Auth={
       if(e)e.textContent=[(user.name||user.username||'?')[0],user.name||user.username,roleLabel[user.role]||'사용자',user.name||user.username][i];
     });
     /* [v2.394] 최근 로그인 시각 SB 업데이트 */
-    if(_sb&&user.id) _sb.from('users').update({last_login:H.today()}).eq('id',user.id).then(()=>{});
+    /* [v2.257] 서버 로그인은 last_login 을 서버가 기록(users 쓰기 잠금 대비). 구형 경로에서만 직접 갱신 */
+    if(_sb&&user.id&&!tok) _sb.from('users').update({last_login:H.today()}).eq('id',user.id).then(()=>{});
     /* [v2.394] 관리자 로그인 시 비번찾기 알림 표시 */
     if(user.role==='admin'){
       try{
@@ -440,6 +460,14 @@ const Auth={
       try{
         const u=self._u;
         if(!u||!u.id||!_sb) return;            /* 미로그인·id 없는 세션 제외 */
+        /* [v2.257] 서버 세션 검증: 토큰 만료/계정 삭제·비활성·대기 전환 시 서버가 UNAUTH 를 돌려줌.
+           네트워크 오류는 만료로 판단하지 않음(오로그아웃 방지). 토큰 없는 구형 세션은 서버 함수가 배포되면 재로그인 유도. */
+        if(self._tok){
+          const ss=await SB.srvSession();
+          if(ss&&ss.ok===false&&ss.code==='UNAUTH'){ self._forceLogout('세션이 만료되었거나 계정이 삭제/비활성화되어 로그아웃되었습니다. 다시 로그인하세요.'); }
+          return;
+        }
+        if(await SB.srvDeployed()===true){ self._forceLogout('보안 업데이트(서버 로그인)가 적용되었습니다. 다시 로그인하세요.'); return; }
         const r=await _sb.from('users').select('*').eq('id',u.id).maybeSingle();
         if(r.error) return;
         let gone=false;
@@ -459,6 +487,8 @@ const Auth={
     setTimeout(chk,3000);
   },
   _forceLogout(msg){
+    try{SB.srvLogout();}catch(e){}   /* [v2.257] 서버 세션 폐기 */
+    this._tok=null;
     this._u=null;this._pwV=false;this._cur=null;
     sessionStorage.removeItem('qms_auth');sessionStorage.removeItem('qms_page');
     document.getElementById('app').classList.add('hidden');
@@ -479,6 +509,8 @@ const Auth={
           '<div style="font-size:14px;font-weight:500">로그아웃 하시겠습니까?</div>'+
           '</div>',
       onOk:function(){
+        try{SB.srvLogout();}catch(e){}   /* [v2.257] 서버 세션 폐기(토큰은 호출 시점에 읽힘) */
+        self._tok=null;
         self._u=null;self._pwV=false;self._cur=null;
         sessionStorage.removeItem('qms_auth');
         sessionStorage.removeItem('qms_page');
@@ -536,7 +568,7 @@ const Auth={
     };
     const res=await SB.addUser(row);
     if(!res.ok) return;
-    DB.users.push({id:res.id||Date.now(),...row});
+    { const {password:_pwNo,...rowNoPw}=row; DB.users.push({id:res.id||Date.now(),...rowNoPw}); }   /* [v2.257] 캐시에 비밀번호 해시 저장 안 함 */
     /* 가입 완료 메시지 */
     ['suId','suName','suPw','suPw2','suDept','suEmail','suTel'].forEach(k=>{
       const el=document.getElementById(k);if(el)el.value='';
@@ -620,6 +652,8 @@ const Auth={
       const span=document.getElementById('adminContactEmail'); if(!span) return;
       const saved=localStorage.getItem('qms_admin_email');
       if(saved){span.textContent=saved;return;}
+      const srvEm=await SB.adminContact();   /* [v2.257] 서버 함수(로그인 전에도 관리자 이메일만 반환) */
+      if(srvEm){span.textContent=srvEm;return;}
       const users=await SB.getUsers();
       const adm=(users||[]).find(u=>u.role==='admin'&&u.active!==0&&u.email);
       span.textContent=adm?adm.email:'관리자에게 직접 문의';
