@@ -104,7 +104,7 @@ function setupHotkeys(){
       });
       /* [v2.102] pw 먼저 설정 → app 표시 시 홈 초기화면 노출 방지 */
       const pw=document.getElementById('pw');
-      if(pw) pw.innerHTML='<div style="padding:60px;text-align:center;color:var(--tm);font-size:14px">⏳ 데이터 불러오는 중...</div>';
+      if(pw) pw.innerHTML='<div style="padding:60px;text-align:center;color:var(--tm);font-size:15px">⏳ 데이터 불러오는 중...</div>';
       document.getElementById('loginOv').style.display='none';
       document.getElementById('app').classList.remove('hidden');
       /* 설정 메뉴 */

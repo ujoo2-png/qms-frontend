@@ -4,6 +4,10 @@
    2. 글자 크기 규칙: 화면 글자 최소 12px(기존 7~11.5px 일괄 상향, 12.5px→13px). 인쇄 양식(@page·document.write)·SVG 차트 글자는 제외.
    3. 공통 새로고침: 상단 ⟳ 버튼 + F5 → Nav.refresh (qms-core.js). 작성 팝업 보호, 전체화면 작성 폼 확인, 최신 데이터 재조회.
    4. 폰트 라이선스 점검 결과: Noto Sans KR·JetBrains Mono = SIL OFL 1.1 → 교체 불필요(index.html·qms-style.css에 주석). */
+/* [v2.261] 변경이력 (v2.260 실제 환경 확인 결과 반영):
+   1. 미리보기: 직접 받기가 실패하면(콘솔: 외부 뷰어 경고) 같은 도메인 중계 api/filefetch(Edge, 공개 저장소 주소만 허용)로 받아 표시. 실패 사유(diag)를 보조 뷰어 안내에 표시.
+   2. 글자 기준 상향(사용자 선택): 최소 13px·본문 14px. 12→13, 13→14, 14→15, 15→16 (인쇄·SVG 제외, 1회 일괄). 상단 메뉴 간격 11→9px. */
+
 
 /* [v2.111] 변경이력:
    1. setupHotkeys 중복 정의 제거 (qms-pages.js) → qms-init.js 최신 버전 사용
@@ -100,7 +104,7 @@ async home(){
           <div>${today}</div>
           <div>미결 <strong style="color:#ef4444">${ncO}건</strong> &nbsp;·&nbsp; 교정만료 <strong style="color:#f59e0b">${eqE}건</strong> &nbsp;·&nbsp; CAR <strong style="color:#3b82f6">${carO}건</strong></div>
           <!-- [v2.236] 주간 리포트 버튼 -->
-          <button class="btn bout bxs" style="font-size:12px;padding:3px 10px;margin-top:4px"
+          <button class="btn bout bxs" style="font-size:13px;padding:3px 10px;margin-top:4px"
             onclick="QmsWorkflow.generateWeeklyReport()">📊 주간 리포트</button>
         </div>
         <!-- [v2.236] Auto Workflow 인사이트 패널 -->
@@ -127,7 +131,7 @@ async home(){
       <div class="hw-panel">
         <div class="hw-panel-head">
           <div class="hw-panel-title">💬 멘션함
-            <span style="background:#ef4444;color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 6px">${unread}</span>
+            <span style="background:#ef4444;color:#fff;border-radius:999px;font-size:13px;font-weight:800;padding:1px 6px">${unread}</span>
           </div>
           <span class="hw-panel-more" onclick="Nav.go('mentions')">전체보기 →</span>
         </div>
@@ -159,29 +163,29 @@ async home(){
         return `<div class="hw-panel" style="border-left:3px solid var(--warn)">
           <div class="hw-panel-head">
             <div class="hw-panel-title">⚠️ 교정 임박/만료
-              <span class="badge bred" style="margin-left:6px;font-size:12px">${_warn.length+_exp.length}</span>
+              <span class="badge bred" style="margin-left:6px;font-size:13px">${_warn.length+_exp.length}</span>
             </div>
             <span class="hw-panel-more" onclick="Nav.go('equip')">계측기 →</span>
           </div>
           <div class="hw-panel-body">
             ${_exp.slice(0,3).map(e=>`<div class="hw-mention" onclick="Nav.go('equip')" style="border-left:3px solid #ef4444;padding-left:8px">
               <div style="display:flex;justify-content:space-between;align-items:center">
-                <span style="font-size:12px;font-weight:600">${H.e(e.code)} ${H.e(e.name)}</span>
+                <span style="font-size:13px;font-weight:600">${H.e(e.code)} ${H.e(e.name)}</span>
                 <span class="badge bred">만료</span>
               </div>
-              <div style="font-size:12px;color:var(--tm)">${e.next||"-"} · ${H.e(e.loc||"-")}</div>
+              <div style="font-size:13px;color:var(--tm)">${e.next||"-"} · ${H.e(e.loc||"-")}</div>
             </div>`).join("")}
             ${_warn.slice(0,3).map(e=>{
               const _d=Math.ceil((new Date(e.next)-_n)/(864e5));
               return `<div class="hw-mention" onclick="Nav.go('equip')" style="border-left:3px solid #f59e0b;padding-left:8px">
                 <div style="display:flex;justify-content:space-between;align-items:center">
-                  <span style="font-size:12px;font-weight:600">${H.e(e.code)} ${H.e(e.name)}</span>
+                  <span style="font-size:13px;font-weight:600">${H.e(e.code)} ${H.e(e.name)}</span>
                   <span class="badge bamb">D-${_d}</span>
                 </div>
-                <div style="font-size:12px;color:var(--tm)">${e.next||"-"} · ${H.e(e.loc||"-")}</div>
+                <div style="font-size:13px;color:var(--tm)">${e.next||"-"} · ${H.e(e.loc||"-")}</div>
               </div>`;
             }).join("")}
-            ${(_warn.length+_exp.length)>6?`<div style="text-align:center;font-size:12px;color:var(--tm);padding:4px">외 ${_warn.length+_exp.length-6}건 더보기</div>`:""}
+            ${(_warn.length+_exp.length)>6?`<div style="text-align:center;font-size:13px;color:var(--tm);padding:4px">외 ${_warn.length+_exp.length-6}건 더보기</div>`:""}
           </div>
         </div>`;
       })()}
@@ -198,27 +202,27 @@ async home(){
         return `<div class="hw-panel" style="border-left:3px solid #8b5cf6">
           <div class="hw-panel-head">
             <div class="hw-panel-title">📋 처리 대기 멘션
-              <span class="badge" style="background:#8b5cf6;color:#fff;font-size:12px;margin-left:6px">${_over.length}</span>
+              <span class="badge" style="background:#8b5cf6;color:#fff;font-size:13px;margin-left:6px">${_over.length}</span>
             </div>
             <span class="hw-panel-more" onclick="Nav.go('mentions')">멘션함 →</span>
           </div>
           <div class="hw-panel-body">
             ${_over.slice(0,4).map(m=>{
               const d=Math.ceil((new Date(m.due_date)-_td)/(864e5));
-              const dTag=d<0?'<span class="badge bred" style="font-size:12px">D+'+Math.abs(d)+'초과</span>':d<=3?'<span class="badge bamb" style="font-size:12px">D-'+d+'</span>':'<span style="font-size:12px;color:var(--tm)">~'+m.due_date+'</span>';
+              const dTag=d<0?'<span class="badge bred" style="font-size:13px">D+'+Math.abs(d)+'초과</span>':d<=3?'<span class="badge bamb" style="font-size:13px">D-'+d+'</span>':'<span style="font-size:13px;color:var(--tm)">~'+m.due_date+'</span>';
               const pCls=m.priority==='urgent'?'bred':m.priority==='low'?'bgh':'bpri';
               return `<div class="hw-mention" onclick="Nav.go('mentions')" style="border-left:3px solid var(--pri);padding-left:8px">
                 <div style="display:flex;justify-content:space-between;align-items:center">
-                  <span style="font-size:12px;font-weight:600">${H.e(m.from||'?')}</span>
+                  <span style="font-size:13px;font-weight:600">${H.e(m.from||'?')}</span>
                   <div style="display:flex;gap:4px;align-items:center">
-                    <span class="badge ${pCls}" style="font-size:12px">${m.priority==='urgent'?'긴급':m.priority==='low'?'낮음':'일반'}</span>
+                    <span class="badge ${pCls}" style="font-size:13px">${m.priority==='urgent'?'긴급':m.priority==='low'?'낮음':'일반'}</span>
                     ${dTag}
                   </div>
                 </div>
-                <div style="font-size:12px;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${H.e((m.text||'').slice(0,40))}</div>
+                <div style="font-size:13px;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${H.e((m.text||'').slice(0,40))}</div>
               </div>`;
             }).join("")}
-            ${_over.length>4?`<div style="text-align:center;font-size:12px;color:var(--tm);padding:4px">외 ${_over.length-4}건</div>`:""}
+            ${_over.length>4?`<div style="text-align:center;font-size:13px;color:var(--tm);padding:4px">외 ${_over.length-4}건</div>`:""}
           </div>
         </div>`;
       })()}
@@ -233,9 +237,9 @@ async home(){
             const _td=H.today();
             const _vis=App.notices.filter(n=>n.show&&(!n.expire||n.expire>=_td)&&(!n.date||n.date<=_td));
             return _vis.length===0
-              ?'<div style="padding:12px 0;text-align:center;color:#94a3b8;font-size:12px">📭 공지사항이 없습니다.</div>'
+              ?'<div style="padding:12px 0;text-align:center;color:#94a3b8;font-size:13px">📭 공지사항이 없습니다.</div>'
               :_vis.map(n=>`
-              <div class="hw-notice" onclick="Modal.open({title:'📢 공지사항',size:'mmd',body:\`<div style='font-weight:700;font-size:14px;margin-bottom:10px'>${H.e(n.title)}</div><div style='font-size:13px;line-height:1.7'>${H.e(n.body||"")}</div>\`})">
+              <div class="hw-notice" onclick="Modal.open({title:'📢 공지사항',size:'mmd',body:\`<div style='font-weight:700;font-size:15px;margin-bottom:10px'>${H.e(n.title)}</div><div style='font-size:14px;line-height:1.7'>${H.e(n.body||"")}</div>\`})">
                 <div class="hw-notice-row">
                   <span class="hw-notice-new">NEW</span>
                   <div class="hw-notice-title">${H.e(n.title)}</div>
@@ -257,16 +261,16 @@ async home(){
       return `<div class="hw-panel" style="border-left:3px solid #6366f1">
         <div class="hw-panel-head">
           <div class="hw-panel-title">🏭 설비 주의 현황
-            <span class="badge bblu" style="margin-left:6px;font-size:12px">${_eqWarn.length}</span>
+            <span class="badge bblu" style="margin-left:6px;font-size:13px">${_eqWarn.length}</span>
           </div>
           <span class="hw-panel-more" onclick="Nav.go('eq_mgmt')">설비관리 →</span>
         </div>
         <div class="hw-panel-body">
           ${_eqWarn.slice(0,4).map(e=>`<div class="hw-mention" onclick="Nav.go('eq_mgmt')" style="cursor:pointer">
-            <span style="color:#6366f1;font-size:15px">🏭</span>
+            <span style="color:#6366f1;font-size:16px">🏭</span>
             <div style="flex:1">
-              <div style="font-size:12px;font-weight:600">${H.e(e.name)}</div>
-              <div style="font-size:12px;color:var(--tm)">${H.e(e.dept||'')} · <span style="color:#dc2626;font-weight:600">${H.e(e.status)}</span></div>
+              <div style="font-size:13px;font-weight:600">${H.e(e.name)}</div>
+              <div style="font-size:13px;color:var(--tm)">${H.e(e.dept||'')} · <span style="color:#dc2626;font-weight:600">${H.e(e.status)}</span></div>
             </div>
           </div>`).join('')}
         </div>
@@ -300,10 +304,10 @@ _renderWfInsight(){
   if(risks.length>0) items.push({icon:'📊',color:'#7c3aed',msg:`재발 위험 품목: ${risks[0]?.item||''} 외 ${risks.length-1}건`});
   if(vRisks.length>0) items.push({icon:'🏭',color:'#d97706',msg:`리스크 공급사: ${vRisks[0]?.vendor||''} 외 ${vRisks.length-1}개`});
   if(items.length===0){
-    el.innerHTML='<span style="font-size:12px;color:var(--muted)">✅ 이상 없음</span>';
+    el.innerHTML='<span style="font-size:13px;color:var(--muted)">✅ 이상 없음</span>';
     return;
   }
-  el.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 0">
+  el.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0">
     <span>${it.icon}</span>
     <span style="color:${it.color};font-weight:600">${it.msg}</span>
   </div>`).join('');
@@ -325,7 +329,7 @@ _renderWfInsight(){
       return '<option value="'+H.e(u.username)+'"'+sel+'>'+H.e(u.name)+'</option>';
     }).join('');
     const bodyHtml=
-      '<div style="padding:10px 12px;background:var(--bg);border-radius:var(--r);border-left:3px solid var(--pri);margin-bottom:12px;font-size:12px;color:var(--tm)">'
+      '<div style="padding:10px 12px;background:var(--bg);border-radius:var(--r);border-left:3px solid var(--pri);margin-bottom:12px;font-size:13px;color:var(--tm)">'
       +'<strong>원본:</strong> '+originText+hasMore+'</div>'
       +'<div class="lfg"><label>받는 사람</label>'
       +'<select class="fc" id="rplyTo">'+opts+'</select></div>'
@@ -421,7 +425,7 @@ async _aiCfgRender(){
   const hist=(cfg.history||[]).slice(-5).reverse().map(h=>`<tr><td style="padding:2px 8px">${fmt(h.at)}</td><td style="padding:2px 8px">${H.e(h.by||'')}</td><td style="padding:2px 8px">${H.e(h.action||'')}</td><td style="padding:2px 8px">${H.e(h.note||'')}</td></tr>`).join('');
   el.innerHTML=`<div class="card" style="margin-bottom:14px">
     <div class="ch"><div class="ct">🤖 챗봇(AI) 연결 설정</div></div>
-    <div style="padding:14px 16px;font-size:12px;line-height:1.7">
+    <div style="padding:14px 16px;font-size:13px;line-height:1.7">
       <div style="background:${st.bg};border:1px solid ${st.bd};border-radius:8px;padding:10px 12px;margin-bottom:12px">
         <b>현재 상태: ${st.icon} ${st.label}</b>${QmsAI._msg?`<div style="color:var(--tm);margin-top:2px">${H.e(QmsAI._msg)}</div>`:''}
         <div style="color:var(--tm);margin-top:2px">등록된 키(DB): ${H.e(masked)} · 서버 환경변수 GROQ_API_KEY가 있으면 그 값이 우선 사용됩니다.</div>
@@ -431,7 +435,7 @@ async _aiCfgRender(){
         <div style="margin-top:4px">• 등록자: <b>${H.e(reg.label)}</b>${cfg.registered_at?' · 등록일시 '+fmt(cfg.registered_at):''}</div>
         ${cfg.updated_by&&cfg.updated_by!==(cfg.registered_by||'')?`<div>• 최근 변경: ${H.e(cfg.updated_by)} · ${fmt(cfg.updated_at)}</div>`:''}
         <div>• 관리자: ${admins}</div>
-        ${hist?`<details style="margin-top:4px"><summary style="cursor:pointer">변경 이력 (최근 5건)</summary><table style="font-size:12px;margin-top:4px"><tr style="color:#64748b"><td style="padding:2px 8px">일시</td><td style="padding:2px 8px">처리자</td><td style="padding:2px 8px">구분</td><td style="padding:2px 8px">승인 메모</td></tr>${hist}</table></details>`:''}
+        ${hist?`<details style="margin-top:4px"><summary style="cursor:pointer">변경 이력 (최근 5건)</summary><table style="font-size:13px;margin-top:4px"><tr style="color:#64748b"><td style="padding:2px 8px">일시</td><td style="padding:2px 8px">처리자</td><td style="padding:2px 8px">구분</td><td style="padding:2px 8px">승인 메모</td></tr>${hist}</table></details>`:''}
       </div>
       ${QmsAI._status==='nodeploy'?`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;margin-bottom:12px">
         <b>🔧 API 배포 점검 (Vercel)</b><br>
@@ -461,7 +465,7 @@ async _aiCfgUnlock(){
   const isRegistrant=!!reg.by&&reg.by===Auth._u?.username;
   const target=reg.by?reg.label:'관리자';
   Modal.open({title:'🔒 챗봇 API 키 변경 — 등록자 승인 확인',size:'msm',
-    body:`<div style="font-size:12px;line-height:1.7">
+    body:`<div style="font-size:13px;line-height:1.7">
       <div style="margin-bottom:8px">• 등록자: <b>${H.e(reg.label)}</b>${cfg.registered_at?' ('+H.e(String(cfg.registered_at).replace('T',' ').slice(0,16))+')':''}<br>• 관리자: ${Pages._aiAdmins().map(a=>H.e(a.label)).join(', ')}</div>
       <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;margin-bottom:10px;color:#991b1b">
         ⚠️ <b>등록자 승인 후 진행하세요.</b> 공용 키를 승인 없이 바꾸거나 삭제하면 모든 사용자의 챗봇이 중단될 수 있습니다.
@@ -653,8 +657,8 @@ _profileEdit(){
   Modal.open({title:'👤 내 정보',size:'mmd',
     body:`<div style="text-align:center;margin-bottom:18px">
       <div style="width:56px;height:56px;background:linear-gradient(135deg,#3b82f6,#6366f1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;margin:0 auto 8px">${H.e((user.name||user.username||'?').charAt(0))}</div>
-      <div style="font-size:15px;font-weight:700;margin-bottom:2px">${H.e(user.name||user.username)}</div>
-      <div style="font-size:12px;color:#64748b">${H.e(user.username)} · ${roleMap[user.role]||user.role||''}</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:2px">${H.e(user.name||user.username)}</div>
+      <div style="font-size:13px;color:#64748b">${H.e(user.username)} · ${roleMap[user.role]||user.role||''}</div>
     </div>
     <div class="fg2">
       <div class="fgroup ff"><label class="fl">아이디</label>
@@ -702,7 +706,7 @@ async _uDelete(userId){
   if(sc.missing){ Modal.close(); return Pages._uDeleteLegacy(u); }   /* 서버 함수 미배포 → 구형 */
   const body=document.getElementById('udBody'); if(!body) return;      /* 그 사이 창을 닫음 */
   if(!sc.ok){
-    body.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">자료 조회에 실패했습니다: '+H.e(SB.errMsg(sc))+'</div>';
+    body.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:14px">자료 조회에 실패했습니다: '+H.e(SB.errMsg(sc))+'</div>';
     return;
   }
   window._udScan=sc;
@@ -713,7 +717,7 @@ _udRender(){
   const sc=window._udScan, u=sc.user, body=document.getElementById('udBody'); if(!body) return;
   const A=(sc.groups||[]).filter(g=>g.grp==='A'), B=(sc.groups||[]).filter(g=>g.grp==='B');
   const rowsOf=arr=>arr.length
-    ?arr.map(g=>'<tr><td>'+H.e(g.label)+'</td><td style="color:var(--tm);font-size:12px">'+H.e(g.tbl)+'.'+H.e(g.col)+'</td><td style="text-align:right;font-weight:700">'+g.count+'건</td></tr>').join('')
+    ?arr.map(g=>'<tr><td>'+H.e(g.label)+'</td><td style="color:var(--tm);font-size:13px">'+H.e(g.tbl)+'.'+H.e(g.col)+'</td><td style="text-align:right;font-weight:700">'+g.count+'건</td></tr>').join('')
     :'<tr><td colspan="3" style="text-align:center;color:var(--tm);padding:10px">해당 자료 없음</td></tr>';
   const cands=(DB.users||[]).filter(x=>Number(x.id)!==Number(u.id)&&!x.deleted_at&&!x.pending&&x.active!==0&&x.active!==false)
     .sort((x,y)=>String(x.department||'').localeCompare(String(y.department||''))||String(x.name||'').localeCompare(String(y.name||'')));
@@ -721,26 +725,26 @@ _udRender(){
   const at=sc.auto_target||{}; const amb=sc.ambiguous_rows||0;
   const req='<b style="color:#dc2626">';   /* 필수값 라벨: 굵은 적색 */
   body.innerHTML=
-   '<div style="font-size:13px;margin-bottom:10px"><span class="badge bblu">'+H.e(u.username)+'</span> <b>'+H.e(u.name||'')+'</b>'+(u.department?' · '+H.e(u.department):'')+' 사용자를 삭제합니다.</div>'
+   '<div style="font-size:14px;margin-bottom:10px"><span class="badge bblu">'+H.e(u.username)+'</span> <b>'+H.e(u.name||'')+'</b>'+(u.department?' · '+H.e(u.department):'')+' 사용자를 삭제합니다.</div>'
   +'<div style="background:#eef6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 12px;margin-bottom:10px">'
-  +  '<div style="font-weight:700;font-size:12px;color:#1d4ed8;margin-bottom:6px">① 담당/소유 자료 — 삭제 전 반드시 이관 ('+sc.a_total+'건)</div>'
-  +  '<table class="dt" style="font-size:12px;width:100%"><tbody>'+rowsOf(A)+'</tbody></table></div>'
+  +  '<div style="font-weight:700;font-size:13px;color:#1d4ed8;margin-bottom:6px">① 담당/소유 자료 — 삭제 전 반드시 이관 ('+sc.a_total+'건)</div>'
+  +  '<table class="dt" style="font-size:13px;width:100%"><tbody>'+rowsOf(A)+'</tbody></table></div>'
   +'<div style="background:#effcf3;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;margin-bottom:10px">'
-  +  '<div style="font-weight:700;font-size:12px;color:#15803d;margin-bottom:6px">② 작성·수행 기록 — 원본 보존, 삭제되지 않음 ('+sc.b_total+'건)</div>'
-  +  '<table class="dt" style="font-size:12px;width:100%"><tbody>'+rowsOf(B)+'</tbody></table>'
-  +  '<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:8px;color:#475569"><input type="checkbox" id="udInclB" onchange="Pages._udUpdate()"> 작성자·수행자 표기도 인수자 이름으로 변경 <span style="color:#b45309">(비권장 — 품질기록의 원 작성자 정보가 바뀝니다)</span></label></div>'
-  +(amb>0?'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#92400e">'
+  +  '<div style="font-weight:700;font-size:13px;color:#15803d;margin-bottom:6px">② 작성·수행 기록 — 원본 보존, 삭제되지 않음 ('+sc.b_total+'건)</div>'
+  +  '<table class="dt" style="font-size:13px;width:100%"><tbody>'+rowsOf(B)+'</tbody></table>'
+  +  '<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px;color:#475569"><input type="checkbox" id="udInclB" onchange="Pages._udUpdate()"> 작성자·수행자 표기도 인수자 이름으로 변경 <span style="color:#b45309">(비권장 — 품질기록의 원 작성자 정보가 바뀝니다)</span></label></div>'
+  +(amb>0?'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;color:#92400e">'
   +  '⚠️ 이름이 같은 사용자(동명이인)가 있어, <b>이름으로만 저장된 자료 '+amb+'건</b>은 누구의 것인지 알 수 없어 기본 제외됩니다(아이디로 저장된 자료만 이관).'
   +  '<label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="udInclAmb" onchange="Pages._udUpdate()"> 이 사용자의 자료가 맞음을 확인했으며, 이름으로 저장된 자료도 이관</label></div>':'')
   +'<div id="udTarget" style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px">'
-  +  '<div style="font-size:12px;margin-bottom:6px">'+req+'이관받을 사람 *</b> <span id="udNeedTxt" style="color:var(--tm);margin-left:6px"></span></div>'
-  +  '<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-bottom:6px"><input type="radio" name="udMode" value="manual" checked onchange="Pages._udUpdate()"> 직접 선택</label>'
-  +  '<select class="fc" id="udTo" style="font-size:12px;width:100%;margin-bottom:8px">'+opts+'</select>'
-  +  '<label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="radio" name="udMode" value="auto" onchange="Pages._udUpdate()"> 자동 이관 — <span style="color:#1d4ed8"><b>'+H.e(at.name||'-')+'</b> ('+H.e(at.username||'-')+') · '+H.e(at.reason||'')+'</span></label>'
+  +  '<div style="font-size:13px;margin-bottom:6px">'+req+'이관받을 사람 *</b> <span id="udNeedTxt" style="color:var(--tm);margin-left:6px"></span></div>'
+  +  '<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px"><input type="radio" name="udMode" value="manual" checked onchange="Pages._udUpdate()"> 직접 선택</label>'
+  +  '<select class="fc" id="udTo" style="font-size:13px;width:100%;margin-bottom:8px">'+opts+'</select>'
+  +  '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="radio" name="udMode" value="auto" onchange="Pages._udUpdate()"> 자동 이관 — <span style="color:#1d4ed8"><b>'+H.e(at.name||'-')+'</b> ('+H.e(at.username||'-')+') · '+H.e(at.reason||'')+'</span></label>'
   +'</div>'
-  +'<div><label style="font-size:12px;display:block;margin-bottom:4px">'+req+'삭제 사유 *</b></label>'
-  +  '<textarea class="fc" id="uDelReason" rows="2" placeholder="삭제 사유를 입력하세요 (예: 퇴사, 중복계정 등) — 이관 이력에도 기록됩니다" style="font-size:12px;width:100%"></textarea></div>'
-  +'<div style="font-size:12px;color:var(--tm);margin-top:8px;line-height:1.7">※ 등록된 자료는 삭제되지 않습니다. 계정만 비활성 삭제되며 [휴지통]에서 복구할 수 있습니다.<br>※ 이관 내역은 [사용자 관리 → 📦 이관 이력]에서 확인하고 원복할 수 있습니다.</div>';
+  +'<div><label style="font-size:13px;display:block;margin-bottom:4px">'+req+'삭제 사유 *</b></label>'
+  +  '<textarea class="fc" id="uDelReason" rows="2" placeholder="삭제 사유를 입력하세요 (예: 퇴사, 중복계정 등) — 이관 이력에도 기록됩니다" style="font-size:13px;width:100%"></textarea></div>'
+  +'<div style="font-size:13px;color:var(--tm);margin-top:8px;line-height:1.7">※ 등록된 자료는 삭제되지 않습니다. 계정만 비활성 삭제되며 [휴지통]에서 복구할 수 있습니다.<br>※ 이관 내역은 [사용자 관리 → 📦 이관 이력]에서 확인하고 원복할 수 있습니다.</div>';
   const ft=document.getElementById('mFoot');
   if(ft) ft.innerHTML='<button class="btn bout" onclick="Modal.close()">취소</button><button class="btn berr" id="udOk" onclick="Pages._uDeleteConfirm()">이관 후 삭제</button>';
   Pages._udUpdate();
@@ -809,8 +813,8 @@ async _uTransferLog(){
     foot:'<button class="btn bout" onclick="Modal.close()">닫기</button>'});
   const d=await SB.userTransferLog();
   const el=document.getElementById('utlBody'); if(!el) return;
-  if(d.missing){ el.innerHTML='<div style="padding:20px;font-size:13px">서버 함수(v2.257 STEP 1 SQL)가 아직 적용되지 않았습니다.</div>'; return; }
-  if(!d.ok){ el.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:13px">조회 실패: '+H.e(SB.errMsg(d))+'</div>'; return; }
+  if(d.missing){ el.innerHTML='<div style="padding:20px;font-size:14px">서버 함수(v2.257 STEP 1 SQL)가 아직 적용되지 않았습니다.</div>'; return; }
+  if(!d.ok){ el.innerHTML='<div style="padding:20px;color:#b91c1c;font-size:14px">조회 실패: '+H.e(SB.errMsg(d))+'</div>'; return; }
   window._utlRows=d.rows||[]; window._utlSort={k:'id',d:-1};
   Pages._utlRender();
 },
@@ -827,7 +831,7 @@ _utlRender(){
   const th=(k,l)=>'<th style="cursor:pointer;white-space:nowrap" onclick="Pages._utlSortBy(\''+k+'\')">'+l+(s.k===k?(s.d===1?' ↑':' ↓'):' <span style="opacity:.3">↕</span>')+'</th>';
   const fmt=v=>{ try{return new Date(v).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16);}catch(e){return String(v||'');} };
   el.innerHTML=(rows.length?
-    '<div class="ts" style="overflow:auto"><table class="dt" style="font-size:12px;table-layout:auto;width:100%"><thead><tr>'
+    '<div class="ts" style="overflow:auto"><table class="dt" style="font-size:13px;table-layout:auto;width:100%"><thead><tr>'
     +th('id','No')+th('at','일시')+th('from_username','원 사용자')+th('to_username','인수자')+th('mode','방식')+th('total','건수')
     +'<th>내역</th>'+th('reason','사유')+th('actor_name','처리자')+'<th>상태</th></tr></thead><tbody>'
     +rows.map(r=>{
@@ -835,17 +839,17 @@ _utlRender(){
       return '<tr><td style="text-align:center">'+r.id+'</td><td style="white-space:nowrap">'+H.e(fmt(r.at))+'</td>'
        +'<td>'+H.e(r.from_name||'')+' <span style="color:var(--tm)">('+H.e(r.from_username||'')+')</span></td>'
        +'<td>'+H.e(r.to_name||'')+' <span style="color:var(--tm)">('+H.e(r.to_username||'')+')</span></td>'
-       +'<td>'+(r.mode==='auto'?'자동':'직접')+(r.include_b?'<br><span style="color:#b45309;font-size:12px">작성기록 포함</span>':'')+'</td>'
+       +'<td>'+(r.mode==='auto'?'자동':'직접')+(r.include_b?'<br><span style="color:#b45309;font-size:13px">작성기록 포함</span>':'')+'</td>'
        +'<td style="text-align:right;font-weight:700">'+r.total+'</td>'
-       +'<td style="font-size:12px;color:#475569;min-width:180px">'+(sm||'-')+'</td>'
+       +'<td style="font-size:13px;color:#475569;min-width:180px">'+(sm||'-')+'</td>'
        +'<td style="min-width:120px">'+H.e(r.reason||'')+'</td><td>'+H.e(r.actor_name||'')+'</td>'
        +'<td style="white-space:nowrap">'+(r.reverted_at?'<span class="badge bgry">원복됨</span>':'<button class="btn bsm bamb" onclick="Pages._utlRevert('+r.id+')">↩ 원복</button>')+'</td></tr>';
     }).join('')+'</tbody></table></div>'
-    +'<div style="font-size:12px;color:var(--tm);margin-top:8px;line-height:1.7">※ 원복하면 이관했던 자료가 원래 사용자에게 돌아갑니다. 이관 후 다른 사람이 값을 바꾼 행은 원복되지 않고 건너뜁니다.<br>※ 이미 삭제된 사용자에게 원복했다면 [휴지통]에서 사용자를 복구한 뒤 다시 삭제·이관하세요.</div>'
+    +'<div style="font-size:13px;color:var(--tm);margin-top:8px;line-height:1.7">※ 원복하면 이관했던 자료가 원래 사용자에게 돌아갑니다. 이관 후 다른 사람이 값을 바꾼 행은 원복되지 않고 건너뜁니다.<br>※ 이미 삭제된 사용자에게 원복했다면 [휴지통]에서 사용자를 복구한 뒤 다시 삭제·이관하세요.</div>'
     :'<div style="padding:30px;text-align:center;color:var(--tm)">이관 이력이 없습니다.</div>');
 },
 _utlRevert(id){
-  Modal.confirm({title:'이관 원복',danger:true,msg:'이관 이력 #'+id+'을(를) 원복하시겠습니까?<br><span style="font-size:12px;color:#64748b">이관했던 자료가 원래 사용자에게 돌아갑니다.</span>',
+  Modal.confirm({title:'이관 원복',danger:true,msg:'이관 이력 #'+id+'을(를) 원복하시겠습니까?<br><span style="font-size:13px;color:#64748b">이관했던 자료가 원래 사용자에게 돌아갑니다.</span>',
     onOk:async()=>{
       const d=await SB.userTransferRevert(id);
       if(!d.ok){ Toast.show('원복 실패: '+SB.errMsg(d),'err',6000); }
@@ -864,15 +868,15 @@ async _uDeleteLegacy(u){
     foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'
         +'<button class="btn berr" onclick="Pages._uDeleteLegacyConfirm('+userId+')">삭제 확인</button>',
     body:`<div style="margin-bottom:12px">
-      <div style="font-size:13px;font-weight:600;margin-bottom:8px">
+      <div style="font-size:14px;font-weight:600;margin-bottom:8px">
         <span class="badge bblu">${H.e(u.username)}</span> ${H.e(u.name||'')} 사용자를 삭제합니다.
       </div>
-      <div style="background:#fff5f5;border:1px solid #fecaca;border-radius:6px;padding:10px;font-size:12px;color:#991b1b;margin-bottom:10px">
+      <div style="background:#fff5f5;border:1px solid #fecaca;border-radius:6px;padding:10px;font-size:13px;color:#991b1b;margin-bottom:10px">
         ⚠️ 삭제된 계정은 복구할 수 없습니다.
       </div>
-      <label class="fl req" style="font-size:12px;font-weight:700;margin-bottom:4px;display:block">삭제 사유 <span style="color:#dc2626">*</span></label>
+      <label class="fl req" style="font-size:13px;font-weight:700;margin-bottom:4px;display:block">삭제 사유 <span style="color:#dc2626">*</span></label>
       <textarea class="fc" id="uDelReason" rows="3" placeholder="삭제 사유를 반드시 입력하세요 (예: 퇴사, 중복계정 등)"
-        style="font-size:12px;width:100%"></textarea>
+        style="font-size:13px;width:100%"></textarea>
     </div>`,
   });
   window._uDeleteTargetId=userId;
@@ -915,17 +919,17 @@ async _uDeleteLegacyConfirm(userId){
 _uStatusPopup(userId, userName){
   const u=DB.users.find(x=>x.id===userId);
   if(!u){Toast.show('사용자 정보를 찾을 수 없습니다.','err');return;}
-  const statusBadge=`<span class="badge ${u.active?'bgrn':'bgry'}" style="font-size:14px;padding:4px 12px">${u.active?'활성':'비활성'}</span>`;
+  const statusBadge=`<span class="badge ${u.active?'bgrn':'bgry'}" style="font-size:15px;padding:4px 12px">${u.active?'활성':'비활성'}</span>`;
   Modal.open({title:'👤 사용자 상태',size:'msm',
     body:`<div style="text-align:center;padding:20px 0">
       <div class="cav" style="width:56px;height:56px;font-size:22px;margin:0 auto 12px">${H.e((u.name||u.username).charAt(0))}</div>
       <div style="font-weight:700;font-size:16px;margin-bottom:4px">${H.e(u.name||u.username)}</div>
-      <div style="color:var(--tm);font-size:12px;margin-bottom:16px">${H.e(u.username)} · ${H.e(u.department||'-')}</div>
+      <div style="color:var(--tm);font-size:13px;margin-bottom:16px">${H.e(u.username)} · ${H.e(u.department||'-')}</div>
       <div style="margin-bottom:16px">${statusBadge}</div>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <div style="background:var(--bg);border-radius:var(--r);padding:8px 16px;font-size:12px"><span style="color:var(--tm)">연락처</span><br><strong>${H.e(u.tel||u.phone||'-')}</strong></div>
-        <div style="background:var(--bg);border-radius:var(--r);padding:8px 16px;font-size:12px"><span style="color:var(--tm)">이메일</span><br><strong style="color:var(--acc)">${u.email?H.e(u.email):'-'}</strong></div>
-        <div style="background:var(--bg);border-radius:var(--r);padding:8px 16px;font-size:12px"><span style="color:var(--tm)">등록일</span><br><strong>${H.e(u.created_at||'-')}</strong></div>
+        <div style="background:var(--bg);border-radius:var(--r);padding:8px 16px;font-size:13px"><span style="color:var(--tm)">연락처</span><br><strong>${H.e(u.tel||u.phone||'-')}</strong></div>
+        <div style="background:var(--bg);border-radius:var(--r);padding:8px 16px;font-size:13px"><span style="color:var(--tm)">이메일</span><br><strong style="color:var(--acc)">${u.email?H.e(u.email):'-'}</strong></div>
+        <div style="background:var(--bg);border-radius:var(--r);padding:8px 16px;font-size:13px"><span style="color:var(--tm)">등록일</span><br><strong>${H.e(u.created_at||'-')}</strong></div>
       </div>
     </div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button>
@@ -999,15 +1003,15 @@ dash(){
   </div>
   <div class="g2" style="margin-bottom:13px">
     <div class="card"><div class="ch"><div class="ct">⚠️ 미결 부적합</div><button class="btn bout bsm" onclick="Nav.go('nc')">전체보기</button></div>
-      ${DB.nc.filter(n=>n.status!=='완료').map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px"><div><div style="font-weight:600">${H.e(n.no)}</div><div style="color:var(--tm)">${H.e(n.desc)}</div></div><span class="badge bamb">${H.e(n.status)}</span></div>`).join('')}
+      ${DB.nc.filter(n=>n.status!=='완료').map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13px"><div><div style="font-weight:600">${H.e(n.no)}</div><div style="color:var(--tm)">${H.e(n.desc)}</div></div><span class="badge bamb">${H.e(n.status)}</span></div>`).join('')}
     </div>
     <div class="card"><div class="ch"><div class="ct">🔧 시정조치 현황</div><button class="btn bout bsm" onclick="Nav.go('car')">전체보기</button></div>
-      ${DB.cars.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px"><div><div style="font-weight:600">${H.e(c.no)}</div><div style="color:var(--tm)">${H.e(c.title)}</div></div><span class="badge ${c.status==='완료'?'bgrn':c.status==='처리중'?'bamb':'bgry'}">${H.e(c.status)}</span></div>`).join('')}
+      ${DB.cars.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13px"><div><div style="font-weight:600">${H.e(c.no)}</div><div style="color:var(--tm)">${H.e(c.title)}</div></div><span class="badge ${c.status==='완료'?'bgrn':c.status==='처리중'?'bamb':'bgry'}">${H.e(c.status)}</span></div>`).join('')}
     </div>
   </div>
   <div class="card"><div class="ch"><div class="ct">🔍 최근 검사</div></div>
-    <div class="ts"><table class="dt" style="font-size:12px"><thead><tr><th>유형</th><th>품목</th><th>검사일</th><th>LOT</th><th>결과</th></tr></thead><tbody>
-    ${DB.inspections.map(i=>`<tr><td><span class="badge bblu">${H.e(i.type)}</span></td><td>${H.e(i.item)}</td><td>${i.date}</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(i.lot)}</td><td><span class="badge ${i.result==='합격'?'bgrn':'bred'}">${H.e(i.result)}</span></td></tr>`).join('')}
+    <div class="ts"><table class="dt" style="font-size:13px"><thead><tr><th>유형</th><th>품목</th><th>검사일</th><th>LOT</th><th>결과</th></tr></thead><tbody>
+    ${DB.inspections.map(i=>`<tr><td><span class="badge bblu">${H.e(i.type)}</span></td><td>${H.e(i.item)}</td><td>${i.date}</td><td style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(i.lot)}</td><td><span class="badge ${i.result==='합격'?'bgrn':'bred'}">${H.e(i.result)}</span></td></tr>`).join('')}
     </tbody></table></div>
   </div>`;
 },
@@ -1094,9 +1098,9 @@ async items(){
         title:'🗑️ 품목 삭제 확인',
         msg:`<div style="text-align:center">
           <div style="font-size:30px;margin-bottom:8px">⚠️</div>
-          <div style="font-size:15px;font-weight:700;margin-bottom:8px">
+          <div style="font-size:16px;font-weight:700;margin-bottom:8px">
             선택한 <span style="color:#dc2626">${ids.length}건</span>의 품목 데이터를 삭제합니다.</div>
-          <div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다.<br>계속 진행하시겠습니까?</div>
+          <div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다.<br>계속 진행하시겠습니까?</div>
         </div>`,
         danger:true,
         onOk:_doDelete
@@ -1171,7 +1175,7 @@ async vendors(){
         <div><div class="sd-val">${total-active}</div><div class="sd-lbl">비활성</div></div></div>
       <div class="sd-card"><div class="sd-icon" style="background:#e0f2fe;color:#0891b2">📊</div>
         <div><div class="sd-val">${topType?topType[0]:'-'}</div><div class="sd-lbl">최다 유형 (${topType?topType[1]:0}건)</div></div></div>
-      ${Object.entries(byType).map(([t,n])=>`<div class="sd-card sd-sm"><div class="sd-lbl" style="font-size:12px">${H.e(t)}</div><div class="sd-val" style="font-size:18px">${n}</div></div>`).join('')}
+      ${Object.entries(byType).map(([t,n])=>`<div class="sd-card sd-sm"><div class="sd-lbl" style="font-size:13px">${H.e(t)}</div><div class="sd-val" style="font-size:18px">${n}</div></div>`).join('')}
     </div>
     <!-- 헤더 -->
     <div class="ph" style="margin-top:14px">
@@ -1262,7 +1266,7 @@ _vRender(data){
       };
       Modal.confirm({
         title:'🗑️ 거래처 삭제 확인',
-        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 거래처를 삭제합니다.</div>`+'<div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
+        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 거래처를 삭제합니다.</div>`+'<div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
         danger:true,
         onOk:_doDelete
       });
@@ -1319,7 +1323,7 @@ _iForm(row=null){
        :`<div class="fgroup"></div>`}
       ${e?`<div class="fgroup ff"><label class="fl">첨부파일</label>
         ${FM.btn('item-'+row.id)}
-        <span style="font-size:12px;color:var(--tm);margin-left:8px">
+        <span style="font-size:13px;color:var(--tm);margin-left:8px">
           ${FM.has('item-'+row.id)?FM.get('item-'+row.id).length+'개 파일':'등록된 파일 없음'}
         </span></div>`:''}
       <div class="fgroup ff"><label class="fl">비고</label>
@@ -1414,7 +1418,7 @@ _vForm(row=null){
           <label class="btn bout bsm" style="cursor:pointer">📁 파일 추가
             <input type="file" multiple style="display:none" onchange="FM.add('vendor-${row.id}',this);Pages._vRefreshFile(${row.id})">
           </label>
-          <span style="font-size:12px;color:var(--tm)">${FM.has('vendor-'+row.id)?FM.get('vendor-'+row.id).length+'개 파일':' 없음'}</span>
+          <span style="font-size:13px;color:var(--tm)">${FM.has('vendor-'+row.id)?FM.get('vendor-'+row.id).length+'개 파일':' 없음'}</span>
         </div>
       </div>`:''}
     </div>
@@ -1463,21 +1467,21 @@ _vendorDetail(row){
       <!-- 최근 평가 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div class="card" style="padding:14px">
-          <div style="font-size:13px;font-weight:700;margin-bottom:10px">⭐ 최근 평가</div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:10px">⭐ 최근 평가</div>
           ${latestEval?`
             <div style="text-align:center;margin-bottom:8px">
               <span style="font-size:36px;font-weight:800;color:${GC[latestEval.grade]||'#374151'}">${latestEval.grade||'-'}</span>
-              <span style="font-size:14px;color:var(--tm);margin-left:6px">${latestEval.total||'-'}점</span>
+              <span style="font-size:15px;color:var(--tm);margin-left:6px">${latestEval.total||'-'}점</span>
             </div>
-            <div style="font-size:12px;color:var(--tm)">${H.e(latestEval.period||'-')}</div>
-            <div style="font-size:12px;margin-top:6px">
+            <div style="font-size:13px;color:var(--tm)">${H.e(latestEval.period||'-')}</div>
+            <div style="font-size:13px;margin-top:6px">
               품질 ${latestEval.quality||0} | 납기 ${latestEval.delivery||0} | PPM ${H.n(latestEval.ppm)||0}
             </div>
-          `:'<div style="text-align:center;color:var(--tl);padding:20px;font-size:12px">평가 없음</div>'}
+          `:'<div style="text-align:center;color:var(--tl);padding:20px;font-size:13px">평가 없음</div>'}
         </div>
         <div class="card" style="padding:14px">
-          <div style="font-size:13px;font-weight:700;margin-bottom:10px">📊 납품 현황</div>
-          <div style="font-size:12px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:10px">📊 납품 현황</div>
+          <div style="font-size:13px">
             <div style="margin-bottom:6px">납품 검사: <b>${inspections.length}</b>건</div>
             <div style="margin-bottom:6px">합격: <b style="color:#059669">${inspections.filter(i=>i.result==='합격').length}</b>건</div>
             <div style="margin-bottom:6px">부적합: <b style="color:#dc2626">${ncs.length}</b>건</div>
@@ -1487,8 +1491,8 @@ _vendorDetail(row){
       </div>
       <!-- 납품 이력 -->
       ${inspections.length?`<div class="card" style="padding:14px;margin-bottom:12px">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px">🚚 최근 납품 이력</div>
-        <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px">🚚 최근 납품 이력</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
           <thead><tr style="background:var(--bg2)">
             <th style="padding:5px 8px;text-align:left">검사일</th>
             <th style="padding:5px 8px;text-align:left">품목명</th>
@@ -1500,7 +1504,7 @@ _vendorDetail(row){
               <td style="padding:5px 8px">${H.e(i.insp_date||'-')}</td>
               <td style="padding:5px 8px">${H.e(i.item_name||'-')}</td>
               <td style="padding:5px 8px;text-align:center">${i.qty||'-'}</td>
-              <td style="padding:5px 8px;text-align:center"><span class="badge ${i.result==='합격'?'bgrn':'bred'}" style="font-size:12px">${H.e(i.result||'-')}</span></td>
+              <td style="padding:5px 8px;text-align:center"><span class="badge ${i.result==='합격'?'bgrn':'bred'}" style="font-size:13px">${H.e(i.result||'-')}</span></td>
             </tr>`).join('')}
           </tbody>
         </table>
@@ -1617,7 +1621,7 @@ _staffForm(row=null){
     body:`<div class="fg2">
       <div class="fgroup ff"><label class="fl req">아이디</label>
         <input class="fc" id="sfId" value="${H.e(row?.username||'')}" placeholder="영문·숫자·_ . - @ (2~50자)" ${isEdit?'readonly':''}>
-        ${isEdit?'':'<div style="font-size:12px;color:#64748b;margin-top:3px">공백·한글 불가, admin 사용 불가</div>'}</div>
+        ${isEdit?'':'<div style="font-size:13px;color:#64748b;margin-top:3px">공백·한글 불가, admin 사용 불가</div>'}</div>
       <div class="fgroup ff"><label class="fl req">이름</label>
         <input class="fc" id="sfName" value="${H.e(row?.name||'')}" placeholder="홍길동"></div>
       <div class="fgroup"><label class="fl">부서</label>
@@ -1706,7 +1710,7 @@ _uRender(data){
       };
       Modal.confirm({
         title:'🗑️ 사원 삭제 확인',
-        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 사원를 삭제합니다.</div>`+'<div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
+        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 사원를 삭제합니다.</div>`+'<div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
         danger:true,
         onOk:_doDelete
       });
@@ -1721,14 +1725,14 @@ _uForm(row=null){
       <!-- 아이디 / 이름 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
             <b style="color:#e11d48">아이디 *</b>
           </label>
           <input class="fc" id="uf_id" value="${H.e(row?.username||'')}" ${e?'readonly':''} placeholder="영문·숫자·_ . - @ (2~50자)" style="background:${e?'var(--bg2)':''}">
-          ${e?'':'<div style="font-size:12px;color:#64748b;margin-top:3px">영문·숫자와 _ . - @ 만 사용, 2~50자, 공백·한글 불가 (admin 사용 불가)</div>'}
+          ${e?'':'<div style="font-size:13px;color:#64748b;margin-top:3px">영문·숫자와 _ . - @ 만 사용, 2~50자, 공백·한글 불가 (admin 사용 불가)</div>'}
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
             <b style="color:#e11d48">이름 *</b>
           </label>
           <input class="fc" id="uf_name" value="${H.e(row?.name||'')}">
@@ -1737,13 +1741,13 @@ _uForm(row=null){
       <!-- 비밀번호 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
             ${!e?'<b style="color:#e11d48">비밀번호 *</b>':'<span>비밀번호</span>'}
           </label>
           <input class="fc" id="uf_pw" type="password" placeholder="${e?'변경 시만 입력 (8자 이상)':'8자 이상 입력'}">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
             ${!e?'<b style="color:#e11d48">비밀번호 확인 *</b>':'<span>비밀번호 확인</span>'}
           </label>
           <input class="fc" id="uf_pw2" type="password" placeholder="${e?'변경 시만 입력':''}">
@@ -1751,38 +1755,38 @@ _uForm(row=null){
       </div>
       <!-- 서명 이미지 [v2.145] — 향후 출력물 결재란에 사용 -->
       <div style="margin-bottom:12px">
-        <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">서명 이미지 <span style="font-size:12px;color:var(--tm);font-weight:400">(결재란 출력용)</span></label>
+        <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">서명 이미지 <span style="font-size:13px;color:var(--tm);font-weight:400">(결재란 출력용)</span></label>
         <div style="display:flex;align-items:center;gap:10px">
           ${row?.signature_url
             ?`<img src="${H.e(row.signature_url)}" alt="서명" style="height:44px;max-width:120px;object-fit:contain;border:1px solid var(--brd);border-radius:6px;background:#fff;padding:2px">
                <button type="button" class="btn bxs bred bsm" onclick="window._sigDel=true;this.previousElementSibling.style.opacity='0.3';this.nextElementSibling.textContent='(삭제 예정)'">🗑️ 삭제</button>
-               <span style="font-size:12px;color:var(--err)"></span>`
-            :'<span style="font-size:12px;color:var(--tm)">등록된 서명 없음</span>'}
-          <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted)">
+               <span style="font-size:13px;color:var(--err)"></span>`
+            :'<span style="font-size:13px;color:var(--tm)">등록된 서명 없음</span>'}
+          <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:13px;color:var(--muted)">
             🖊️ 이미지 선택<input type="file" id="uf_sig" accept="image/png,image/jpeg,image/jpg" style="display:none"
-              onchange="this.closest('div').nextElementSibling?.remove();var n=document.createElement('span');n.style.cssText='font-size:12px;color:var(--pri);margin-left:4px';n.textContent=this.files[0]?.name||'';this.closest('label').insertAdjacentElement('afterend',n)">
+              onchange="this.closest('div').nextElementSibling?.remove();var n=document.createElement('span');n.style.cssText='font-size:13px;color:var(--pri);margin-left:4px';n.textContent=this.files[0]?.name||'';this.closest('label').insertAdjacentElement('afterend',n)">
           </label>
         </div>
       </div>
       <!-- 부서 / 연락처 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">부서 *</b></label>
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">부서 *</b></label>
           <input class="fc" id="uf_dept" value="${H.e(row?.department||'')}" placeholder="예) 품질팀">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">연락처 *</b></label>
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">연락처 *</b></label>
           <input class="fc" id="uf_tel" value="${H.e(row?.tel||'')}" placeholder="010-0000-0000">
         </div>
       </div>
       <!-- E-MAIL / 권한 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">E-MAIL *</b></label>
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px"><b style="color:#dc2626">E-MAIL *</b></label>
           <input class="fc" id="uf_email" type="email" value="${H.e(row?.email||'')}" placeholder="example@company.com">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">
             <b style="color:#e11d48">권한 *</b>
           </label>
           <select class="fc" id="uf_role">
@@ -1794,7 +1798,7 @@ _uForm(row=null){
       ${e?`
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">상태</label>
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">상태</label>
           <select class="fc" id="uf_active">
             <option value="1" ${!row||row.active?'selected':''}>활성</option>
             <option value="0" ${row&&!row.active?'selected':''}>비활성</option>
@@ -1804,15 +1808,15 @@ _uForm(row=null){
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">등록일</label>
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">등록일</label>
           <input class="fc" value="${H.e(row?.created_at||today)}" readonly style="background:var(--bg2)">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">수정일</label>
+          <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">수정일</label>
           <input class="fc" value="${today}" readonly style="background:var(--bg2)">
         </div>
       </div>`:''}
-      <div style="font-size:12px;color:#94a3b8;margin-top:10px"><b style="color:#e11d48">*</b> 표시는 필수 항목입니다.</div>
+      <div style="font-size:13px;color:#94a3b8;margin-top:10px"><b style="color:#e11d48">*</b> 표시는 필수 항목입니다.</div>
     </div>`,
         foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
           ${e&&Auth._u?.role==='admin'?`<button class="btn bamb bsm" onclick="Pages._uResetPw(${row.id},'${H.e(row.username)}')" title="비밀번호 랜덤 초기화 (관리자 전용)">🔑 비밀번호 초기화</button> <button class="btn berr bsm" onclick="Modal.close();Pages._uDelete(${row.id})" title="사용자 삭제">🗑️ 삭제</button>`:''}
@@ -1939,14 +1943,14 @@ async _uResetPw(userId, username){
   Modal.close();
   Modal.open({title:'🔑 임시비밀번호 발급 완료',size:'sm',
     body:`<div style="text-align:center;padding:16px 0">
-      <div style="font-size:13px;color:var(--tm);margin-bottom:12px">
+      <div style="font-size:14px;color:var(--tm);margin-bottom:12px">
         <strong>${H.e(username)}</strong> 계정의 임시 비밀번호가 발급되었습니다.
       </div>
       <div style="background:#fef3c7;border:2px dashed #f59e0b;border-radius:10px;padding:18px;margin:8px 0">
-        <div style="font-size:12px;color:#92400e;margin-bottom:6px">임시 비밀번호</div>
+        <div style="font-size:13px;color:#92400e;margin-bottom:6px">임시 비밀번호</div>
         <div style="font-size:28px;font-weight:700;color:#92400e;letter-spacing:4px">${tmpPw}</div>
       </div>
-      <div style="font-size:12px;color:var(--tm);margin-top:12px">
+      <div style="font-size:13px;color:var(--tm);margin-top:12px">
         ⚠️ 사용자에게 직접 전달하세요.<br>
         로그인 후 반드시 비밀번호를 변경하도록 안내하세요.
       </div>
@@ -2018,7 +2022,7 @@ async _insp(type){
       {key:'insp_no',    label:'검사번호', req:true,    w:'148px'},
       {key:'insp_date',  label:'검사일',   req:true,      w:'90px'},
       {key:'inspector',  label:'검사자',      w:'72px'},
-      {key:'item_code',  label:'품목코드',    w:'95px',  render:v=>`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(v)}</span>`},
+      {key:'item_code',  label:'품목코드',    w:'95px',  render:v=>`<span style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(v)}</span>`},
       {key:'item_name',  label:'품목명'},
       {key:'spec',       label:'규격',        w:'100px'},
       {key:'insp_method',label:'검사방법',    w:'120px'},
@@ -2048,7 +2052,7 @@ async _insp(type){
       };
       Modal.confirm({
         title:'🗑️ 검사 삭제 확인',
-        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 검사를 삭제합니다.</div>`+'<div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
+        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 검사를 삭제합니다.</div>`+'<div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
         danger:true,
         onOk:_doDelete
       });
@@ -2091,7 +2095,7 @@ async _insp(type){
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <input type="date" id="inspFrom" class="fsel" style="width:130px" onchange="Pages._inspRender_${type}()">
-      <span style="font-size:12px;color:var(--tm)">~</span>
+      <span style="font-size:13px;color:var(--tm)">~</span>
       <input type="date" id="inspTo" class="fsel" style="width:130px" onchange="Pages._inspRender_${type}()">
     </div>
   </div>
@@ -2122,9 +2126,9 @@ _inspForm2(type){
       <div class="fgroup"><label class="fl req">검사자</label><select class="fc" id="if_ins">
         <option value="">선택</option>${DB.users.map(u=>`<option>${H.e(u.name)}</option>`).join('')}
       </select></div>
-      <div class="fgroup"><label class="fl">거래처명 <span style="font-size:12px;color:var(--tm)">(기준정보 연동)</span></label>
+      <div class="fgroup"><label class="fl">거래처명 <span style="font-size:13px;color:var(--tm)">(기준정보 연동)</span></label>
         <select class="fc" id="if_vendor"><option value="">선택</option>${DB.vendors.map(v=>`<option>${H.e(v.vendor_name)}</option>`).join('')}</select></div>
-      <div class="fgroup"><label class="fl req">품목코드 <span style="font-size:12px;color:var(--tm)">(기준정보 연동)</span></label>
+      <div class="fgroup"><label class="fl req">품목코드 <span style="font-size:13px;color:var(--tm)">(기준정보 연동)</span></label>
         <select class="fc" id="if_code" onchange="Pages._inspItemSelect()">
           <option value="">선택</option>${DB.items.map(i=>`<option value="${H.e(i.item_code)}" data-name="${H.e(i.item_name)}" data-spec="${H.e(i.spec||'')}">${H.e(i.item_code)} - ${H.e(i.item_name)}</option>`).join('')}
         </select></div>
@@ -2222,11 +2226,11 @@ _inspDetail2(row){
     <div style="display:flex;gap:10px;margin-bottom:12px">
       ${[['검사수량',row.qty,'#475569'],['합격수량',row.pass_qty,'var(--ok)'],['불합격수량',row.fail_qty,'var(--err)'],['불량률',row.defect_rate+'%','var(--warn)']].map(([l,v,c])=>`
         <div style="flex:1;padding:10px;background:#f8fafc;border-radius:var(--r);text-align:center">
-          <div style="font-size:12px;color:var(--tm);margin-bottom:4px">${l}</div>
+          <div style="font-size:13px;color:var(--tm);margin-bottom:4px">${l}</div>
           <div style="font-size:18px;font-weight:800;color:${c}">${typeof v==='number'?H.n(v):v}</div>
         </div>`).join('')}
       <div style="flex:1;padding:10px;background:${row.result==='합격'?'#f0fdf4':'#fff1f2'};border-radius:var(--r);text-align:center;border:2px solid ${row.result==='합격'?'#86efac':'#fca5a5'}">
-        <div style="font-size:12px;color:var(--tm);margin-bottom:4px">최종판정</div>
+        <div style="font-size:13px;color:var(--tm);margin-bottom:4px">최종판정</div>
         <div style="font-size:18px;font-weight:800;color:${row.result==='합격'?'var(--ok)':'var(--err)'}">${row.result==='합격'?'✅ 합격':'❌ 불합격'}</div>
       </div>
     </div>
@@ -2295,7 +2299,7 @@ async _insp(type){
       {key:'insp_no',    label:'검사번호', req:true,    w:'148px'},
       {key:'insp_date',  label:'검사일',   req:true,      w:'90px'},
       {key:'inspector',  label:'검사자',      w:'72px'},
-      {key:'item_code',  label:'품목코드',    w:'95px',  render:v=>`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(v)}</span>`},
+      {key:'item_code',  label:'품목코드',    w:'95px',  render:v=>`<span style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(v)}</span>`},
       {key:'item_name',  label:'품목명'},
       {key:'spec',       label:'규격',        w:'100px'},
       {key:'insp_method',label:'검사방법',    w:'120px'},
@@ -2325,7 +2329,7 @@ async _insp(type){
       };
       Modal.confirm({
         title:'🗑️ 검사 삭제 확인',
-        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 검사를 삭제합니다.</div>`+'<div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
+        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 검사를 삭제합니다.</div>`+'<div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
         danger:true,
         onOk:_doDelete
       });
@@ -2362,7 +2366,7 @@ async _insp(type){
     </div>
   </div>
   ${dateRange?`<div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-    <div style="font-size:12px;color:var(--tm);background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;line-height:1.7;text-align:right">
+    <div style="font-size:13px;color:var(--tm);background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;line-height:1.7;text-align:right">
       <div>최초 검사일: <b style="color:var(--tx)">${dateRange.first}</b></div>
       <div>최근 검사일: <b style="color:var(--tx)">${dateRange.last}</b></div>
     </div>
@@ -2374,7 +2378,7 @@ async _insp(type){
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <input type="date" id="inspFrom" class="fsel" style="width:130px" onchange="Pages._inspRender_${type}()">
-      <span style="font-size:12px;color:var(--tm)">~</span>
+      <span style="font-size:13px;color:var(--tm)">~</span>
       <input type="date" id="inspTo" class="fsel" style="width:130px" onchange="Pages._inspRender_${type}()">
     </div>
   </div>
@@ -2468,9 +2472,9 @@ async quality_dash(){
       style="border-color:${selected?colors[type]:'#e2e8f0'};background:${selected?'#fff':'#f8fafc'};
       padding:14px;border-radius:12px;border:2px solid;cursor:pointer;transition:.2s">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <span style="font-size:13px;font-weight:700;color:${selected?colors[type]:'#94a3b8'}">
+        <span style="font-size:14px;font-weight:700;color:${selected?colors[type]:'#94a3b8'}">
           ${icons[type]} ${type}검사</span>
-        <span style="font-size:12px;padding:2px 7px;border-radius:20px;font-weight:700;
+        <span style="font-size:13px;padding:2px 7px;border-radius:20px;font-weight:700;
           background:${selected?(pr>=99?'#dcfce7':pr>=95?'#fef9c3':'#fee2e2'):'#f1f5f9'};
           color:${selected?(pr>=99?'#166534':pr>=95?'#92400e':'#991b1b'):'#94a3b8'}">
           ${d.cnt>0?pr.toFixed(1)+'%':'N/A'}</span>
@@ -2479,7 +2483,7 @@ async quality_dash(){
         <div style="height:100%;width:${d.cnt>0?Math.min(pr,100).toFixed(1):0}%;
           background:${selected?color:'#e2e8f0'};border-radius:4px;transition:width .4s ease"></div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#94a3b8">
         <span>${H.n(d.qty)}ea</span>
         <span style="color:${selected&&d.fail>0?'#ef4444':'#94a3b8'}">불량 ${d.fail}ea</span>
       </div>
@@ -2571,27 +2575,27 @@ async quality_dash(){
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
       <!-- 전체 검사건수 (읽기전용) -->
       <div class="card" style="padding:14px 16px;text-align:center;position:relative">
-        <div style="font-size:12px;font-weight:600;color:var(--tm);margin-bottom:4px">전체 검사건수</div>
+        <div style="font-size:13px;font-weight:600;color:var(--tm);margin-bottom:4px">전체 검사건수</div>
         <div style="font-size:22px;font-weight:800;color:#2563eb">${H.n(data.total)}</div>
-        <div style="font-size:12px;color:var(--tm)">ea</div>
+        <div style="font-size:13px;color:var(--tm)">ea</div>
       </div>
       <!-- 합격률 → 월별차트 스크롤 -->
       <div class="card" style="padding:14px 16px;text-align:center;position:relative;cursor:pointer"
         onclick="document.getElementById('qdChart')?.scrollIntoView({behavior:'smooth'})"
         title="월별 합격률 차트 보기">
-        <span style="position:absolute;top:6px;right:8px;font-size:12px;color:#94a3b8;font-weight:600">차트 ↓</span>
-        <div style="font-size:12px;font-weight:600;color:var(--tm);margin-bottom:4px">합격률</div>
+        <span style="position:absolute;top:6px;right:8px;font-size:13px;color:#94a3b8;font-weight:600">차트 ↓</span>
+        <div style="font-size:13px;font-weight:600;color:var(--tm);margin-bottom:4px">합격률</div>
         <div style="font-size:22px;font-weight:800;color:${data.passRate>=99?'#059669':'#ef4444'}">${data.total>0?data.passRate.toFixed(2)+'%':'N/A'}</div>
-        <div style="font-size:12px;color:var(--tm)">TARGET 99.50%</div>
+        <div style="font-size:13px;color:var(--tm)">TARGET 99.50%</div>
       </div>
       <!-- 불량률 → 월별차트 스크롤 -->
       <div class="card" style="padding:14px 16px;text-align:center;position:relative;cursor:pointer"
         onclick="document.getElementById('qdChart')?.scrollIntoView({behavior:'smooth'})"
         title="월별 불량률 차트 보기">
-        <span style="position:absolute;top:6px;right:8px;font-size:12px;color:#94a3b8;font-weight:600">차트 ↓</span>
-        <div style="font-size:12px;font-weight:600;color:var(--tm);margin-bottom:4px">불량률</div>
+        <span style="position:absolute;top:6px;right:8px;font-size:13px;color:#94a3b8;font-weight:600">차트 ↓</span>
+        <div style="font-size:13px;font-weight:600;color:var(--tm);margin-bottom:4px">불량률</div>
         <div style="font-size:22px;font-weight:800;color:${data.defectRate>0.5?'#ef4444':'#059669'}">${data.total>0?data.defectRate.toFixed(3)+'%':'N/A'}</div>
-        <div style="font-size:12px;color:var(--tm)">TARGET 0.50%</div>
+        <div style="font-size:13px;color:var(--tm)">TARGET 0.50%</div>
       </div>
       <!-- 미결 부적합 → nc 바로가기 ↗ -->
       <div class="card" style="padding:14px 16px;text-align:center;position:relative;cursor:pointer;border:1.5px solid ${data.ncOpen>0?'#fca5a5':'#e2e8f0'};transition:.15s"
@@ -2599,10 +2603,10 @@ async quality_dash(){
         onmouseover="this.style.borderColor='#ef4444';this.style.background='#fff5f5'"
         onmouseout="this.style.borderColor='${data.ncOpen>0?'#fca5a5':'#e2e8f0'}';this.style.background=''"
         title="부적합 관리로 이동">
-        <span style="position:absolute;top:6px;right:8px;font-size:12px;color:#ef4444;font-weight:700">↗</span>
-        <div style="font-size:12px;font-weight:600;color:var(--tm);margin-bottom:4px">미결 부적합</div>
+        <span style="position:absolute;top:6px;right:8px;font-size:13px;color:#ef4444;font-weight:700">↗</span>
+        <div style="font-size:13px;font-weight:600;color:var(--tm);margin-bottom:4px">미결 부적합</div>
         <div style="font-size:22px;font-weight:800;color:${ncOpenCls}">${data.ncOpen}</div>
-        <div style="font-size:12px;color:var(--tm)">전체 ${data.ncTotal}건</div>
+        <div style="font-size:13px;color:var(--tm)">전체 ${data.ncTotal}건</div>
       </div>
       <!-- 교정만료 → 계측기 바로가기 ↗ -->
       <div class="card" style="padding:14px 16px;text-align:center;position:relative;cursor:pointer;border:1.5px solid ${data.calExpired>0?'#fca5a5':data.calDue7>0?'#fde68a':'#e2e8f0'};transition:.15s"
@@ -2610,10 +2614,10 @@ async quality_dash(){
         onmouseover="this.style.borderColor='${calCls}';this.style.background='#fffbf0'"
         onmouseout="this.style.borderColor='${data.calExpired>0?'#fca5a5':data.calDue7>0?'#fde68a':'#e2e8f0'}';this.style.background=''"
         title="계측기 관리로 이동">
-        <span style="position:absolute;top:6px;right:8px;font-size:12px;color:${calCls};font-weight:700">↗</span>
-        <div style="font-size:12px;font-weight:600;color:var(--tm);margin-bottom:4px">교정만료/7일내</div>
+        <span style="position:absolute;top:6px;right:8px;font-size:13px;color:${calCls};font-weight:700">↗</span>
+        <div style="font-size:13px;font-weight:600;color:var(--tm);margin-bottom:4px">교정만료/7일내</div>
         <div style="font-size:22px;font-weight:800;color:${calCls}">${data.calExpired}</div>
-        <div style="font-size:12px;color:var(--tm)">7일내 ${data.calDue7}대</div>
+        <div style="font-size:13px;color:var(--tm)">7일내 ${data.calDue7}대</div>
       </div>
     </div>
     <div class="ph">
@@ -2632,25 +2636,25 @@ async quality_dash(){
     <!-- ① 검색 조건 -->
     <div class="card" style="margin-bottom:12px;padding:14px 18px">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-        <span style="font-size:12px;font-weight:600;color:var(--tm)">검사종류</span>
+        <span style="font-size:13px;font-weight:600;color:var(--tm)">검사종류</span>
         <button class="btn bxs ${state.types.length===5?'bpri':'bout'}" onclick="Pages._qdashAll(true)">전체선택</button>
         <button class="btn bxs bout" onclick="Pages._qdashAll(false)">전체해제</button>
         ${TYPES.map(t=>{
           const sel=state.types.includes(t);
           const c=COLORS[t];
-          return`<button style="padding:4px 13px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;
+          return`<button style="padding:4px 13px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;
             border:2px solid ${sel?c:'#e2e8f0'};background:${sel?c:'#fff'};color:${sel?'#fff':'#94a3b8'};transition:.15s"
             onclick="Pages._qdashToggle('${t}')">${t}</button>`;
         }).join('')}
         <div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap">
-          <span style="font-size:12px;font-weight:600;color:var(--tm)">기간</span>
+          <span style="font-size:13px;font-weight:600;color:var(--tm)">기간</span>
           ${[['이번달','month'],['이번분기','quarter'],['올해','year'],['전체','all']].map(([lb,k])=>
             `<button class="btn bxs bout" onclick="Pages._qdashPeriod('${k}')">${lb}</button>`).join('')}
           <input type="date" class="fsel" value="${state.from}" id="qdFrom"
-            onchange="Pages._qdashDate()" style="width:128px;font-size:12px">
+            onchange="Pages._qdashDate()" style="width:128px;font-size:13px">
           <span style="color:var(--tm)">~</span>
           <input type="date" class="fsel" value="${state.to}" id="qdTo"
-            onchange="Pages._qdashDate()" style="width:128px;font-size:12px">
+            onchange="Pages._qdashDate()" style="width:128px;font-size:13px">
         </div>
       </div>
     </div>
@@ -2663,12 +2667,12 @@ async quality_dash(){
     <!-- ③ 누적 대형 차트 -->
     <div id="qdChart" class="card" style="margin-bottom:12px;padding:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-        <div style="font-size:14px;font-weight:700;color:var(--tx)">
+        <div style="font-size:15px;font-weight:700;color:var(--tx)">
           📈 월별 검사 현황
-          <span style="font-size:12px;font-weight:400;color:var(--tm);margin-left:8px">
+          <span style="font-size:13px;font-weight:400;color:var(--tm);margin-left:8px">
             ${state.types.length===0?'검사종류 선택 없음':state.types.join(' · ')}</span>
         </div>
-        <div style="display:flex;gap:14px;font-size:12px;color:var(--tm);flex-wrap:wrap">
+        <div style="display:flex;gap:14px;font-size:13px;color:var(--tm);flex-wrap:wrap">
           <span>총검사 <strong style="color:var(--tx)">${H.n(data.total)}ea</strong></span>
           <span>불량 <strong style="color:#ef4444">${H.n(data.totalFail)}ea</strong></span>
           <span>불량률 <strong style="color:${data.defectRate>0.5?'#ef4444':'#10b981'}">
@@ -2702,15 +2706,15 @@ async quality_dash(){
       ].map(k=>`
         <div style="background:${k.bg};border-radius:12px;padding:16px 18px;border:1.5px solid ${k.color}33">
           <div style="font-size:22px;margin-bottom:6px">${k.icon}</div>
-          <div style="font-size:12px;color:${k.color};font-weight:600;margin-bottom:4px">${k.label}</div>
+          <div style="font-size:13px;color:${k.color};font-weight:600;margin-bottom:4px">${k.label}</div>
           <div style="font-size:22px;font-weight:800;color:${k.color}">${k.val}</div>
-          <div style="font-size:12px;color:${k.color};opacity:.7;margin-top:4px">${k.sub}</div>
+          <div style="font-size:13px;color:${k.color};opacity:.7;margin-top:4px">${k.sub}</div>
         </div>`).join('')}
     </div>
 
     <!-- ⑤ 검사종류별 상세 테이블 -->
     <div class="card">
-      <div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:12px">📋 검사종류별 상세 현황</div>
+      <div style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:12px">📋 검사종류별 상세 현황</div>
       <div class="ts"><table class="dt">
         <thead><tr>
           <th>검사종류</th><th style="text-align:right">건수</th>
@@ -2724,7 +2728,7 @@ async quality_dash(){
           const d=data.byType[t]; const sel=state.types.includes(t);
           const c=COLORS[t]; const ok=d.rate<=0.5;
           return`<tr style="${sel?'':'opacity:.4;background:#f8fafc'}">
-            <td><span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;
+            <td><span style="padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;
               background:${c}22;color:${c}">${t}검사</span></td>
             <td style="text-align:right">${H.n(d.cnt)}</td>
             <td style="text-align:right">${H.n(d.qty)}</td>
@@ -2734,10 +2738,10 @@ async quality_dash(){
               ${d.cnt>0?d.passRate.toFixed(2)+'%':'-'}</td>
             <td style="text-align:right;color:${d.rate>0.5?'#ef4444':'var(--tm)'}">
               ${d.cnt>0?d.rate.toFixed(2)+'%':'-'}</td>
-            <td style="text-align:center;color:var(--tm);font-size:12px">0.50%</td>
+            <td style="text-align:center;color:var(--tm);font-size:13px">0.50%</td>
             <td style="text-align:center">${d.cnt>0
               ?`<span class="badge ${ok?'bgrn':'bred'}">${ok?'달성':'초과'}</span>`
-              :`<span style="color:var(--tl);font-size:12px">-</span>`}</td>
+              :`<span style="color:var(--tl);font-size:13px">-</span>`}</td>
           </tr>`;
         }).join('')}
         <tr style="background:#f8fafc;font-weight:700;border-top:2px solid var(--bd)">
@@ -2750,7 +2754,7 @@ async quality_dash(){
             ${data.total>0?data.passRate.toFixed(2)+'%':'-'}</td>
           <td style="text-align:right;color:${data.defectRate>0.5?'#ef4444':'var(--tm)'}">
             ${data.total>0?data.defectRate.toFixed(2)+'%':'-'}</td>
-          <td style="text-align:center;font-size:12px;color:var(--tm)">0.50%</td>
+          <td style="text-align:center;font-size:13px;color:var(--tm)">0.50%</td>
           <td style="text-align:center">${data.total>0
             ?`<span class="badge ${data.defectRate<=0.5?'bgrn':'bred'}">${data.defectRate<=0.5?'달성':'초과'}</span>`:'-'}</td>
         </tr>
@@ -2826,7 +2830,7 @@ _customerShareDash(){
   Modal.open({
     title:'🔗 고객사별 품질 현황 공유',
     size:'msm',
-    body:`<div style="margin-bottom:12px;font-size:13px;color:var(--muted)">
+    body:`<div style="margin-bottom:12px;font-size:14px;color:var(--muted)">
       공유할 고객사를 선택하면 품질 현황 보고서(HTML)가 생성됩니다.<br>
       링크 복사 또는 인쇄/PDF로 공유하세요.
     </div>
@@ -2839,7 +2843,7 @@ _customerShareDash(){
         ${[...new Set(insps.map(i=>(i.insp_date||'').slice(0,4)).filter(Boolean))].sort().reverse()
           .map(y=>`<option value="${y}">${y}년</option>`).join('')}
       </select>
-      <span style="line-height:32px;font-size:12px;color:var(--muted)">기준 연도</span>
+      <span style="line-height:32px;font-size:13px;color:var(--muted)">기준 연도</span>
     </div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
           <button class="btn bpri" onclick="Pages._generateCustomerDash()">📊 보고서 생성</button>`
@@ -2880,25 +2884,25 @@ _generateCustomerDash(){
 <title>${e(customer)} 품질 현황 ${year||''}</title>
 <style>
 *{font-family:'맑은 고딕','Malgun Gothic',sans-serif;margin:0;padding:0;box-sizing:border-box}
-body{background:#f8f9fa;padding:24px;font-size:13px;color:#111}
+body{background:#f8f9fa;padding:24px;font-size:14px;color:#111}
 .wrap{max-width:900px;margin:0 auto}
 .header{background:linear-gradient(135deg,#1a5fa8,#7c3aed);color:#fff;padding:24px;border-radius:12px;margin-bottom:20px}
 .header h1{font-size:20px;font-weight:700;margin-bottom:4px}
-.header .sub{font-size:13px;opacity:.8}
+.header .sub{font-size:14px;opacity:.8}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
 .card{background:#fff;border-radius:10px;padding:14px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .card .val{font-size:26px;font-weight:700;color:#1a5fa8}
-.card .lbl{font-size:12px;color:#888;margin-top:4px}
+.card .lbl{font-size:13px;color:#888;margin-top:4px}
 .card.warn .val{color:#d97706}.card.danger .val{color:#dc2626}.card.ok .val{color:#16a34a}
 .section{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.section h2{font-size:14px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;color:#1a5fa8}
+.section h2{font-size:15px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;color:#1a5fa8}
 table{width:100%;border-collapse:collapse}
-th{background:#f1f5f9;font-size:12px;padding:8px;text-align:left;border-bottom:1px solid #e2e8f0}
-td{padding:8px;border-bottom:1px solid #f8f9fa;font-size:12px}
-.badge{display:inline-block;padding:2px 8px;border-radius:9999px;font-size:12px;font-weight:700}
+th{background:#f1f5f9;font-size:13px;padding:8px;text-align:left;border-bottom:1px solid #e2e8f0}
+td{padding:8px;border-bottom:1px solid #f8f9fa;font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:9999px;font-size:13px;font-weight:700}
 .ok-b{background:#dcfce7;color:#16a34a}.warn-b{background:#fef3c7;color:#d97706}.err-b{background:#fee2e2;color:#dc2626}
-.footer{text-align:center;font-size:12px;color:#aaa;margin-top:20px}
-.print-btn{position:fixed;bottom:16px;right:16px;padding:10px 22px;background:#1a56db;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer}
+.footer{text-align:center;font-size:13px;color:#aaa;margin-top:20px}
+.print-btn{position:fixed;bottom:16px;right:16px;padding:10px 22px;background:#1a56db;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}
 @media print{.print-btn{display:none}}
 </style></head><body>
 <div class="wrap">
@@ -3080,18 +3084,18 @@ _ncRender(){
     cols:[
       /* [v2.65 Q6] 컬럼 순서: 사내외→번호→발생일→검사자→유형→고객사→귀책처→작업지시→품목코드→품목명→검사수량→양품수량→불량수량→부적합률→내용→원인→조치→담당자→처리기한→상태→비고→파일 */
       {key:'in_out',        label:'사내외',     w:'56px',req:true,
-        render:function(v){return'<span class="badge '+(v==='사외'?'bblu':'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
+        render:function(v){return'<span class="badge '+(v==='사외'?'bblu':'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
       {key:'no',            label:'부적합번호', w:'138px',req:true,
-        render:function(v){return'<span style="font-family:monospace;font-size:12px;font-weight:600;color:#1e293b">'+H.e(v||'-')+'</span>';}},
+        render:function(v){return'<span style="font-family:monospace;font-size:13px;font-weight:600;color:#1e293b">'+H.e(v||'-')+'</span>';}},
       {key:'date',          label:'발생일',     w:'90px'},
       {key:'inspector',     label:'검사자',     w:'68px'},
       {key:'type',          label:'유형',       w:'58px',req:true,
-        render:function(v){return'<span class="badge bblu" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
+        render:function(v){return'<span class="badge bblu" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
       {key:'customer',      label:'고객사',     w:'88px'},
       {key:'responsible',   label:'귀책처',     w:'80px'},
       {key:'work_order_no', label:'작업지시번호',w:'110px'},
       {key:'item_code',     label:'품목코드',   w:'90px',req:true,
-        render:function(v){return v?'<span style="font-family:monospace;font-size:12px;color:#64748b">'+H.e(v)+'</span>':'<span style="color:var(--tl)">-</span>';}},
+        render:function(v){return v?'<span style="font-family:monospace;font-size:13px;color:#64748b">'+H.e(v)+'</span>':'<span style="color:var(--tl)">-</span>';}},
       {key:'item',          label:'품목명',     w:'110px'},
       {key:'insp_qty',      label:'검사수량',   w:'70px',align:'right',
         render:function(v){return v?H.n(v):'<span style="color:var(--tl)">-</span>';}},
@@ -3104,7 +3108,7 @@ _ncRender(){
           var r=(row.insp_qty&&row.bad_qty)?+(row.bad_qty/row.insp_qty*100).toFixed(1):null;
           if(r===null) return '<span style="color:var(--tl)">-</span>';
           var cls=r>=5?'bred':r>=2?'bamb':'bgrn';
-          return'<span class="badge '+cls+'" style="font-size:12px">'+r.toFixed(1)+'%</span>';
+          return'<span class="badge '+cls+'" style="font-size:13px">'+r.toFixed(1)+'%</span>';
         }},
       {key:'desc',          label:'내용(불량유형)', w:'*'},
       {key:'cause',         label:'원인',       w:'100px'},
@@ -3115,13 +3119,13 @@ _ncRender(){
           if(!v) return '<span style="color:var(--tl)">-</span>';
           var d=Math.ceil((new Date(v)-new Date())/864e5);
           var cls=d<0?'bred':d<=3?'bamb':'bgrn';
-          return'<span class="badge '+cls+'" style="font-size:12px">'+v+'</span>';
+          return'<span class="badge '+cls+'" style="font-size:13px">'+v+'</span>';
         }},
       {key:'status',        label:'상태',       w:'62px',
-        render:function(v){return'<span class="badge '+(v==='완료'?'bgrn':v==='처리중'?'bamb':'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
+        render:function(v){return'<span class="badge '+(v==='완료'?'bgrn':v==='처리중'?'bamb':'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
       {key:'note',          label:'비고',       w:'90px'},
       {key:'id',            label:'파일',       w:'46px',
-        render:function(v,row){return row.file_url?'<a href="'+H.e(row.file_url)+'" target="_blank" style="font-size:14px">📎</a>':'<span style="color:var(--tl)">-</span>';}},
+        render:function(v,row){return row.file_url?'<a href="'+H.e(row.file_url)+'" target="_blank" style="font-size:15px">📎</a>':'<span style="color:var(--tl)">-</span>';}},
     ],
         data:filtered,
     onRow:row=>Pages._ncDetail(row),
@@ -3180,7 +3184,7 @@ _ncForm(row=null){
         <input class="fc" type="date" id="ncDate" value="${isEdit?H.e(row.date||''):H.today()}">
       </div>
       <div class="fgroup">
-        <label class="fl">검사자 <span style="font-size:12px;color:var(--tm)">직접입력 또는 목록에서 선택</span></label>
+        <label class="fl">검사자 <span style="font-size:13px;color:var(--tm)">직접입력 또는 목록에서 선택</span></label>
         <input class="fc" id="ncInspector" list="ncInspList"
           value="${H.e(isEdit?row.inspector||'':'')}"
           placeholder="이름 입력 또는 선택...">
@@ -3189,7 +3193,7 @@ _ncForm(row=null){
         }).join('')}</datalist>
       </div>
       <div class="fgroup">
-        <label class="fl"><b style="color:#e11d48">담당자 *</b> <span style="font-size:12px;color:var(--tm)">직접입력 또는 목록에서 선택</span></label>
+        <label class="fl"><b style="color:#e11d48">담당자 *</b> <span style="font-size:13px;color:var(--tm)">직접입력 또는 목록에서 선택</span></label>
         <input class="fc" id="ncAssignee" list="ncAssignList"
           value="${H.e(isEdit?row.assignee||'':'')}"
           placeholder="담당자 이름 입력 또는 선택...">
@@ -3214,7 +3218,7 @@ _ncForm(row=null){
         <input class="fc" type="date" id="ncDue" value="${isEdit?H.e(row.due_date||''):H.addDays(H.today(),7)}">
       </div>
       <div class="fgroup" style="grid-column:1/-1">
-        <label class="fl req"><b style="color:#e11d48">품목코드 *</b> <span style="font-size:12px;color:var(--tm)">직접 입력 또는 검색</span></label>
+        <label class="fl req"><b style="color:#e11d48">품목코드 *</b> <span style="font-size:13px;color:var(--tm)">직접 입력 또는 검색</span></label>
         <input class="fc" id="ncItemCode" list="ncItemList"
           value="${H.e(isEdit?row.item_code||'':'')}"
           placeholder="코드 또는 품목명으로 검색..."
@@ -3223,7 +3227,7 @@ _ncForm(row=null){
         <datalist id="ncItemList">${itemDatalist}</datalist>
       </div>
       <div class="fgroup">
-        <label class="fl">품목명 <span style="font-size:12px;color:var(--tm)">자동완성</span></label>
+        <label class="fl">품목명 <span style="font-size:13px;color:var(--tm)">자동완성</span></label>
         <input class="fc" id="ncItem" value="${H.e(isEdit?row.item||'':'')}" placeholder="품목코드 입력 시 자동 입력" style="background:var(--bg2)">
       </div>
       <div class="fgroup">
@@ -3242,7 +3246,7 @@ _ncForm(row=null){
           oninput="Pages._ncCalcRate()">
       </div>
       <div class="fgroup">
-        <label class="fl">부적합률 <span style="font-size:12px;color:var(--tm)">자동계산</span></label>
+        <label class="fl">부적합률 <span style="font-size:13px;color:var(--tm)">자동계산</span></label>
         <input class="fc" id="ncRate" readonly style="background:var(--bg2);color:#dc2626;font-weight:500" placeholder="—">
       </div>
       <div class="fgroup" style="grid-column:1/-1">
@@ -3274,10 +3278,10 @@ _ncForm(row=null){
             ?`<a href="${H.e(row.file_url)}" target="_blank" class="btn bxs bblu bsm">📎 현재 파일 보기</a>
                <button type="button" class="btn bxs bred bsm" onclick="window._ncFileDel=true;this.parentNode.querySelector('.nc-fn').textContent='(삭제 예정)';this.style.display='none'">🗑️ 삭제</button>`
             :''}
-          <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--bd);border-radius:6px;cursor:pointer;font-size:12px;color:var(--tm)">
+          <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--bd);border-radius:6px;cursor:pointer;font-size:13px;color:var(--tm)">
             📁 파일 선택<input type="file" id="ncFile" accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none">
           </label>
-          <span class="nc-fn" style="font-size:12px;color:var(--tm)"></span>
+          <span class="nc-fn" style="font-size:13px;color:var(--tm)"></span>
         </div>
       </div>
     </div>`
@@ -3391,13 +3395,13 @@ _ncDetail(row){
         +`<button class="btn bpri" onclick="Pages._ncStatusChange(window._ncRow?.id)">🔄 상태 변경</button>`,
     body:`
       <div class="psteps">${stBar}</div>
-      ${linkedCar.length?`<div style="background:#ede9fe;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px">
-        🔧 연계 CAR: ${linkedCar.map(c=>`<span style="font-family:monospace;font-weight:700;color:#7c3aed;cursor:pointer" onclick="Modal.close();Nav.go('car')">${H.e(c.no)}</span> <span class="badge ${c.status==='완료'?'bgrn':'bamb'}" style="font-size:12px">${H.e(c.status)}</span>`).join(' / ')}
+      ${linkedCar.length?`<div style="background:#ede9fe;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px">
+        🔧 연계 CAR: ${linkedCar.map(c=>`<span style="font-family:monospace;font-weight:700;color:#7c3aed;cursor:pointer" onclick="Modal.close();Nav.go('car')">${H.e(c.no)}</span> <span class="badge ${c.status==='완료'?'bgrn':'bamb'}" style="font-size:13px">${H.e(c.status)}</span>`).join(' / ')}
       </div>`:''}
       <div class="card" style="margin:12px 0;padding:14px 18px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
           <div class="ir"><div class="il">부적합번호</div>
-            <div class="iv" style="font-family:monospace;font-weight:700;font-size:13px">${H.e(row.no||'-')}</div></div>
+            <div class="iv" style="font-family:monospace;font-weight:700;font-size:14px">${H.e(row.no||'-')}</div></div>
           <div class="ir"><div class="il">유형</div>
             <div class="iv"><span class="badge bblu">${H.e(row.type||'-')}</span></div></div>
           <div class="ir"><div class="il">발생일</div>
@@ -3405,7 +3409,7 @@ _ncDetail(row){
           <div class="ir"><div class="il">처리기한</div>
             <div class="iv">${H.e(row.due_date||'-')}${dday}</div></div>
           <div class="ir"><div class="il">품목코드</div>
-            <div class="iv" style="font-family:monospace;font-size:13px">${H.e(row.item_code||'-')}</div></div>
+            <div class="iv" style="font-family:monospace;font-size:14px">${H.e(row.item_code||'-')}</div></div>
           <div class="ir"><div class="il">품목명</div>
             <div class="iv">${H.e(row.item||'-')}</div></div>
           <div class="ir"><div class="il">수량</div>
@@ -3493,7 +3497,7 @@ _equipUploadOpen(){
   const cols=Pages._EQUIP_COLS;
   Modal.open({title:'📤 계측기 엑셀 일괄등록',size:'mxl',foot:'',body:`
     <div style="padding:12px">
-      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:12px">
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:13px">
         <strong>📋 업로드 순서</strong><br>
         ① [양식 받기] 클릭 → 엑셀 파일 다운로드<br>
         ② 엑셀에 데이터 입력 후 저장<br>
@@ -3509,7 +3513,7 @@ _equipUploadOpen(){
         </label>
       </div>
       <div id="equipUploadPreview">
-        <div style="text-align:center;padding:32px;color:var(--tm);font-size:12px">
+        <div style="text-align:center;padding:32px;color:var(--tm);font-size:13px">
           양식을 받아 데이터를 입력한 뒤 파일을 선택하세요.
         </div>
       </div>
@@ -3644,14 +3648,14 @@ _equipRenderPreview(raw){
 
   el.innerHTML=
     /* 요약 */
-    '<div style="display:flex;gap:10px;margin-bottom:10px;font-size:12px">'
+    '<div style="display:flex;gap:10px;margin-bottom:10px;font-size:13px">'
     +'<span style="color:#22c55e;font-weight:700">✅ 등록가능: '+okCnt+'건</span>'
     +(dupCnt?'<span style="color:#f59e0b;font-weight:700">⚠️ 중복(업데이트): '+dupCnt+'건</span>':'')
     +(errCnt?'<span style="color:#ef4444;font-weight:700">❌ 오류: '+errCnt+'건</span>':'')
     +'</div>'
     /* 미리보기 테이블 */
     +'<div style="overflow:auto;max-height:320px">'
-    +'<table class="dt" style="width:100%;font-size:12px">'
+    +'<table class="dt" style="width:100%;font-size:13px">'
     +'<thead><tr>'
     +'<th>#</th>'
     +cols.map(c=>'<th>'+H.e(c.label)+'</th>').join('')
@@ -3731,13 +3735,13 @@ async equip(){
       <select class="fsel" id="eqFixType" onchange="Pages._equipMsaFilter()" title="계측기구분"><option value="">계측기구분 전체</option><option>측정기기</option><option>시험기기</option><option>검사기기</option><option>기타</option></select>
       <select class="fsel" id="eqCalM" onchange="Pages._equipMsaFilter()" title="교정구분"><option value="">교정구분 전체</option><option>사내교정</option><option>사외교정</option></select>
       <select class="fsel" id="eqStat" onchange="Pages._equipMsaFilter()" title="상태"><option value="">상태 전체</option><option>정상</option><option>교정중</option><option>교정만료</option><option>폐기</option></select>
-      <span style="font-size:12px;color:var(--tm);white-space:nowrap">최근교정일</span>
+      <span style="font-size:13px;color:var(--tm);white-space:nowrap">최근교정일</span>
       <input type="date" class="fsel" id="eqLastFrom" onchange="Pages._equipMsaFilter()" style="width:120px" title="최근교정일 시작">
-      <span style="font-size:12px;color:var(--tm)">~</span>
+      <span style="font-size:13px;color:var(--tm)">~</span>
       <input type="date" class="fsel" id="eqLastTo"   onchange="Pages._equipMsaFilter()" style="width:120px" title="최근교정일 종료">
-      <span style="font-size:12px;color:var(--tm);white-space:nowrap">차기교정일</span>
+      <span style="font-size:13px;color:var(--tm);white-space:nowrap">차기교정일</span>
       <input type="date" class="fsel" id="eqNextFrom" onchange="Pages._equipMsaFilter()" style="width:120px" title="차기교정일 시작">
-      <span style="font-size:12px;color:var(--tm)">~</span>
+      <span style="font-size:13px;color:var(--tm)">~</span>
       <input type="date" class="fsel" id="eqNextTo"   onchange="Pages._equipMsaFilter()" style="width:120px" title="차기교정일 종료">
       <button class="btn bout bsm" onclick="Pages._equipMsaFilterReset()" title="필터 초기화">↺ 초기화</button>
     </div>
@@ -3805,13 +3809,13 @@ _equipMsaForm(row=null){
       +'<div class="fgroup ff"><label class="fl">특이사항</label>'
       +'<input id="ef_note" class="fc" value="'+H.e(row?.note||'')+'" placeholder="특이사항 메모"></div>'
       +'<div class="fgroup" style="grid-column:1/-1">'
-      +'<label class="fl">첨부파일 <span style="font-size:12px;color:var(--tm)">(PDF·이미지·문서)</span></label>'
-      +'<input class="fc" type="file" id="eqFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:12px">'
+      +'<label class="fl">첨부파일 <span style="font-size:13px;color:var(--tm)">(PDF·이미지·문서)</span></label>'
+      +'<input class="fc" type="file" id="eqFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:13px">'
       +(row&&row.file_url
-        ?'<div style="margin-top:5px;font-size:12px;display:flex;align-items:center;gap:8px" id="efFileWrap">'
+        ?'<div style="margin-top:5px;font-size:13px;display:flex;align-items:center;gap:8px" id="efFileWrap">'
           +'<span style="color:var(--tm)">현재 파일:</span>'
           +'<a href="'+H.e(row.file_url)+'" target="_blank" style="color:#2563eb">📎 파일 보기</a>'
-          +'<button type="button" class="btn bxs berr" style="font-size:12px;padding:2px 8px" onclick="Pages._equipMsaFileDelete()">🗑️ 삭제</button>'
+          +'<button type="button" class="btn bxs berr" style="font-size:13px;padding:2px 8px" onclick="Pages._equipMsaFileDelete()">🗑️ 삭제</button>'
           +'</div>'
         :'')
       +'</div></div>',
@@ -3947,7 +3951,7 @@ _eqPrint(){
       '<div class="fgroup"><label class="fl">교정기간</label>'+
       '<input id="pr_from" class="fc" type="date" style="width:calc(50% - 10px)"> ~ '+
       '<input id="pr_to" class="fc" type="date" style="width:calc(50% - 10px)"></div>'+
-      '<div style="font-size:12px;color:var(--tm);margin-top:4px">※ 조건 미선택 시 전체 출력</div>'+
+      '<div style="font-size:13px;color:var(--tm);margin-top:4px">※ 조건 미선택 시 전체 출력</div>'+
       '</div>',
     foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'+
       '<button class="btn bpri" onclick="Pages._eqPrintExec()">🖨️ 인쇄 미리보기</button>',
@@ -4084,10 +4088,10 @@ _equipMsaDetail(row){
   /* 탭 컨테이너 — [v2.117] 수리이력 탭 복구 (기존 _equipCalDetail에 있던 기능) */
   const body=
     '<div style="display:flex;gap:4px;margin-bottom:12px;border-bottom:2px solid var(--bd)">'+
-    '<button class="eq-dtab on" data-tab="info" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--pri);border-bottom:2px solid var(--pri);margin-bottom:-2px">📋 기본정보</button>'+
-    '<button class="eq-dtab" data-tab="cal" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--tm)">📐 교정이력</button>'+
-    '<button class="eq-dtab" data-tab="repair" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--tm)">🔧 수리이력</button>'+
-    '<button class="eq-dtab" data-tab="log" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--tm)">📝 변경이력</button>'+
+    '<button class="eq-dtab on" data-tab="info" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--pri);border-bottom:2px solid var(--pri);margin-bottom:-2px">📋 기본정보</button>'+
+    '<button class="eq-dtab" data-tab="cal" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--tm)">📐 교정이력</button>'+
+    '<button class="eq-dtab" data-tab="repair" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--tm)">🔧 수리이력</button>'+
+    '<button class="eq-dtab" data-tab="log" onclick="Pages._eqDTab(this)" style="padding:6px 14px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--tm)">📝 변경이력</button>'+
     '</div>'+
     '<div id="eqDPane_info">'+infoHtml+'</div>'+
     '<div id="eqDPane_cal" style="display:none"><div class="spin"></div></div>'+
@@ -4119,9 +4123,9 @@ _equipMsaDetail(row){
       .sort((a,b)=>(b.cal_date||b.date||'').localeCompare(a.cal_date||a.date||''))
       .sort((a,b)=>(b.cal_date||b.date||'').localeCompare(a.cal_date||a.date||''));
     if(!recs.length){
-      calPane.innerHTML='<div style="color:var(--tm);font-size:12px;padding:12px 0">교정 이력이 없습니다.</div>';
+      calPane.innerHTML='<div style="color:var(--tm);font-size:13px;padding:12px 0">교정 이력이 없습니다.</div>';
     } else {
-      let t='<table style="width:100%;font-size:12px;border-collapse:collapse">'+
+      let t='<table style="width:100%;font-size:13px;border-collapse:collapse">'+
         '<thead><tr style="background:var(--bg)">'+
         '<th style="padding:5px 8px;text-align:left">교정일</th>'+
         '<th style="padding:5px 8px;text-align:left">교정기관</th>'+
@@ -4151,7 +4155,7 @@ _equipMsaDetail(row){
     }catch(err){
       /* [v2.118] 교정이력 렌더링 중 예외 발생 시 무한로딩 대신 에러 안내 표시 */
       console.error('[_equipMsaDetail] 교정이력 로드 오류:',err);
-      calPane.innerHTML='<div style="color:#dc2626;font-size:12px;padding:12px 0">교정이력 로드 중 오류가 발생했습니다: '+(err.message||err)+'</div>';
+      calPane.innerHTML='<div style="color:#dc2626;font-size:13px;padding:12px 0">교정이력 로드 중 오류가 발생했습니다: '+(err.message||err)+'</div>';
     }
   },80);
 },
@@ -4187,7 +4191,7 @@ _eqDTab(btn){
 /* [v2.117] 수리이력 탭 최초 진입 시 비동기 로드 — window._curEqRow 기준 */
 async _loadEquipRepairs(){
   const row=window._curEqRow;
-  if(!row){const el=document.getElementById('eqDetailRepair');if(el)el.innerHTML='<div style="color:var(--tm);font-size:12px;padding:12px">계측기 정보를 찾을 수 없습니다.</div>';return;}
+  if(!row){const el=document.getElementById('eqDetailRepair');if(el)el.innerHTML='<div style="color:var(--tm);font-size:13px;padding:12px">계측기 정보를 찾을 수 없습니다.</div>';return;}
   try{
     window._curRepairs=(typeof SB!=='undefined'&&SB.getRepairs)?await SB.getRepairs(row.code):[];
   }catch(e){
@@ -4200,13 +4204,13 @@ async _loadEquipRepairs(){
 async _loadEquipLogs(pane){
   /* [v2.394] 변경이력 탭 비동기 로드 */
   const equip=pane._equip_code;
-  if(!equip){pane.innerHTML='<div style="color:var(--tm);font-size:12px;padding:12px">코드를 식별할 수 없습니다.</div>';return;}
+  if(!equip){pane.innerHTML='<div style="color:var(--tm);font-size:13px;padding:12px">코드를 식별할 수 없습니다.</div>';return;}
   const logs=await SB.getLogs(equip);
   if(!logs.length){
-    pane.innerHTML='<div style="color:var(--tm);font-size:12px;padding:12px 0">변경 이력이 없습니다.</div>';
+    pane.innerHTML='<div style="color:var(--tm);font-size:13px;padding:12px 0">변경 이력이 없습니다.</div>';
     return;
   }
-  let t='<table style="width:100%;font-size:12px;border-collapse:collapse">'+
+  let t='<table style="width:100%;font-size:13px;border-collapse:collapse">'+
     '<thead><tr style="background:var(--bg)">'+
     '<th style="padding:5px 8px;text-align:left">변경일시</th>'+
     '<th style="padding:5px 8px;text-align:left">항목</th>'+
@@ -4217,7 +4221,7 @@ async _loadEquipLogs(pane){
   logs.forEach(l=>{
     const dt=(l.changed_at||'').replace('T',' ').slice(0,16);
     t+='<tr style="border-bottom:1px solid var(--bd)">'+
-      '<td style="padding:5px 8px;font-size:12px;color:var(--tm)">'+dt+'</td>'+
+      '<td style="padding:5px 8px;font-size:13px;color:var(--tm)">'+dt+'</td>'+
       '<td style="padding:5px 8px;font-weight:600">'+H.e(l.field_name||l.change_type||'-')+'</td>'+
       '<td style="padding:5px 8px;color:#ef4444">'+H.e(l.old_value||'-')+'</td>'+
       '<td style="padding:5px 8px;color:#22c55e">'+H.e(l.new_value||'-')+'</td>'+
@@ -4240,7 +4244,7 @@ async _calDel(calId, equip_code){
     if(pane){
       const recs=(DB.cals||[]).filter(c=>c.code===equip_code||c.equip_code===equip_code)
         .sort((a,b)=>(b.cal_date||b.date||'').localeCompare(a.cal_date||a.date||''));
-      if(!recs.length){pane.innerHTML='<div style="color:var(--tm);font-size:12px;padding:12px 0">교정 이력이 없습니다.</div>';return;}
+      if(!recs.length){pane.innerHTML='<div style="color:var(--tm);font-size:13px;padding:12px 0">교정 이력이 없습니다.</div>';return;}
       pane.querySelector('tbody').innerHTML=recs.map(c=>
         '<tr style="border-bottom:1px solid var(--bd)">'+
         '<td style="padding:5px 8px">'+(c.cal_date||c.date||'-')+'</td>'+
@@ -4270,7 +4274,7 @@ cal(){
   });
   w.innerHTML=`<div class="ph"><div><div class="ptit">📐 교정 관리</div></div></div>
     ${soon.length?`<div class="card" style="margin-bottom:12px;border-left:4px solid var(--warn)"><div class="ct" style="margin-bottom:9px">🔔 교정 예정/만료 알림 (30일 이내)</div>
-    ${soon.map(e=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13px"><div><strong>${H.e(e.name)}</strong> <span style="color:var(--tm);font-size:12px">(${H.e(e.code)})</span></div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--tm)">차기: ${e.next}</span><span class="badge ${e.status==='교정만료'?'bred':'bamb'}">${H.e(e.status)}</span></div></div>`).join('')}
+    ${soon.map(e=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px"><div><strong>${H.e(e.name)}</strong> <span style="color:var(--tm);font-size:13px">(${H.e(e.code)})</span></div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;color:var(--tm)">차기: ${e.next}</span><span class="badge ${e.status==='교정만료'?'bred':'bamb'}">${H.e(e.status)}</span></div></div>`).join('')}
     </div>`:''}
     <div class="tbar">
       <button class="btn bout bsm" onclick="SearchPop.open('cal')" title="통합 검색 팝업 (F3)">🔎 Search <span class="kbd">F3</span></button>
@@ -4296,8 +4300,8 @@ cal(){
       render:(v,row)=>{
         const safeId=Number(v);
         const hasFile=!!(row.file_url);
-        if(!hasFile) return '<span style="color:var(--tl);font-size:12px">-</span>';
-        return `<button class="btn bxs bblu" style="font-size:12px;padding:1px 7px"
+        if(!hasFile) return '<span style="color:var(--tl);font-size:13px">-</span>';
+        return `<button class="btn bxs bblu" style="font-size:13px;padding:1px 7px"
               title="교정성적서 열람"
               onclick="event.stopPropagation();
                 window._calViewTarget={id:${safeId},fileUrl:'${H.e(row.file_url||'')}',
@@ -4316,7 +4320,7 @@ cal(){
       };
       Modal.confirm({
         title:'🗑️ 교정관리 삭제 확인',
-        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 교정관리를 삭제합니다.</div>`+'<div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
+        msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+`<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 교정관리를 삭제합니다.</div>`+'<div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
         danger:true,
         onOk:_doDelete
       });
@@ -4377,9 +4381,9 @@ _calForm(equip_code, calRow){
       +'<textarea id="cf_note" class="fc" rows="2" placeholder="특이사항 등">'+H.e(calRow?.note||'')+'</textarea></div>'
       +'<div class="fgroup" style="grid-column:1/-1">'   /* [v2.394] 파일 첨부 */
       +'<label class="fl">첨부파일</label>'
-      +'<input class="fc" type="file" id="calFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:12px">'
+      +'<input class="fc" type="file" id="calFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:13px">'
       +(calRow&&calRow.file_url
-        ?'<div style="margin-top:5px;font-size:12px"><a href="'+H.e(calRow.file_url)+'" target="_blank" style="color:#2563eb">📎 현재 파일 보기</a></div>'
+        ?'<div style="margin-top:5px;font-size:13px"><a href="'+H.e(calRow.file_url)+'" target="_blank" style="color:#2563eb">📎 현재 파일 보기</a></div>'
         :'')
       +'</div>'
       +'</div>',
@@ -4447,8 +4451,8 @@ _eqQR(code, name){
   const body=
     '<div style="text-align:center;padding:12px">'+
     '<img src="'+qrApi+'" width="180" height="180" style="border:1px solid var(--bd);border-radius:8px;margin-bottom:10px">'+
-    '<div style="font-size:13px;font-weight:700;margin-bottom:4px">'+H.e(code)+' '+H.e(name)+'</div>'+
-    '<div style="font-size:12px;color:var(--tm);word-break:break-all;margin-bottom:10px">'+H.e(url)+'</div>'+
+    '<div style="font-size:14px;font-weight:700;margin-bottom:4px">'+H.e(code)+' '+H.e(name)+'</div>'+
+    '<div style="font-size:13px;color:var(--tm);word-break:break-all;margin-bottom:10px">'+H.e(url)+'</div>'+
     '<button class="btn bpri bsm" onclick="Pages._eqQRPrint(&quot;'+H.e(code)+'&quot;,&quot;'+H.e(name)+'&quot;,&quot;'+encodeURIComponent(url)+'&quot;)">🖨️ 인쇄</button>'+
     '</div>';
   Modal.open({title:'📱 QR코드 — '+H.e(name),size:'msm',body});
@@ -4460,10 +4464,10 @@ _eqQRPrint(code,name,encodedUrl){
   const d=win.document;
   d.open();
   d.write('<!DOCTYPE html><html><head><meta charset="UTF-8">');
-  d.write('<style>body{font-family:sans-serif;text-align:center;padding:24px}.c{font-size:16px;font-weight:700;margin:8px 0}.u{font-size:12px;color:#64748b;word-break:break-all;max-width:260px;margin:0 auto}@media print{button{display:none}}</style></head><body>');
+  d.write('<style>body{font-family:sans-serif;text-align:center;padding:24px}.c{font-size:16px;font-weight:700;margin:8px 0}.u{font-size:13px;color:#64748b;word-break:break-all;max-width:260px;margin:0 auto}@media print{button{display:none}}</style></head><body>');
   d.write('<img src="'+qrApi+'" width="200" height="200" style="margin:10px auto;display:block">');
   d.write('<div class="c">'+H.e(code)+'</div>');
-  d.write('<div style="font-size:13px;margin-bottom:4px">'+H.e(name)+'</div>');
+  d.write('<div style="font-size:14px;margin-bottom:4px">'+H.e(name)+'</div>');
   d.write('<div class="u">'+H.e(url)+'</div>');
   d.write('<button onclick="window.print()" style="margin-top:14px;padding:6px 18px;cursor:pointer">🖨️ 인쇄</button>');
   d.write('</body></html>');
@@ -4515,10 +4519,10 @@ _calCostChart(){
   const yearBars=years.map(y=>{
     const pct=Math.round((y.total/maxY)*100);
     return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
-      <div style="width:40px;text-align:right;font-size:12px;color:var(--tm)">${y.year}</div>
+      <div style="width:40px;text-align:right;font-size:13px;color:var(--tm)">${y.year}</div>
       <div style="flex:1;position:relative;height:26px;background:var(--bd);border-radius:4px;overflow:hidden">
         <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#3b82f6,#60a5fa);border-radius:4px"></div>
-        <span style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:${pct>55?'#fff':'var(--tx)'}">
+        <span style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:${pct>55?'#fff':'var(--tx)'}">
           ${y.total?'₩'+Number(y.total).toLocaleString():'—'} (${y.count}건)
         </span>
       </div></div>`;
@@ -4526,10 +4530,10 @@ _calCostChart(){
   const equipBars=top5.map(e=>{
     const pct=Math.round((e.total/maxE)*100);
     return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
-      <div style="width:90px;text-align:right;font-size:12px;color:var(--tm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${H.e(e.code)}</div>
+      <div style="width:90px;text-align:right;font-size:13px;color:var(--tm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${H.e(e.code)}</div>
       <div style="flex:1;position:relative;height:26px;background:var(--bd);border-radius:4px;overflow:hidden">
         <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:4px"></div>
-        <span style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:${pct>55?'#fff':'var(--tx)'}">
+        <span style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:${pct>55?'#fff':'var(--tx)'}">
           ₩${Number(e.total).toLocaleString()}
         </span>
       </div></div>`;
@@ -4537,10 +4541,10 @@ _calCostChart(){
   el.innerHTML=
     '<div class="card" style="margin-top:0">'+
     '<div class="ch"><div class="ct">📊 교정비용 통계</div>'+
-    '<span style="font-size:12px;color:var(--tm)">누적 총비용: <strong>₩'+Number(totalCost).toLocaleString()+'</strong></span></div>'+
+    '<span style="font-size:13px;color:var(--tm)">누적 총비용: <strong>₩'+Number(totalCost).toLocaleString()+'</strong></span></div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:4px 0">'+
-    '<div><div style="font-size:12px;font-weight:600;color:var(--tm);margin-bottom:8px">연도별 교정비용</div>'+yearBars+'</div>'+
-    (top5.length?'<div><div style="font-size:12px;font-weight:600;color:var(--tm);margin-bottom:8px">계측기별 Top5</div>'+equipBars+'</div>':'')+
+    '<div><div style="font-size:13px;font-weight:600;color:var(--tm);margin-bottom:8px">연도별 교정비용</div>'+yearBars+'</div>'+
+    (top5.length?'<div><div style="font-size:13px;font-weight:600;color:var(--tm);margin-bottom:8px">계측기별 Top5</div>'+equipBars+'</div>':'')+
     '</div></div>';
 },
 /* [v2.113] 계측기 실시간 필터 — 인라인 드롭다운 방식 (SearchPop 의존 제거)
@@ -4586,7 +4590,7 @@ _equipMsaRender(data){
     {key:'fixture_type', label:'계측기구분', w:'80px',
       render:v=>v||'-'},
     {key:'cal_method',   label:'교정구분',   w:'72px', align:'center',
-      render:v=>v?`<span class="badge bblu" style="font-size:12px">${v}</span>`:'<span style="color:var(--tl);font-size:12px">-</span>'},
+      render:v=>v?`<span class="badge bblu" style="font-size:13px">${v}</span>`:'<span style="color:var(--tl);font-size:13px">-</span>'},
     {key:'code',         label:'계측기코드', req:true,  w:'96px'},
     {key:'name',         label:'계측기명',   req:true,  w:'130px'},
     {key:'model',        label:'모델번호',              w:'100px'},
@@ -4618,9 +4622,9 @@ _equipMsaRender(data){
     {key:'inactive_reason',label:'불용사유',w:'100px', render:v=>v||'-'},
     {key:'file_url',     label:'파일',      w:'64px', align:'center',
       render:(v,row)=>v
-        ?`<button class="btn bxs bblu" style="font-size:12px;padding:1px 7px"
+        ?`<button class="btn bxs bblu" style="font-size:13px;padding:1px 7px"
             onclick="event.stopPropagation();Pages._equipFilePreview('${H.e(v)}','${H.e(row?.code||'')}')">📎 보기</button>`
-        :'<span style="color:var(--tl);font-size:12px">-</span>'},
+        :'<span style="color:var(--tl);font-size:13px">-</span>'},
   ],data,
   onDel:async(ids)=>{
     if(!ids.length){Toast.show('삭제할 항목을 선택하세요.','warn');return;}
@@ -4637,8 +4641,8 @@ _equipMsaRender(data){
     Modal.confirm({
       title:'🗑️ 계측기 삭제 확인',
       msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+
-          `<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 계측기를 삭제합니다.</div>`+
-          '<div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
+          `<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 계측기를 삭제합니다.</div>`+
+          '<div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다. 계속하시겠습니까?</div></div>',
       danger:true, onOk:_doDelete
     });
   },
@@ -4653,18 +4657,18 @@ msa(){
   <div class="tabs"><div class="tbtn on" onclick="Pages._msaTab(this,'tGrr')">게이지 R&R</div><div class="tbtn" onclick="Pages._msaTab(this,'tLin')">직선성·편향</div><div class="tbtn" onclick="Pages._msaTab(this,'tAtt')">계수형 MSA</div></div>
   <div id="tGrr" class="tpanel on"><div class="card" style="margin-bottom:12px"><div class="ch"><div class="ct">📊 게이지 R&R 분석 결과 (샘플 데이터)</div></div>
     <div class="g3" style="margin-bottom:15px">
-      <div style="text-align:center;padding:13px;background:var(--bg);border-radius:var(--r)"><div style="font-size:25px;font-weight:800;color:var(--ok)">8.42%</div><div style="font-size:12px;color:var(--tm);margin-top:3px">%GR&R ✅ 합격</div></div>
-      <div style="text-align:center;padding:13px;background:var(--bg);border-radius:var(--r)"><div style="font-size:25px;font-weight:800;color:var(--pri)">5.21%</div><div style="font-size:12px;color:var(--tm);margin-top:3px">반복성 (EV)</div></div>
-      <div style="text-align:center;padding:13px;background:var(--bg);border-radius:var(--r)"><div style="font-size:25px;font-weight:800;color:var(--info)">6.53%</div><div style="font-size:12px;color:var(--tm);margin-top:3px">재현성 (AV)</div></div>
+      <div style="text-align:center;padding:13px;background:var(--bg);border-radius:var(--r)"><div style="font-size:25px;font-weight:800;color:var(--ok)">8.42%</div><div style="font-size:13px;color:var(--tm);margin-top:3px">%GR&R ✅ 합격</div></div>
+      <div style="text-align:center;padding:13px;background:var(--bg);border-radius:var(--r)"><div style="font-size:25px;font-weight:800;color:var(--pri)">5.21%</div><div style="font-size:13px;color:var(--tm);margin-top:3px">반복성 (EV)</div></div>
+      <div style="text-align:center;padding:13px;background:var(--bg);border-radius:var(--r)"><div style="font-size:25px;font-weight:800;color:var(--info)">6.53%</div><div style="font-size:13px;color:var(--tm);margin-top:3px">재현성 (AV)</div></div>
     </div>
-    <div class="ts"><table class="dt" style="font-size:12px"><thead><tr><th>측정자</th><th>부품1</th><th>부품2</th><th>부품3</th><th>부품4</th><th>부품5</th><th>평균</th><th>범위(R)</th></tr></thead><tbody>
+    <div class="ts"><table class="dt" style="font-size:13px"><thead><tr><th>측정자</th><th>부품1</th><th>부품2</th><th>부품3</th><th>부품4</th><th>부품5</th><th>평균</th><th>범위(R)</th></tr></thead><tbody>
       <tr><td>측정자A(시도1)</td><td>10.02</td><td>9.98</td><td>10.01</td><td>10.05</td><td>9.99</td><td><strong>10.01</strong></td><td>0.07</td></tr>
       <tr><td>측정자A(시도2)</td><td>10.01</td><td>9.97</td><td>10.02</td><td>10.04</td><td>10.00</td><td><strong>10.01</strong></td><td>0.07</td></tr>
       <tr><td>측정자B(시도1)</td><td>10.03</td><td>9.99</td><td>10.00</td><td>10.06</td><td>9.98</td><td><strong>10.01</strong></td><td>0.08</td></tr>
     </tbody></table></div>
   </div>
   <div class="card"><div class="ct" style="margin-bottom:9px">판정 기준</div>
-    <div style="font-size:13px;line-height:2.2">🟢 <strong>10% 미만</strong>: 측정시스템 적합 &nbsp;&nbsp; 🟡 <strong>10~30%</strong>: 조건부 사용 &nbsp;&nbsp; 🔴 <strong>30% 초과</strong>: 개선 필수</div>
+    <div style="font-size:14px;line-height:2.2">🟢 <strong>10% 미만</strong>: 측정시스템 적합 &nbsp;&nbsp; 🟡 <strong>10~30%</strong>: 조건부 사용 &nbsp;&nbsp; 🔴 <strong>30% 초과</strong>: 개선 필수</div>
   </div></div>
   <div id="tLin" class="tpanel"><div class="card"><div class="es"><div class="es-icon">📏</div><div>직선성·편향 분석 — 백엔드 연동 후 활성화</div></div></div></div>
   <div id="tAtt" class="tpanel"><div class="card"><div class="es"><div class="es-icon">🔢</div><div>계수형 MSA — 백엔드 연동 후 활성화</div></div></div></div>`;
@@ -4920,7 +4924,7 @@ _docStdViewRender:function(stdCode,labelTxt){
   var stLb={active:'유효',in_review:'검토중',draft:'초안',obsolete:'폐기'};
   var stIcon=function(s){
     return '<span style="'+H.e(stBg[s]||'background:#f3f4f6;color:#6b7280')+
-      ';font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;white-space:nowrap">'+
+      ';font-size:13px;font-weight:700;padding:1px 7px;border-radius:10px;white-space:nowrap">'+
       H.e(stLb[s]||s||'-')+'</span>';
   };
 
@@ -4933,8 +4937,8 @@ _docStdViewRender:function(stdCode,labelTxt){
     return '<th class="rz-th" data-sk="'+H.e(key)+'" data-sd="'+nsd+'" data-std="'+H.e(stdCode)+'" data-lbl="'+H.e(labelTxt||'')+'"'+
       ' onclick="if(!window._rzDragging){window._docStdSort={key:this.dataset.sk,dir:parseInt(this.dataset.sd)};'+
       'Pages._docStdViewRender(this.dataset.std,this.dataset.lbl)}"'+
-      ' style="padding:7px 8px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;position:relative;'+(alignCss)+(extra||'')+'">'
-      +H.e(lbl)+'&nbsp;<span style="font-size:12px;'+col+'">'+ic+'</span>'+
+      ' style="padding:7px 8px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;position:relative;'+(alignCss)+(extra||'')+'">'
+      +H.e(lbl)+'&nbsp;<span style="font-size:13px;'+col+'">'+ic+'</span>'+
       /* 리사이즈 핸들 */
       '<span class="rz-handle" onmousedown="Pages._docStdRzStart(event,this.parentElement)"'+
         ' style="position:absolute;right:0;top:0;bottom:0;width:5px;cursor:col-resize;background:transparent;'
@@ -4942,7 +4946,7 @@ _docStdViewRender:function(stdCode,labelTxt){
       '</th>';
   };
   var plainTh=function(lbl,align,extra){
-    return '<th style="padding:7px 8px;font-size:12px;font-weight:700;white-space:nowrap;position:relative;'+
+    return '<th style="padding:7px 8px;font-size:13px;font-weight:700;white-space:nowrap;position:relative;'+
       (align?'text-align:'+align+';':'')+(extra||'')+'">'
       +H.e(lbl)+'</th>';
   };
@@ -4950,32 +4954,32 @@ _docStdViewRender:function(stdCode,labelTxt){
   if(!rows.length && !kw){
     el.innerHTML='<div style="text-align:center;padding:48px 0;color:var(--muted)">'+
       '<div style="font-size:32px;margin-bottom:8px">&#128449;</div>'+
-      '<div style="font-size:14px">'+H.e(labelTxt)+'에 등록된 문서가 없습니다.</div></div>';
+      '<div style="font-size:15px">'+H.e(labelTxt)+'에 등록된 문서가 없습니다.</div></div>';
     return;
   }
 
   el.innerHTML=
     /* 헤더바 */
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">'+
-      '<span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:3px 12px;border-radius:20px">'+H.e(labelTxt)+'</span>'+
-      '<span style="font-size:13px;color:var(--muted)">총 <b>'+rows.length+'</b>건'+
+      '<span style="background:#ede9fe;color:#5b21b6;font-size:14px;font-weight:700;padding:3px 12px;border-radius:20px">'+H.e(labelTxt)+'</span>'+
+      '<span style="font-size:14px;color:var(--muted)">총 <b>'+rows.length+'</b>건'+
         (kw?' / 전체 <b>'+allRows.length+'</b>건 중':'')+
       '</span>'+
       '<div style="margin-left:auto;display:flex;gap:6px;align-items:center">'+
         '<input type="text" id="docStdKw" placeholder="문서번호, 제목, 부서..." value="'+H.e(kw)+'"'+
           ' data-std="'+H.e(stdCode)+'" data-lbl="'+H.e(labelTxt||'')+'"'+
           ' oninput="Pages._docStdViewRender(this.dataset.std,this.dataset.lbl)"'+
-          ' style="padding:5px 10px;border:1px solid var(--brd);border-radius:6px;font-size:12px;width:200px">'+
+          ' style="padding:5px 10px;border:1px solid var(--brd);border-radius:6px;font-size:13px;width:200px">'+
         (kw?
           '<button data-std="'+H.e(stdCode)+'" data-lbl="'+H.e(labelTxt||'')+'"'+
           ' onclick="document.getElementById(\'docStdKw\').value=\'\';Pages._docStdViewRender(this.dataset.std,this.dataset.lbl)"'+
-          ' style="font-size:12px;padding:3px 8px;border:1px solid var(--brd);border-radius:4px;cursor:pointer">&#10005;</button>'
+          ' style="font-size:13px;padding:3px 8px;border:1px solid var(--brd);border-radius:4px;cursor:pointer">&#10005;</button>'
         :'')+
       '</div>'+
     '</div>'+
     /* 테이블 — table-layout:fixed + colgroup으로 드래그 리사이즈 지원 */
     '<div style="overflow-x:auto" id="docStdTblWrap">'+
-    '<table id="docStdTbl" style="width:100%;font-size:13px;table-layout:fixed;border-collapse:collapse">'+
+    '<table id="docStdTbl" style="width:100%;font-size:14px;table-layout:fixed;border-collapse:collapse">'+
     '<colgroup>'+
       '<col id="docStdCol_type" style="width:64px">'+
       '<col id="docStdCol_doc_no" style="width:110px">'+
@@ -5009,7 +5013,7 @@ _docStdViewRender:function(stdCode,labelTxt){
       var fkey='doc-'+r.id;
       var hasFile=FM.has(fkey);
       var fileBtn='<button onclick="event.stopPropagation();FM.modal(\''+fkey+'\')"'+
-        ' style="font-size:12px;padding:2px 6px;border-radius:4px;border:1px solid '+(hasFile?'#3b82f6':'#d1d5db')+
+        ' style="font-size:13px;padding:2px 6px;border-radius:4px;border:1px solid '+(hasFile?'#3b82f6':'#d1d5db')+
         ';background:'+(hasFile?'#eff6ff':'#f9fafb')+';color:'+(hasFile?'#1d4ed8':'#9ca3af')+
         ';cursor:pointer;white-space:nowrap;line-height:1.4">'+
         (hasFile?'📎 '+FM.get(fkey).length+'개':'📎 없음')+'</button>';
@@ -5017,27 +5021,27 @@ _docStdViewRender:function(stdCode,labelTxt){
       var viewBtn='<button onclick="event.stopPropagation();'+
         'window._docViewTarget={id:'+r.id+',title:\''+H.e((r.title||'').replace(/'/g,"\\'"))+'\''+'};'+
         'Pages._docSplitView('+r.id+',\''+H.e((r.title||'').replace(/'/g,"\\'"))+'\')"'+
-        ' style="font-size:12px;padding:2px 5px;border-radius:4px;border:1px solid #e5e7eb;'+
+        ' style="font-size:13px;padding:2px 5px;border-radius:4px;border:1px solid #e5e7eb;'+
         'background:#f0f9ff;color:#0369a1;cursor:pointer;white-space:nowrap;line-height:1.4">👁</button>';
       return '<tr onclick="Pages.doc_history('+r.id+')"'+
         ' style="border-bottom:1px solid var(--brd);cursor:pointer;'+evenBg+'"'+
         ' onmouseover="this._bg=this.style.background;this.style.background=\'#eef2ff\'"'+
         ' onmouseout="this.style.background=this._bg||\'\'">'+
         '<td style="padding:6px 8px;text-align:center;overflow:hidden">'+
-          '<span style="background:#dbeafe;color:#1e40af;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;display:inline-block">'+
+          '<span style="background:#dbeafe;color:#1e40af;font-size:13px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;display:inline-block">'+
             H.e(Pages._DT[r.doc_type]||r.doc_type||'-')+'</span></td>'+
         '<td style="padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+
-          '<span style="font-family:monospace;font-size:12px;font-weight:700;color:#1a5fa8"'+
+          '<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8"'+
             ' onclick="event.stopPropagation();Pages.doc_history('+r.id+')" title="클릭: 개정이력">'+H.e(r.doc_no||'-')+'</span></td>'+
         '<td style="padding:6px 8px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+H.e(r.title||'')+'">'+H.e(r.title||'-')+'</td>'+
         '<td style="padding:6px 8px;text-align:center;overflow:hidden">'+stIcon(r.status)+'</td>'+
         '<td style="padding:6px 8px;text-align:center;overflow:hidden">'+
-          '<span style="background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap">'+
+          '<span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap">'+
             H.e(r.current_ver||'-')+'</span></td>'+
-        '<td style="padding:6px 8px;text-align:center;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+H.e(r.dept||'-')+'</td>'+
-        '<td style="padding:6px 8px;text-align:center;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden">'+
+        '<td style="padding:6px 8px;text-align:center;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+H.e(r.dept||'-')+'</td>'+
+        '<td style="padding:6px 8px;text-align:center;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden">'+
           H.e((r.created_at||'').slice(0,10)||'-')+'</td>'+
-        '<td style="padding:6px 8px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+H.e(r.summary||r.change_summary||'')+'">'+
+        '<td style="padding:6px 8px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+H.e(r.summary||r.change_summary||'')+'">'+
           H.e(r.summary||r.change_summary||'-')+'</td>'+
         '<td style="padding:4px 4px;text-align:center;overflow:hidden" onclick="event.stopPropagation()">'+fileBtn+'</td>'+
         '<td style="padding:4px 4px;text-align:center;overflow:hidden" onclick="event.stopPropagation()">'+viewBtn+'</td>'+
@@ -5114,32 +5118,32 @@ _docRender:function(){
         render:function(v){
           if(!v) return'<span style="color:var(--tl)">-</span>';
           var label=Pages._getDocStdTypes().find(function(s){return s.code===v;});
-          return'<span class="badge bpur" style="font-size:12px">'+(label?H.e(label.label):H.e(v))+'</span>';
+          return'<span class="badge bpur" style="font-size:13px">'+(label?H.e(label.label):H.e(v))+'</span>';
         }},
       {key:'doc_type',      label:'유형',       w:'78px', align:'center',
-        render:function(v){return'<span class="badge bblu" style="font-size:12px">'+(Pages._DT[v]||v||'-')+'</span>';}},
+        render:function(v){return'<span class="badge bblu" style="font-size:13px">'+(Pages._DT[v]||v||'-')+'</span>';}},
       {key:'doc_no',        label:'문서번호',   w:docNoW,
         render:function(v,row){
-          return'<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';
+          return'<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';
         }},
       {key:'title',         label:'제목',
         render:function(v,row){
           var chips=(row.tags||[]).map(function(t){
-            return'<span style="background:#f1f5f9;color:#475569;font-size:12px;padding:1px 4px;border-radius:3px;margin-left:3px">'+H.e(t)+'</span>';
+            return'<span style="background:#f1f5f9;color:#475569;font-size:13px;padding:1px 4px;border-radius:3px;margin-left:3px">'+H.e(t)+'</span>';
           }).join('');
           return'<span style="font-weight:500;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>'+chips;
         }},
       {key:'current_ver',   label:'버전',       w:'58px', align:'center',
-        render:function(v){return'<span style="background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px">'+H.e(v||'-')+'</span>';}},
+        render:function(v){return'<span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:2px 6px;border-radius:4px">'+H.e(v||'-')+'</span>';}},
       {key:'status',        label:'상태',       w:'72px', align:'center',
         render:function(v){return Pages._dBadge(v);}},
       {key:'next_review_at',label:'다음 검토일', w:'120px',
         render:function(v,row){return H.e(v||'-')+' '+Pages._dDay(v);}},
       {key:'dept',          label:'부서',       w:'68px', align:'center'},
       {key:'created_by',    label:'작성자',     w:'70px', align:'center',
-        render:function(v){return v?'<span style="font-size:13px">'+H.e(v)+'</span>':'<span style="color:var(--tl)">-</span>';}},
+        render:function(v){return v?'<span style="font-size:14px">'+H.e(v)+'</span>':'<span style="color:var(--tl)">-</span>';}},
       {key:'created_at',    label:'작성일',     w:'88px', align:'center',
-        render:function(v){return v?'<span style="font-size:13px">'+(v||'').slice(0,10)+'</span>':'<span style="color:var(--tl)">-</span>';}},
+        render:function(v){return v?'<span style="font-size:14px">'+(v||'').slice(0,10)+'</span>':'<span style="color:var(--tl)">-</span>';}},
       {key:'id',            label:'파일',       w:'58px', align:'center',
         render:function(v,row){
           var k='doc-'+v;
@@ -5151,7 +5155,7 @@ _docRender:function(){
       {key:'id', label:'열람', w:'52px', align:'center',
         render:function(v,row){
           var safeId=Number(v);
-          return '<button class="btn bxs bblu" style="font-size:12px;padding:3px 8px" '
+          return '<button class="btn bxs bblu" style="font-size:13px;padding:3px 8px" '
             +'title="문서 열람(화면 분할)" '
             +'data-doc-id="'+safeId+'" data-doc-title="'+H.e(row.title||'')+'"'
             +' onclick="event.stopPropagation();'
@@ -5167,8 +5171,8 @@ _docRender:function(){
       Modal.confirm({
         title:'🗑️ 문서 삭제 확인',
         msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+
-            '<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">'+ids.length+'건</b>의 문서를 삭제합니다.</div>'+
-            '<div style="font-size:12px;color:#64748b">연결된 버전 이력도 함께 삭제됩니다.</div></div>',
+            '<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">'+ids.length+'건</b>의 문서를 삭제합니다.</div>'+
+            '<div style="font-size:13px;color:#64748b">연결된 버전 이력도 함께 삭제됩니다.</div></div>',
         danger:true,
         onOk:async function(){
           /* [v2.65 D1-1] 소프트 삭제 — filter 제거 → status 마킹으로 통일 */
@@ -5202,10 +5206,10 @@ _docKanban:function(){
         /* 컬럼 헤더 */
         '<div style="background:'+col.hdrBg+';padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid '+col.brdClr+'">'+
           '<div style="display:flex;align-items:center;gap:6px">'+
-            '<span style="font-size:14px">'+col.icon+'</span>'+
-            '<span style="font-size:13px;font-weight:700;color:'+col.hdrClr+'">'+col.label+'</span>'+
+            '<span style="font-size:15px">'+col.icon+'</span>'+
+            '<span style="font-size:14px;font-weight:700;color:'+col.hdrClr+'">'+col.label+'</span>'+
           '</div>'+
-          '<span class="badge '+col.cnt+'" style="font-size:12px;font-weight:700">'+colRows.length+'</span>'+
+          '<span class="badge '+col.cnt+'" style="font-size:13px;font-weight:700">'+colRows.length+'</span>'+
         '</div>'+
         /* 카드 목록 */
         '<div style="padding:8px;flex:1;min-height:80px">'+
@@ -5217,13 +5221,13 @@ _docKanban:function(){
             'onmouseover="this.style.borderColor=\''+col.brdClr+'\';this.style.boxShadow=\'0 3px 10px rgba(0,0,0,.09)\';this.style.transform=\'translateY(-1px)\'" '+
             'onmouseout="this.style.borderColor=\'var(--brd)\';this.style.boxShadow=\'\';this.style.transform=\'\'">'+
             '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">'+
-              '<span style="font-family:monospace;font-size:13px;font-weight:700;color:'+col.hdrClr+';background:'+col.hdrBg+';padding:1px 5px;border-radius:3px">'+H.e(r.doc_no||'-')+'</span>'+
-              '<span style="background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:1px 5px;border-radius:3px">'+H.e(r.current_ver||'-')+'</span>'+
+              '<span style="font-family:monospace;font-size:14px;font-weight:700;color:'+col.hdrClr+';background:'+col.hdrBg+';padding:1px 5px;border-radius:3px">'+H.e(r.doc_no||'-')+'</span>'+
+              '<span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:1px 5px;border-radius:3px">'+H.e(r.current_ver||'-')+'</span>'+
             '</div>'+
-            '<div style="font-weight:600;font-size:12px;line-height:1.4;margin-bottom:6px;color:var(--text)">'+H.e(r.title||'-')+'</div>'+
+            '<div style="font-weight:600;font-size:13px;line-height:1.4;margin-bottom:6px;color:var(--text)">'+H.e(r.title||'-')+'</div>'+
             '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">'+
-              (dtLabel?'<span style="background:#f1f5f9;color:#64748b;font-size:12px;padding:1px 5px;border-radius:3px">'+dtLabel+'</span>':'')+
-              (r.dept?'<span style="background:#f1f5f9;color:#64748b;font-size:12px;padding:1px 5px;border-radius:3px">'+H.e(r.dept)+'</span>':'')+
+              (dtLabel?'<span style="background:#f1f5f9;color:#64748b;font-size:13px;padding:1px 5px;border-radius:3px">'+dtLabel+'</span>':'')+
+              (r.dept?'<span style="background:#f1f5f9;color:#64748b;font-size:13px;padding:1px 5px;border-radius:3px">'+H.e(r.dept)+'</span>':'')+
               (dday?'<span style="margin-left:auto">'+dday+'</span>':'')+
             '</div>'+
           '</div>';
@@ -5231,7 +5235,7 @@ _docKanban:function(){
         (!colRows.length?
           '<div style="text-align:center;padding:24px 8px;color:var(--muted)">'+
             '<div style="font-size:22px;opacity:.35;margin-bottom:4px">'+col.icon+'</div>'+
-            '<div style="font-size:12px">해당 문서 없음</div>'+
+            '<div style="font-size:13px">해당 문서 없음</div>'+
           '</div>':'')+
         '</div>'+
       '</div>';
@@ -5250,7 +5254,7 @@ _docDetail:function(row){
       '<div class="ir"><div class="il">담당 부서</div><div class="iv">'+H.e(row.dept||'-')+'</div></div>'+
       '<div class="ir"><div class="il">다음 검토일</div><div class="iv">'+H.e(row.next_review_at||'-')+' '+Pages._dDay(row.next_review_at)+'</div></div>'+
       '<div class="ir"><div class="il">태그</div><div class="iv">'+
-        (row.tags||[]).map(function(t){return'<span style="background:#f1f5f9;color:#475569;font-size:12px;padding:2px 7px;border-radius:4px;margin-right:4px">'+H.e(t)+'</span>';}).join('')+
+        (row.tags||[]).map(function(t){return'<span style="background:#f1f5f9;color:#475569;font-size:13px;padding:2px 7px;border-radius:4px;margin-right:4px">'+H.e(t)+'</span>';}).join('')+
       '</div></div>',
     foot:
       '<button class="btn bout" onclick="Modal.close()">닫기</button>'+
@@ -5284,7 +5288,7 @@ _docForm:function(editDoc){
       '<div class="fgroup"><label class="fl">버전</label>'+
         '<div style="display:flex;gap:8px;align-items:center">'+
           '<input class="fc" id="fnVersion" placeholder="예: v1.0, v2.3" style="max-width:110px" value="'+(editDoc?H.e(editDoc.current_ver||'v1.0'):'v1.0')+'">'+
-          '<span style="font-size:12px;color:var(--muted)">기존 문서 등록 시 실제 버전 입력</span>'+
+          '<span style="font-size:13px;color:var(--muted)">기존 문서 등록 시 실제 버전 입력</span>'+
         '</div>'+
       '</div>'+
       '<div class="fgroup"><label class="fl">분류</label><select class="fc" id="fnCat"><option value="">선택 안함</option>'+Object.keys(Pages._DC).map(function(x){return'<option value="'+x+'"'+(editDoc&&editDoc.category===x?' selected':'')+'>'+Pages._DC[x]+'</option>';}).join('')+'</select></div>'+
@@ -5302,8 +5306,8 @@ _docForm:function(editDoc){
       '<div class="fgroup ff"><label class="fl">첨부 파일</label>'+
         '<input type="hidden" id="fnExistingFileUrl" value="'+(editDoc?H.e(editDoc.file_url||''):'')+'">'+
         '<input type="hidden" id="fnExistingFileName" value="'+(editDoc?H.e(editDoc.file_name||''):'')+'">'+
-        '<input type="file" id="fnFile" style="width:100%;margin-top:4px;font-size:12px" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.png,.zip,.hwp">'+
-        '<div id="fnFilePreview" style="font-size:12px;color:var(--tm);margin-top:3px"></div>'+
+        '<input type="file" id="fnFile" style="width:100%;margin-top:4px;font-size:13px" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.png,.zip,.hwp">'+
+        '<div id="fnFilePreview" style="font-size:13px;color:var(--tm);margin-top:3px"></div>'+
       '</div>'+
       '</div>',
     foot:'<button class="btn bout" onclick="Modal.close()">취소</button><button class="btn bpri" onclick="Pages._docSave('+(editDoc?editDoc.id:'null')+')">'+(editDoc?'수정 저장':'등록')+'</button>'});
@@ -5416,7 +5420,7 @@ _docRevForm:async function(docId){
   var m=curVer.match(/v?(\d+)\.(\d+)/);
   var nextVer=m?'v'+m[1]+'.'+(parseInt(m[2])+1):'v1.1';
   Modal.open({title:'개정 기안 — '+H.e(doc.doc_no)+' '+H.e(doc.title),size:'mlg',body:
-    '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13px;color:#1e40af">'+
+    '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:14px;color:#1e40af">'+
     '현재 버전: <b>'+H.e(curVer)+'</b> → 신규 버전: <b>'+H.e(nextVer)+'</b></div>'+
     '<div class="fg2">'+
     '<div class="fgroup ff"><label class="fl req">개정 사유</label><input class="fc" id="rvSummary" placeholder="예: 작업 절차 변경에 따른 내용 수정"></div>'+
@@ -5424,7 +5428,7 @@ _docRevForm:async function(docId){
     '<div class="fgroup"><label class="fl req">신규 버전 번호</label><input class="fc" id="rvVerNo" value="'+H.e(nextVer)+'"></div>'+
     '<div class="fgroup"><label class="fl">최종 결재자</label><select class="fc" id="rvApprover"><option value="">선택 안함</option>'+uOpts+'</select></div>'+
     '<div class="fgroup ff"><label class="fl">개정 파일 첨부</label>'+
-      '<label style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px dashed var(--bd);border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--tm)">'+
+      '<label style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px dashed var(--bd);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--tm)">'+
         '📁 파일 선택'+
         '<input type="file" multiple id="rvFile" style="display:none" onchange="FM.add(\'doc-rev-'+docId+'\',this)">'+
       '</label>'+
@@ -5475,7 +5479,7 @@ async doc_approval(){
   }
   w.innerHTML=
     '<div class="ph"><div><div class="ptit">✍️ 내 결재함</div>'+
-    '<div style="font-size:13px;color:var(--muted)">문서 결재 대기 목록</div></div></div>'+
+    '<div style="font-size:14px;color:var(--muted)">문서 결재 대기 목록</div></div></div>'+
     '<div id="approvalList"><div class="es"><div class="es-icon">⏳</div><div>조회 중...</div></div></div>';
 
   var el=document.getElementById('approvalList');
@@ -5509,8 +5513,8 @@ async doc_approval(){
       el.innerHTML=
         '<div style="padding:40px;text-align:center;color:var(--muted)">'+
         '<div style="font-size:36px;margin-bottom:10px">👤</div>'+
-        '<div style="font-weight:600;font-size:14px;margin-bottom:8px">사용자 매칭 실패</div>'+
-        '<div style="font-size:13px;line-height:1.6">'+
+        '<div style="font-weight:600;font-size:15px;margin-bottom:8px">사용자 매칭 실패</div>'+
+        '<div style="font-size:14px;line-height:1.6">'+
           '로그인 계정 <b>'+H.e(user.name||user.username||'-')+'</b>이<br>'+
           '<b>시스템 → 설정 → 사용자 관리</b>에 등록된<br>'+
           '사용자의 이름(name)과 일치하지 않습니다.'+
@@ -5525,13 +5529,13 @@ async doc_approval(){
       el.innerHTML=
         '<div style="padding:48px;text-align:center;color:var(--muted)">'+
         '<div style="font-size:36px;margin-bottom:10px">✅</div>'+
-        '<div style="font-size:15px;font-weight:500">결재 대기 없음</div>'+
-        '<div style="font-size:13px;margin-top:4px">현재 처리할 결재 문서가 없습니다.</div>'+
+        '<div style="font-size:16px;font-weight:500">결재 대기 없음</div>'+
+        '<div style="font-size:14px;margin-top:4px">현재 처리할 결재 문서가 없습니다.</div>'+
         '</div>';
       return;
     }
 
-    var html='<div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:13px;table-layout:auto">'+
+    var html='<div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:14px;table-layout:auto">'+
       '<colgroup>'+
         '<col style="width:46px">'+
         '<col style="width:88px">'+
@@ -5560,14 +5564,14 @@ async doc_approval(){
         '<tr>'+
           '<td style="text-align:center;font-size:16px">'+(a.step_type==='approver'?'🔏':'🔍')+'</td>'+
           /* [v2.240] 표준분류 */
-          '<td style="text-align:center">'+(function(){var std=dm.standard_type||'';if(!std)return'<span style="color:var(--tl)">-</span>';var lb=Pages._getDocStdTypes().find(function(s){return s.code===std;});return'<span class="badge bpur" style="font-size:12px">'+(lb?H.e(lb.label):H.e(std))+'</span>';}())+'</td>'+
+          '<td style="text-align:center">'+(function(){var std=dm.standard_type||'';if(!std)return'<span style="color:var(--tl)">-</span>';var lb=Pages._getDocStdTypes().find(function(s){return s.code===std;});return'<span class="badge bpur" style="font-size:13px">'+(lb?H.e(lb.label):H.e(std))+'</span>';}())+'</td>'+
           '<td style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+H.e(docTitle)+'">'+H.e(docTitle)+'</td>'+
-          '<td style="text-align:center"><span style="background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px">'+H.e(verNo)+'</span></td>'+
-          '<td style="text-align:center"><span class="badge bblu" style="font-size:12px">'+(a.step_type==='approver'?'🔏 최종결재':'🔍 검토')+'</span></td>'+
+          '<td style="text-align:center"><span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:2px 7px;border-radius:4px">'+H.e(verNo)+'</span></td>'+
+          '<td style="text-align:center"><span class="badge bblu" style="font-size:13px">'+(a.step_type==='approver'?'🔏 최종결재':'🔍 검토')+'</span></td>'+
           '<td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)" title="'+H.e(summary)+'">📝 '+H.e(summary)+'</td>'+
           '<td>'+
             '<div style="display:flex;gap:5px;align-items:center;flex-wrap:nowrap">'+
-              '<input type="text" id="cmt_'+a.id+'" style="flex:1;min-width:70px;padding:5px 8px;border:1px solid var(--brd);border-radius:6px;font-size:12px;background:var(--bg)" placeholder="의견(반려 시 필수)">'+
+              '<input type="text" id="cmt_'+a.id+'" style="flex:1;min-width:70px;padding:5px 8px;border:1px solid var(--brd);border-radius:6px;font-size:13px;background:var(--bg)" placeholder="의견(반려 시 필수)">'+
               '<button class="btn bgrn bsm" style="white-space:nowrap" onclick="Pages._doApprove('+a.id+','+(ver.doc_id||0)+','+(ver.id||0)+',\''+H.e(verNo).replace(/'/g,"\\'")+'\','+meId+')">✅ 승인</button>'+
               '<button class="btn bred bsm" style="white-space:nowrap" onclick="Pages._doReject('+a.id+')">❌ 반려</button>'+
               '<button class="btn bout bsm" style="white-space:nowrap" onclick="Pages.doc_history('+(ver.doc_id||0)+')">🕐</button>'+
@@ -5647,13 +5651,13 @@ async cal(){
       <button id="calTabPlan" class="btn bout bsm" onclick="Pages._calTabSwitch('plan')"
         style="border-radius:6px 6px 0 0;border-bottom:none;margin-left:4px">
         ⏰ 교정 예정
-        ${(soonCnt+expCnt)>0?`<span class="badge bred bsm" style="margin-left:4px;font-size:12px">${soonCnt+expCnt}</span>`:''}
+        ${(soonCnt+expCnt)>0?`<span class="badge bred bsm" style="margin-left:4px;font-size:13px">${soonCnt+expCnt}</span>`:''}
       </button>
     </div>
     <!-- 이력 탭 -->
     <div id="calPaneHist">
       <div class="ph" style="margin-top:10px">
-        <div><div class="ptit" style="font-size:13px">교정 완료 이력 — calibrations 테이블</div></div>
+        <div><div class="ptit" style="font-size:14px">교정 완료 이력 — calibrations 테이블</div></div>
         <div class="pac">
           <button class="btn btn-xl-down bsm" onclick="Pages._calExcelDown()" title="엑셀 양식 내려받기">📥 양식</button>
           <button class="btn btn-xl-up bsm" onclick="Pages._calExcelUp()" title="엑셀 일괄등록">📤 일괄등록</button>
@@ -5678,7 +5682,7 @@ async cal(){
     <!-- 예정 탭 -->
     <div id="calPanePlan" style="display:none">
       <div class="ph" style="margin-top:10px">
-        <div><div class="ptit" style="font-size:13px">교정 예정 목록 — 계측기 차기교정일 기준</div></div>
+        <div><div class="ptit" style="font-size:14px">교정 예정 목록 — 계측기 차기교정일 기준</div></div>
         <div class="pac">
           <select class="fsel" id="calPlanFilter" onchange="Pages._calPlanRender()">
             <option value="">전체</option>
@@ -5800,16 +5804,16 @@ _calRender:function(){
       /* [v2.191] 파일 컬럼 — 파일 있으면 수량+오렌지 배경 표시 */
       {key:'file_url', label:'파일', w:'56px', align:'center',
         render:function(v,row){
-          if(!v) return '<span style="color:var(--tl);font-size:12px">-</span>';
-          return '<span style="background:#f97316;color:#fff;font-size:12px;font-weight:700;' +
+          if(!v) return '<span style="color:var(--tl);font-size:13px">-</span>';
+          return '<span style="background:#f97316;color:#fff;font-size:13px;font-weight:700;' +
             'padding:2px 7px;border-radius:12px;white-space:nowrap">📎 1</span>';
         }},
       /* [v2.191] 열람 컬럼 — 클릭 시 화면 분할 미리보기 */
       {key:'id', label:'열람', w:'56px', align:'center',
         render:function(v,row){
           const safeId=Number(v);
-          if(!row.file_url) return '<span style="color:var(--tl);font-size:12px">-</span>';
-          return '<button class="btn bxs bblu" style="font-size:12px;padding:2px 6px" ' +
+          if(!row.file_url) return '<span style="color:var(--tl);font-size:13px">-</span>';
+          return '<button class="btn bxs bblu" style="font-size:13px;padding:2px 6px" ' +
             'title="성적서 열람(화면 분할)" ' +
             'onclick="event.stopPropagation();' +
             'window._calViewTarget={' +
@@ -5849,7 +5853,7 @@ _calForm:function(row, preCode){
   const curEq=DB.equip.find(function(eq){return eq.code===((row&&row.equip_code)||_pre);})||{};
   const fileHtml=(e&&row.file_url)?
     '<div class="fo-exist" style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
-    '<span style="font-size:12px">\ud83d\udcce '+H.e(row.file_name||'\ud604\uc7ac \ud30c\uc77c')+'</span>'+
+    '<span style="font-size:13px">\ud83d\udcce '+H.e(row.file_name||'\ud604\uc7ac \ud30c\uc77c')+'</span>'+
     '<a href="'+H.e(row.file_url)+'" target="_blank" class="btn bxs bblu bsm">\uBCF4\uAE30</a>'+
     '<button type="button" class="btn bxs berr bsm" onclick="window._calFileRemove=true;this.closest(\'.fo-exist\').remove()">\ud83d\uddd1\ufe0f \uc0ad\uc81c</button>'+
     '</div>':'';
@@ -5887,7 +5891,7 @@ _calForm:function(row, preCode){
       <div class="fgroup ff"><label class="fl">\ube44\uace0</label>
         <input class="fc" id="cfNote" value="${H.e(row?.note||'')}"></div>
       <div class="fgroup ff"><label class="fl">\ud30c\uc77c \uCCA8\uBD80</label>
-        <div>${fileHtml}<input type="file" id="cfFile" class="fc" style="font-size:12px" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.zip"></div></div>
+        <div>${fileHtml}<input type="file" id="cfFile" class="fc" style="font-size:13px" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.zip"></div></div>
     </div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">\ucde8\uc18c</button>
           <button class="btn bpri btn-f8" onclick="Pages._calSave(${e?row.id:'null'})">
@@ -6043,7 +6047,7 @@ _msaForm:function(){
       <div class="fgroup"><label class="fl">공차 (mm)</label>
         <input class="fc" type="number" id="mfTol" placeholder="예) 0.1" step="0.001"></div>
     </div>
-    <div style="background:var(--bg2);border-radius:var(--r);padding:10px 14px;margin-top:8px;font-size:12px;color:var(--tm)">
+    <div style="background:var(--bg2);border-radius:var(--r);padding:10px 14px;margin-top:8px;font-size:13px;color:var(--tm)">
       측정 데이터는 등록 후 상세 화면에서 입력할 수 있습니다.
     </div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
@@ -6083,8 +6087,8 @@ _msaDetail:function(row){
   Modal.open({title:'📈 MSA 연구 상세 — '+H.e(row.name),size:'mlg',
     body:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
       <div style="background:var(--bg2);border-radius:var(--r);padding:12px">
-        <div style="font-size:12px;color:var(--tm);margin-bottom:8px">연구 정보</div>
-        <table style="width:100%;font-size:12px">
+        <div style="font-size:13px;color:var(--tm);margin-bottom:8px">연구 정보</div>
+        <table style="width:100%;font-size:13px">
           <tr><td style="color:var(--tm);padding:2px 0">계측기</td><td>${H.e(row.equip_code||'-')}</td></tr>
           <tr><td style="color:var(--tm);padding:2px 0">측정일</td><td>${H.e(row.date||'-')}</td></tr>
           <tr><td style="color:var(--tm);padding:2px 0">부품 수</td><td>${row.parts}개</td></tr>
@@ -6094,18 +6098,18 @@ _msaDetail:function(row){
         </table>
       </div>
       <div style="background:var(--bg2);border-radius:var(--r);padding:12px">
-        <div style="font-size:12px;color:var(--tm);margin-bottom:8px">R&R 분석 결과</div>
-        <table style="width:100%;font-size:12px">
+        <div style="font-size:13px;color:var(--tm);margin-bottom:8px">R&R 분석 결과</div>
+        <table style="width:100%;font-size:13px">
           <tr><td style="color:var(--tm);padding:2px 0">반복성 (EV)</td><td>${ev}</td></tr>
           <tr><td style="color:var(--tm);padding:2px 0">재현성 (AV)</td><td>${av}</td></tr>
           <tr><td style="color:var(--tm);padding:2px 0;font-weight:500">%GRR</td>
             <td style="font-weight:500;color:${cls}">${grr}</td></tr>
           <tr><td style="color:var(--tm);padding:2px 0">%TV</td><td>${tv}</td></tr>
         </table>
-        <div style="margin-top:10px;font-size:12px">${judgeText}</div>
+        <div style="margin-top:10px;font-size:13px">${judgeText}</div>
       </div>
     </div>
-    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:12px;color:#1e40af">
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:13px;color:#1e40af">
       📌 측정 데이터 직접 입력이 필요하면 담당자에게 문의하거나 엑셀로 정리한 뒤 비고란에 요약을 기재하세요.
     </div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button>
@@ -6215,7 +6219,7 @@ _dhRender:function(){
   Tbl.render({el:'#dhTbl',
     cols:[
       {key:'doc_no',        label:'문서번호',   w:docNoW,
-        render:function(v,row){return '<span style="font-family:monospace;font-size:13px;font-weight:700;color:var(--pri);cursor:pointer" onclick="Pages.doc_history('+(row.doc_id||0)+')">'+(H.e(v)||'-')+'</span>';}},
+        render:function(v,row){return '<span style="font-family:monospace;font-size:14px;font-weight:700;color:var(--pri);cursor:pointer" onclick="Pages.doc_history('+(row.doc_id||0)+')">'+(H.e(v)||'-')+'</span>';}},
       {key:'title',         label:'문서명',      w:'*'},
       {key:'doc_type',      label:'유형',        w:'80px',
         render:function(v){return H.e(Pages._DT[v]||v||'-');}},
@@ -6237,7 +6241,7 @@ _dhRender:function(){
       /* [v2.152] 열람 컬럼 — doc_id 기반 화면 분할 열람 */
       {key:'doc_id', label:'열람', w:'52px', align:'center',
         render:function(v,row){
-          return '<button class="btn bxs bblu" style="font-size:12px;padding:3px 8px" '
+          return '<button class="btn bxs bblu" style="font-size:13px;padding:3px 8px" '
             +'data-doc-id="'+(v||row.id||0)+'" data-doc-title="'+H.e(row.title||row.doc_no||'')+'"'
             +' onclick="event.stopPropagation();'
             +'window._docViewTarget={id:+(this.dataset.docId),title:this.dataset.docTitle};'
@@ -6293,8 +6297,8 @@ _docSplitView:async function(docId, title){
   if(!fileUrl){
     previewHtml='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:300px;gap:14px;padding:40px 20px;text-align:center">'
       +'<div style="font-size:48px">📭</div>'
-      +'<div style="font-size:15px;font-weight:700;color:var(--text)">등록된 파일이 없습니다</div>'
-      +'<div style="font-size:13px;color:var(--muted)">파일 관리에서 문서 파일을 먼저 첨부해 주세요.</div>'
+      +'<div style="font-size:16px;font-weight:700;color:var(--text)">등록된 파일이 없습니다</div>'
+      +'<div style="font-size:14px;color:var(--muted)">파일 관리에서 문서 파일을 먼저 첨부해 주세요.</div>'
       +'<button class="btn bpri" onclick="Modal.close&&Modal.close();FM.modal(\'doc-'+docId+'\')">📎 파일 관리 열기</button>'
       +'</div>';
   } else if(ext==='pdf'){
@@ -6310,8 +6314,8 @@ _docSplitView:async function(docId, title){
   } else {
     previewHtml='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;padding:40px 20px;text-align:center">'
       +'<div style="font-size:48px">📄</div>'
-      +'<div style="font-size:14px;font-weight:700;color:var(--text)">'+H.e(fileName||'파일')+'</div>'
-      +'<div style="font-size:12px;color:var(--muted)">이 파일 형식('+H.e(ext)+')은 브라우저에서 직접 볼 수 없습니다.</div>'
+      +'<div style="font-size:15px;font-weight:700;color:var(--text)">'+H.e(fileName||'파일')+'</div>'
+      +'<div style="font-size:13px;color:var(--muted)">이 파일 형식('+H.e(ext)+')은 브라우저에서 직접 볼 수 없습니다.</div>'
       +'<a href="'+safeUrl+'" download target="_blank" class="btn bpri">⬇ 파일 다운로드</a>'
       +'</div>';
   }
@@ -6324,7 +6328,7 @@ _docSplitView:async function(docId, title){
       /* 좌측 목록 */
       '<div id="splitListPane" style="flex:0 0 45%;min-width:0;overflow-x:auto">'+
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
-          '<div style="font-size:13px;font-weight:700;color:var(--text)">📋 문서 목록</div>'+
+          '<div style="font-size:14px;font-weight:700;color:var(--text)">📋 문서 목록</div>'+
           '<button class="btn bout bsm" onclick="Pages._docSplitClose(\''+curPage+'\')">← 목록으로</button>'+
         '</div>'+
         '<div id="splitListTbl"></div>'+
@@ -6336,11 +6340,11 @@ _docSplitView:async function(docId, title){
           '<div style="background:linear-gradient(135deg,#1a5fa8 0%,#2563eb 100%);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0">'+
             '<span style="font-size:20px">📄</span>'+
             '<div style="flex:1;min-width:0">'+
-              '<div style="color:#fff;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+safeTitle+'</div>'+
-              (fileUrl?'<div style="color:rgba(255,255,255,.7);font-size:12px">'+H.e(fileName||ext.toUpperCase())+'</div>':'')+
+              '<div style="color:#fff;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+safeTitle+'</div>'+
+              (fileUrl?'<div style="color:rgba(255,255,255,.7);font-size:13px">'+H.e(fileName||ext.toUpperCase())+'</div>':'')+
             '</div>'+
-            (fileUrl?'<a href="'+safeUrl+'" download target="_blank" class="btn bxs" style="background:rgba(255,255,255,.2);color:#fff;font-size:12px;padding:3px 10px;border:1px solid rgba(255,255,255,.3)">⬇ 다운로드</a>':'')+
-            '<button class="btn bxs" style="background:rgba(255,255,255,.15);color:#fff;padding:3px 10px;font-size:12px;border:1px solid rgba(255,255,255,.3)" '+
+            (fileUrl?'<a href="'+safeUrl+'" download target="_blank" class="btn bxs" style="background:rgba(255,255,255,.2);color:#fff;font-size:13px;padding:3px 10px;border:1px solid rgba(255,255,255,.3)">⬇ 다운로드</a>':'')+
+            '<button class="btn bxs" style="background:rgba(255,255,255,.15);color:#fff;padding:3px 10px;font-size:13px;border:1px solid rgba(255,255,255,.3)" '+
               'onclick="Pages._docSplitClose(\''+curPage+'\')">✕ 닫기</button>'+
           '</div>'+
           /* 미리보기 본문 */
@@ -6421,15 +6425,25 @@ _pvRender:async function(host,url,name){
       +'<div class="pv-row">이 형식('+H.e(ext)+')은 화면에서 직접 볼 수 없습니다. 다운로드해서 확인해 주세요.</div>'
       +'<div class="pv-btns">'+Pages._pvActions(url,name)+'</div></div>'; return;
   }
-  var blob;
+  var blob, diag='';
+  /* [v2.261] 1순위 직접 받기 → 실패(CORS 등) 시 2순위 같은 도메인 중계(/api/filefetch) → 그래도 실패 시 보조 뷰어 */
   try{
     var r=await fetch(url,{cache:'no-store'});
     if(!r.ok){ if(alive()) host.innerHTML=Pages._pvFail(url,name,String(r.status)); return; }
     blob=await r.blob();
   }catch(e){
-    /* CORS/네트워크로 직접 읽기 실패 → Office 형식은 Office Online으로 한 번 더 시도 */
+    diag='직접 받기 실패: '+((e&&e.message)||e);
+    console.warn('[미리보기] 직접 받기 실패 → 중계 시도',url,e);
+    try{
+      var r2=await fetch('/api/filefetch?u='+encodeURIComponent(url),{cache:'no-store'});
+      if(r2.ok){ blob=await r2.blob(); }
+      else { diag+=' / 중계 HTTP '+r2.status; console.warn('[미리보기] 중계 실패 HTTP',r2.status); }
+    }catch(e2){ diag+=' / 중계 불가: '+((e2&&e2.message)||e2); console.warn('[미리보기] 중계 불가',e2); }
+  }
+  if(!blob){
+    /* CORS/네트워크로 읽기 실패 → Office 형식은 Office Online으로 한 번 더 시도 */
     if(!alive()) return;
-    if(['xlsx','xls','docx'].indexOf(ext)>=0){ Pages._pvOffice(host,url,name,'앱에서 직접 읽지 못해'); return; }
+    if(['xlsx','xls','docx'].indexOf(ext)>=0){ Pages._pvOffice(host,url,name,'앱에서 직접 읽지 못해('+H.e(diag)+')'); return; }
     host.innerHTML=Pages._pvFail(url,name,'NET'); return;
   }
   if(!alive()) return;
@@ -6461,7 +6475,7 @@ _pvRender:async function(host,url,name){
       var ab=await blob.arrayBuffer();
       var res=await mammoth.convertToHtml({arrayBuffer:ab});
       if(!alive()) return;
-      var css='body{font-family:"Noto Sans KR",sans-serif;font-size:14px;line-height:1.7;color:#1e293b;padding:20px 28px;margin:0}table{border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:5px 8px;font-size:13px}img{max-width:100%}h1,h2,h3{color:#0f172a}';
+      var css='body{font-family:"Noto Sans KR",sans-serif;font-size:15px;line-height:1.7;color:#1e293b;padding:20px 28px;margin:0}table{border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:5px 8px;font-size:14px}img{max-width:100%}h1,h2,h3{color:#0f172a}';
       host.innerHTML='<div class="pv-note">'+Pages._pvActions(url,name)+' <span style="margin-left:6px">서식·그림 일부는 원본과 다를 수 있습니다.</span></div>'
         +'<iframe class="pv-frame" sandbox="" title="문서 미리보기"></iframe>';
       host.querySelector('iframe').srcdoc='<!doctype html><meta charset="utf-8"><style>'+css+'</style>'+res.value;
@@ -6528,8 +6542,8 @@ async _calSplitView(target){
     previewHtml = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
         height:100%;min-height:300px;gap:14px;padding:40px 20px;text-align:center">
       <div style="font-size:48px">📭</div>
-      <div style="font-size:15px;font-weight:700;color:var(--text)">첨부된 성적서가 없습니다</div>
-      <div style="font-size:13px;color:var(--muted)">교정 등록 시 파일을 첨부해 주세요.</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text)">첨부된 성적서가 없습니다</div>
+      <div style="font-size:14px;color:var(--muted)">교정 등록 시 파일을 첨부해 주세요.</div>
     </div>`;
   } else if(ext === 'pdf'){
     previewHtml = `<div id="pvHost" style="height:100%"></div>`;   /* [v2.260] 공통 렌더러 */
@@ -6545,8 +6559,8 @@ async _calSplitView(target){
     previewHtml = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
         height:100%;gap:14px;padding:40px 20px;text-align:center">
       <div style="font-size:48px">📄</div>
-      <div style="font-size:14px;font-weight:700;color:var(--text)">${safeTitle}</div>
-      <div style="font-size:12px;color:var(--muted)">이 파일 형식(${H.e(ext)})은 브라우저에서 직접 볼 수 없습니다.</div>
+      <div style="font-size:15px;font-weight:700;color:var(--text)">${safeTitle}</div>
+      <div style="font-size:13px;color:var(--muted)">이 파일 형식(${H.e(ext)})은 브라우저에서 직접 볼 수 없습니다.</div>
       <a href="${safeUrl}" download target="_blank" class="btn bpri">⬇ 파일 다운로드</a>
     </div>`;
   }
@@ -6557,7 +6571,7 @@ async _calSplitView(target){
       /* 좌측: 교정이력 목록 */
       '<div id="calSplitListPane" style="flex:0 0 45%;min-width:0;overflow-x:auto">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
-          '<div style="font-size:13px;font-weight:700;color:var(--text)">📋 교정 이력</div>' +
+          '<div style="font-size:14px;font-weight:700;color:var(--text)">📋 교정 이력</div>' +
           '<button class="btn bout bsm" onclick="Pages._calSplitClose()">← 목록으로</button>' +
         '</div>' +
         '<div id="calSplitTbl"></div>' +
@@ -6571,13 +6585,13 @@ async _calSplitView(target){
             'padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0">' +
             '<span style="font-size:20px">📋</span>' +
             '<div style="flex:1;min-width:0">' +
-              `<div style="color:#fff;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${safeTitle}</div>` +
-              `<div style="color:rgba(255,255,255,.75);font-size:12px">${subTitle}</div>` +
+              `<div style="color:#fff;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${safeTitle}</div>` +
+              `<div style="color:rgba(255,255,255,.75);font-size:13px">${subTitle}</div>` +
             '</div>' +
             (fileUrl ? `<a href="${safeUrl}" download target="_blank" class="btn bxs"
-              style="background:rgba(255,255,255,.2);color:#fff;font-size:12px;padding:3px 10px;border:1px solid rgba(255,255,255,.3)">⬇ 다운로드</a>` : '') +
+              style="background:rgba(255,255,255,.2);color:#fff;font-size:13px;padding:3px 10px;border:1px solid rgba(255,255,255,.3)">⬇ 다운로드</a>` : '') +
             '<button class="btn bxs" style="background:rgba(255,255,255,.15);color:#fff;' +
-              'padding:3px 10px;font-size:12px;border:1px solid rgba(255,255,255,.3)"' +
+              'padding:3px 10px;font-size:13px;border:1px solid rgba(255,255,255,.3)"' +
               'onclick="Pages._calSplitClose()">✕ 닫기</button>' +
           '</div>' +
           /* 미리보기 본문 */
@@ -6644,25 +6658,25 @@ async doc_history(docId){
       '<div style="background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden">'+
         '<div style="background:linear-gradient(135deg,#1a5fa8 0%,#2563eb 100%);padding:14px 18px;color:#fff">'+
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
-            '<span style="font-family:monospace;font-size:13px;font-weight:700;background:rgba(255,255,255,.22);padding:3px 10px;border-radius:6px">'+H.e(doc.doc_no||'-')+'</span>'+
-            '<span style="font-size:15px;font-weight:700">'+H.e(doc.title||'-')+'</span>'+
+            '<span style="font-family:monospace;font-size:14px;font-weight:700;background:rgba(255,255,255,.22);padding:3px 10px;border-radius:6px">'+H.e(doc.doc_no||'-')+'</span>'+
+            '<span style="font-size:16px;font-weight:700">'+H.e(doc.title||'-')+'</span>'+
             '<span style="margin-left:auto;display:flex;gap:6px;align-items:center">'+
-              '<span style="background:rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px">'+(Pages._DT[doc.doc_type]||doc.doc_type||'-')+'</span>'+
-              '<span style="background:rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px">'+H.e(doc.current_ver||'-')+'</span>'+
+              '<span style="background:rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px">'+(Pages._DT[doc.doc_type]||doc.doc_type||'-')+'</span>'+
+              '<span style="background:rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px">'+H.e(doc.current_ver||'-')+'</span>'+
             '</span>'+
           '</div>'+
         '</div>'+
         /* 하단: 메타 그리드 */
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">'+
           [['📌 상태',Pages._dBadge(doc.status)],
-           ['📁 표준분류',(function(){var std=doc.standard_type||'';if(!std)return'<span style="color:var(--tl)">-</span>';var lb=Pages._getDocStdTypes().find(function(s){return s.code===std;});return'<span class="badge bpur" style="font-size:12px">'+(lb?H.e(lb.label):H.e(std))+'</span>';}())],
+           ['📁 표준분류',(function(){var std=doc.standard_type||'';if(!std)return'<span style="color:var(--tl)">-</span>';var lb=Pages._getDocStdTypes().find(function(s){return s.code===std;});return'<span class="badge bpur" style="font-size:13px">'+(lb?H.e(lb.label):H.e(std))+'</span>';}())],
            ['🏢 담당부서',H.e(doc.dept||'-')],
            ['📅 다음 검토일',H.e(doc.next_review_at||'-')+' '+Pages._dDay(doc.next_review_at)],
            ['📎 첨부 파일',filesBtnHtml],
           ].map(function(x){
             return'<div style="padding:12px 16px;border-right:1px solid var(--brd);border-top:1px solid var(--brd)">'+
-              '<div style="font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.03em;margin-bottom:4px">'+x[0]+'</div>'+
-              '<div style="font-size:13px;font-weight:500">'+x[1]+'</div>'+
+              '<div style="font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.03em;margin-bottom:4px">'+x[0]+'</div>'+
+              '<div style="font-size:14px;font-weight:500">'+x[1]+'</div>'+
             '</div>';
           }).join('')+
         '</div>'+
@@ -6672,7 +6686,7 @@ async doc_history(docId){
       tl.innerHTML='<div class="es"><div class="es-icon">📭</div><div>버전 이력이 없습니다.</div></div>';
       return;
     }
-    tl.innerHTML='<div style="font-size:12px;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--brd)">총 <b>'+vers.length+'</b>개 버전</div><div>'+
+    tl.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--brd)">총 <b>'+vers.length+'</b>개 버전</div><div>'+
       vers.map(function(v,i){
         var isLatest=i===0; var isObs=v.status==='obsolete';
         var dotBg=isLatest?'#d1fae5':isObs?'#f1f5f9':'#ede9fe';
@@ -6680,17 +6694,17 @@ async doc_history(docId){
         var apDate=v.approved_at?new Date(v.approved_at).toLocaleDateString('ko-KR'):'';
         var safeFile=v.file_url?(H.e(v.file_name||v.ver_no).replace(/'/g,'&#39;')):'';
         return'<div style="display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--brd);opacity:'+(isObs?'.65':'1')+'">'+
-          '<div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:'+dotBg+';color:'+dotClr+';display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px">'+(isLatest?'⭐':'🕐')+'</div>'+
+          '<div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:'+dotBg+';color:'+dotClr+';display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px">'+(isLatest?'⭐':'🕐')+'</div>'+
           '<div style="flex:1">'+
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'+
-              '<span style="background:'+(isLatest?'#dcfce7':'#ede9fe')+';color:'+(isLatest?'#166534':'#5b21b6')+';font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px">'+H.e(v.ver_no)+'</span>'+
+              '<span style="background:'+(isLatest?'#dcfce7':'#ede9fe')+';color:'+(isLatest?'#166534':'#5b21b6')+';font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px">'+H.e(v.ver_no)+'</span>'+
               Pages._dBadge(v.status)+
-              (isLatest?'<span class="badge bblu" style="font-size:12px">최신</span>':'')+
-              (isObs?'<span style="font-size:12px;color:#94a3b8">🔒 폐기</span>':'')+
-              '<span style="font-size:12px;color:var(--muted);margin-left:auto">'+new Date(v.created_at).toLocaleDateString('ko-KR')+'</span>'+
+              (isLatest?'<span class="badge bblu" style="font-size:13px">최신</span>':'')+
+              (isObs?'<span style="font-size:13px;color:#94a3b8">🔒 폐기</span>':'')+
+              '<span style="font-size:13px;color:var(--muted);margin-left:auto">'+new Date(v.created_at).toLocaleDateString('ko-KR')+'</span>'+
             '</div>'+
-            '<div style="font-size:13px;margin-bottom:6px">'+H.e(v.change_summary||'(개정 사유 없음)')+'</div>'+
-            '<div style="display:flex;gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-bottom:8px">'+
+            '<div style="font-size:14px;margin-bottom:6px">'+H.e(v.change_summary||'(개정 사유 없음)')+'</div>'+
+            '<div style="display:flex;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-bottom:8px">'+
               (v.creator?'<span>기안: '+H.e(v.creator.name||'-')+'</span>':'')+
               (v.approver?'<span>승인: '+H.e(v.approver.name||'-')+'</span>':'')+
               (apDate?'<span>승인일: '+apDate+'</span>':'')+
@@ -6718,15 +6732,15 @@ _showApprovals:async function(verId){
     ?'<div style="display:flex;flex-direction:column;gap:8px">'+
       list.map(function(a){
         return'<div style="display:flex;gap:10px;background:var(--bg2);border-radius:8px;padding:10px 12px">'+
-          '<div style="width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">'+(a.step_order===99?'최종':a.step_order)+'</div>'+
+          '<div style="width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">'+(a.step_order===99?'최종':a.step_order)+'</div>'+
           '<div style="flex:1">'+
-            '<div style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:3px;flex-wrap:wrap">'+
-              '<span style="font-size:12px;background:var(--card);border-radius:3px;padding:1px 5px;color:var(--muted)">'+(sL[a.step_type]||a.step_type)+'</span>'+
+            '<div style="display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:3px;flex-wrap:wrap">'+
+              '<span style="font-size:13px;background:var(--card);border-radius:3px;padding:1px 5px;color:var(--muted)">'+(sL[a.step_type]||a.step_type)+'</span>'+
               '<span>'+H.e(a.approver?a.approver.name:'-')+'</span>'+
-              '<span class="badge '+(aC[a.action]||'bgry')+'" style="font-size:12px">'+(aT[a.action]||a.action)+'</span>'+
+              '<span class="badge '+(aC[a.action]||'bgry')+'" style="font-size:13px">'+(aT[a.action]||a.action)+'</span>'+
             '</div>'+
-            (a.comment?'<div style="font-size:12px;color:var(--muted);font-style:italic">"'+H.e(a.comment)+'"</div>':'')+
-            (a.signed_at?'<div style="font-size:12px;color:var(--muted)">'+new Date(a.signed_at).toLocaleString('ko-KR')+'</div>':'')+
+            (a.comment?'<div style="font-size:13px;color:var(--muted);font-style:italic">"'+H.e(a.comment)+'"</div>':'')+
+            (a.signed_at?'<div style="font-size:13px;color:var(--muted)">'+new Date(a.signed_at).toLocaleString('ko-KR')+'</div>':'')+
           '</div></div>';
       }).join('')+'</div>'
     :'<div style="padding:30px;text-align:center;color:var(--muted)"><div style="font-size:28px">📋</div><div>등록된 결재 정보가 없습니다.</div></div>';
@@ -6750,8 +6764,8 @@ async doc_search(){
   var w=document.getElementById('pw');
   w.innerHTML=
     '<div class="ph"><div><div class="ptit">🔍 지식 검색 허브</div>'+
-    '<div style="font-size:13px;color:var(--muted)">문서번호 · 제목 · 태그 통합 실시간 검색</div></div></div>'+
-    '<div style="margin-bottom:16px"><input type="text" id="dsKw" style="width:100%;padding:12px 16px;border:2px solid var(--brd);border-radius:10px;font-size:15px;background:var(--bg);color:var(--text);box-sizing:border-box" placeholder="🔍 문서 제목, 번호, 태그를 입력하세요..." oninput="Pages._dsSearch(this.value)" autofocus></div>'+
+    '<div style="font-size:14px;color:var(--muted)">문서번호 · 제목 · 태그 통합 실시간 검색</div></div></div>'+
+    '<div style="margin-bottom:16px"><input type="text" id="dsKw" style="width:100%;padding:12px 16px;border:2px solid var(--brd);border-radius:10px;font-size:16px;background:var(--bg);color:var(--text);box-sizing:border-box" placeholder="🔍 문서 제목, 번호, 태그를 입력하세요..." oninput="Pages._dsSearch(this.value)" autofocus></div>'+
     '<div id="dsResult"><div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:36px">🔍</div><div>검색어를 입력하면 바로 결과가 표시됩니다.</div></div></div>';
   if(!window._docRows||!window._docRows.length) window._docRows=await SB.getDocMaster();
 },
@@ -6764,17 +6778,17 @@ _dsSearch:function(kw){
            (r.tags||[]).some(function(t){return t.toLowerCase().includes(kw.toLowerCase());});
   });
   if(!rows.length){el.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">📭</div><div>\''+H.e(kw)+'\' 검색 결과가 없습니다.</div></div>';return;}
-  var html='<div style="font-size:13px;color:var(--muted);margin-bottom:10px">\'<b>'+H.e(kw)+'</b>\' 검색 결과 <b>'+rows.length+'</b>건</div><div style="display:flex;flex-direction:column;gap:8px">';
+  var html='<div style="font-size:14px;color:var(--muted);margin-bottom:10px">\'<b>'+H.e(kw)+'</b>\' 검색 결과 <b>'+rows.length+'</b>건</div><div style="display:flex;flex-direction:column;gap:8px">';
   rows.forEach(function(r){
     html+='<div style="background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:14px 16px;cursor:pointer" onclick="Pages.doc_history('+r.id+')" onmouseover="this.style.borderColor=\'#93c5fd\';this.style.background=\'#eff6ff\'" onmouseout="this.style.borderColor=\'var(--brd)\';this.style.background=\'var(--card)\'">'+
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap">'+
-        '<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">'+H.e(r.doc_no||'-')+'</span>'+
-        '<span style="font-weight:600;font-size:14px">'+H.e(r.title)+'</span>'+
+        '<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">'+H.e(r.doc_no||'-')+'</span>'+
+        '<span style="font-weight:600;font-size:15px">'+H.e(r.title)+'</span>'+
         Pages._dBadge(r.status)+
-        '<span style="background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px">'+H.e(r.current_ver||'-')+'</span>'+
+        '<span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:1px 6px;border-radius:4px">'+H.e(r.current_ver||'-')+'</span>'+
       '</div>'+
       '<div style="display:flex;gap:5px;flex-wrap:wrap">'+
-        (r.tags||[]).map(function(t){return'<span style="background:#f1f5f9;color:#475569;font-size:12px;padding:1px 6px;border-radius:3px">'+H.e(t)+'</span>';}).join('')+
+        (r.tags||[]).map(function(t){return'<span style="background:#f1f5f9;color:#475569;font-size:13px;padding:1px 6px;border-radius:3px">'+H.e(t)+'</span>';}).join('')+
       '</div></div>';
   });
   el.innerHTML=html+'</div>';
@@ -6810,18 +6824,18 @@ async doc_distribution(){
     '</div>'+
     '<div class="ph" style="margin-top:14px"><div>'+
       '<div class="ptit">📤 배포 관리</div>'+
-      '<div style="font-size:13px;color:var(--muted)">열람·다운로드·공유 이력 (최근 30일)</div>'+
+      '<div style="font-size:14px;color:var(--muted)">열람·다운로드·공유 이력 (최근 30일)</div>'+
     '</div></div>'+
     '<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:flex-end">'+
       '<div style="flex:1;min-width:200px">'+
-        '<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">문서 선택</div>'+
+        '<div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">문서 선택</div>'+
         '<select class="fsel" id="distDocSel" style="width:100%;padding:8px 10px" onchange="Pages._distLoadLog(this.value)">'+
           '<option value="">— 전체 문서 이력 —</option>'+
           docs.map(function(d){return'<option value="'+d.id+'">'+H.e(d.doc_no)+' '+H.e(d.title)+'</option>';}).join('')+
         '</select>'+
       '</div>'+
       '<div>'+
-        '<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">외부 공유 링크</div>'+
+        '<div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">외부 공유 링크</div>'+
         '<div style="display:flex;gap:6px">'+
           '<select class="fsel" id="distShareHours" style="width:110px">'+
             '<option value="24">24시간</option><option value="72" selected>72시간</option>'+
@@ -6846,10 +6860,10 @@ async doc_distribution(){
     '</div>'+
     '<div id="distTbl"></div>'+
     '<div style="margin-top:20px">'+
-      '<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--text)">📈 최근 30일 인기 문서 TOP 10</div>'+
+      '<div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text)">📈 최근 30일 인기 문서 TOP 10</div>'+
       '<div style="border:1px solid var(--brd);border-radius:8px;overflow:hidden">'+
         (summary.byDoc&&summary.byDoc.length
-          ?'<table style="width:100%;border-collapse:collapse;font-size:13px">'+
+          ?'<table style="width:100%;border-collapse:collapse;font-size:14px">'+
             '<thead><tr style="background:var(--bg2)"><th style="padding:9px 12px;width:36px;font-weight:700;color:var(--muted)">순위</th>'+
             '<th style="padding:9px 12px;width:'+top10NoW+'px;font-weight:700;color:var(--muted)">문서번호</th><th style="padding:9px 12px;font-weight:700;color:var(--muted)">제목</th>'+
             '<th style="padding:9px 12px;text-align:right;width:60px;font-weight:700;color:var(--muted)">이용수</th></tr></thead><tbody>'+
@@ -6857,11 +6871,11 @@ async doc_distribution(){
               return'<tr style="border-bottom:1px solid var(--brd)">'+
                 '<td style="padding:9px 12px;text-align:center;font-weight:700;color:'+(i<3?'#d6952f':'var(--muted)')+'">'+
                   (i<3?['🥇','🥈','🥉'][i]:i+1)+'</td>'+
-                '<td style="padding:9px 12px;font-family:monospace;font-size:13px;color:#3b82c4">'+H.e(d.doc_no)+'</td>'+
+                '<td style="padding:9px 12px;font-family:monospace;font-size:14px;color:#3b82c4">'+H.e(d.doc_no)+'</td>'+
                 '<td style="padding:9px 12px">'+H.e(d.title)+'</td>'+
                 '<td style="padding:9px 12px;text-align:right;font-weight:700">'+d.count+'</td></tr>';
             }).join('')+'</tbody></table>'
-          :'<div style="padding:28px;text-align:center;color:var(--muted);font-size:13px">아직 배포 이력이 없습니다.</div>')+
+          :'<div style="padding:28px;text-align:center;color:var(--muted);font-size:14px">아직 배포 이력이 없습니다.</div>')+
       '</div>'+
     '</div>';
   window._distRows=[];window._distActionF='';window._distKw='';
@@ -6901,20 +6915,20 @@ _distRender:function(rows){
   var distNoW=Math.min(160,Math.max(100,distNoMaxLen*9+24))+'px';
   Tbl.render({el:'#distTbl',cols:[
     {key:'created_at',  label:'일시',       w:'140px'},
-    {key:'doc_no',      label:'문서번호',   w:distNoW,render:function(v){return'<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">'+H.e(v)+'</span>';}},
+    {key:'doc_no',      label:'문서번호',   w:distNoW,render:function(v){return'<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">'+H.e(v)+'</span>';}},
     {key:'doc_title',   label:'문서 제목'},
     /* [v2.240] 표준분류 컬럼 */
     {key:'standard_type',label:'표준분류', w:'88px',align:'center',
       render:function(v){
         if(!v)return'<span style="color:var(--tl)">-</span>';
         var lb=Pages._getDocStdTypes().find(function(s){return s.code===v;});
-        return'<span class="badge bpur" style="font-size:12px">'+(lb?H.e(lb.label):H.e(v))+'</span>';
+        return'<span class="badge bpur" style="font-size:13px">'+(lb?H.e(lb.label):H.e(v))+'</span>';
       }},
-    {key:'action',      label:'액션',       w:'100px',align:'center',render:function(v){return'<span class="badge '+(cls[v]||'bgry')+'" style="font-size:12px">'+(lb[v]||H.e(v))+'</span>';}},
+    {key:'action',      label:'액션',       w:'100px',align:'center',render:function(v){return'<span class="badge '+(cls[v]||'bgry')+'" style="font-size:13px">'+(lb[v]||H.e(v))+'</span>';}},
     {key:'user_name',   label:'사용자',     w:'80px'},
     {key:'dept',        label:'부서',       w:'70px'},
-    {key:'share_token', label:'공유토큰',   w:'100px',render:function(v){return v?'<span style="font-family:monospace;font-size:13px;color:var(--muted)">'+H.e(v.slice(0,8))+'...</span>':'-';}},
-    {key:'expires_at',  label:'만료일',     w:'120px',render:function(v){return v?'<span style="font-size:12px">'+H.e(v)+'</span>':'-';}},
+    {key:'share_token', label:'공유토큰',   w:'100px',render:function(v){return v?'<span style="font-family:monospace;font-size:14px;color:var(--muted)">'+H.e(v.slice(0,8))+'...</span>':'-';}},
+    {key:'expires_at',  label:'만료일',     w:'120px',render:function(v){return v?'<span style="font-size:13px">'+H.e(v)+'</span>':'-';}},
   ],data:data});
 },
 _distFilter:function(action){window._distActionF=action;var s=document.getElementById('distActionF');if(s)s.value=action==='all'?'':action;Pages._distApplyFilter();},
@@ -6944,13 +6958,13 @@ _distCreateShare:async function(){
   var expireStr=new Date(r.expiresAt).toLocaleString('ko-KR');
   Modal.open({title:'🔗 외부 공유 링크 발급 완료',size:'sm',
     body:'<div style="text-align:center;padding:8px 0">'+
-      '<div style="font-size:13px;color:var(--muted);margin-bottom:12px">'+(doc?'<b>'+H.e(doc.doc_no)+' '+H.e(doc.title)+'</b><br>':'')+'</div>'+
+      '<div style="font-size:14px;color:var(--muted);margin-bottom:12px">'+(doc?'<b>'+H.e(doc.doc_no)+' '+H.e(doc.title)+'</b><br>':'')+'</div>'+
       '<div style="background:var(--bg2);border:1px solid var(--brd);border-radius:8px;padding:12px;margin-bottom:12px">'+
-        '<div style="font-size:12px;color:var(--muted);margin-bottom:4px">공유 토큰</div>'+
-        '<div style="font-family:monospace;font-size:13px;font-weight:700;word-break:break-all">'+H.e(r.token)+'</div>'+
+        '<div style="font-size:13px;color:var(--muted);margin-bottom:4px">공유 토큰</div>'+
+        '<div style="font-family:monospace;font-size:14px;font-weight:700;word-break:break-all">'+H.e(r.token)+'</div>'+
       '</div>'+
-      '<div style="font-size:12px;color:var(--muted)">⏰ 만료: <b>'+expireStr+'</b> ('+hours+'시간 후)</div>'+
-      '<div style="font-size:12px;color:var(--muted);margin-top:8px">※ 토큰을 복사하여 외부 수신자에게 전달하세요.</div>'+
+      '<div style="font-size:13px;color:var(--muted)">⏰ 만료: <b>'+expireStr+'</b> ('+hours+'시간 후)</div>'+
+      '<div style="font-size:13px;color:var(--muted);margin-top:8px">※ 토큰을 복사하여 외부 수신자에게 전달하세요.</div>'+
     '</div>',
     foot:'<button class="btn bout" onclick="Modal.close()">닫기</button>'+
          '<button class="btn bpri" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+r.token+'\').then(function(){Toast.show(\'복사되었습니다.\',\'ok\');})">📋 토큰 복사</button>',
@@ -7003,7 +7017,7 @@ async doc_review_cycle(){
     '</div>'+
     '<div class="ph" style="margin-top:14px"><div>'+
       '<div class="ptit">🔔 검토 주기 관리</div>'+
-      '<div style="font-size:13px;color:var(--muted)">만료 임박 문서 현황 및 검토 주기 설정</div>'+
+      '<div style="font-size:14px;color:var(--muted)">만료 임박 문서 현황 및 검토 주기 설정</div>'+
     '</div><div class="pac">'+
       '<button class="btn bred bsm" onclick="Pages._rcSendAlert(7)">🚨 D-7 긴급알림</button>'+
       '<button class="btn bamb bsm" onclick="Pages._rcSendAlert(30)">🔔 D-30 알림발송</button>'+
@@ -7052,15 +7066,15 @@ _rcRender:function(rows){
       render:function(v){
         if(!v)return'<span style="color:var(--tl)">-</span>';
         var lb=Pages._getDocStdTypes().find(function(s){return s.code===v;});
-        return'<span class="badge bpur" style="font-size:12px">'+(lb?H.e(lb.label):H.e(v))+'</span>';
+        return'<span class="badge bpur" style="font-size:13px">'+(lb?H.e(lb.label):H.e(v))+'</span>';
       }},
-    {key:'doc_no',        label:'문서번호',   w:rcNoW,render:function(v,row){return'<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';}},
+    {key:'doc_no',        label:'문서번호',   w:rcNoW,render:function(v,row){return'<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';}},
     {key:'title',         label:'제목',       render:function(v,row){return'<span style="font-weight:500;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';}},
     {key:'review_cycle',  label:'검토 주기',  w:'100px',align:'center',
-      render:function(v,row){return'<select class="fsel" style="font-size:12px;padding:2px 4px" onchange="Pages._rcUpdateCycle('+row.id+',this.value)">'+cycleOpts(v)+'</select>';}},
+      render:function(v,row){return'<select class="fsel" style="font-size:13px;padding:2px 4px" onchange="Pages._rcUpdateCycle('+row.id+',this.value)">'+cycleOpts(v)+'</select>';}},
     {key:'next_review_at',label:'다음 검토일',w:'140px',
-      render:function(v,row){return'<input type="date" style="font-size:12px;padding:2px 6px;border:1px solid var(--brd);border-radius:4px;background:var(--bg)" value="'+H.e(v||'')+'" onchange="Pages._rcUpdateDate('+row.id+',this.value)">';}},
-    {key:'next_review_at',label:'D-day',      w:'80px',align:'center',render:function(v){return Pages._dDay(v)||'<span style="font-size:12px;color:var(--muted)">-</span>';}},
+      render:function(v,row){return'<input type="date" style="font-size:13px;padding:2px 6px;border:1px solid var(--brd);border-radius:4px;background:var(--bg)" value="'+H.e(v||'')+'" onchange="Pages._rcUpdateDate('+row.id+',this.value)">';}},
+    {key:'next_review_at',label:'D-day',      w:'80px',align:'center',render:function(v){return Pages._dDay(v)||'<span style="font-size:13px;color:var(--muted)">-</span>';}},
     {key:'dept',          label:'부서',       w:'70px',align:'center'},
     {key:'id',            label:'검토완료',   w:'80px',align:'center',
       render:function(v,row){return'<button class="btn bgrn bxs" onclick="Pages._rcComplete('+v+',\''+H.e(row.review_cycle||'annual')+'\')" title="완료처리-다음주기자동계산">✅ 완료</button>';}},
@@ -7083,7 +7097,7 @@ _rcBulkChange:function(){
   var ids=Tbl.getSel();
   if(!ids.length){Toast.show('변경할 문서를 선택하세요.','warn');return;}
   Modal.open({title:'⚙️ 일괄 검토 주기 변경',size:'sm',
-    body:'<div style="margin-bottom:12px"><div style="font-size:13px;margin-bottom:10px">선택된 <b>'+ids.length+'건</b> 검토 주기 변경</div>'+
+    body:'<div style="margin-bottom:12px"><div style="font-size:14px;margin-bottom:10px">선택된 <b>'+ids.length+'건</b> 검토 주기 변경</div>'+
       '<select class="fc" id="bulkCycleVal"><option value="monthly">매월</option><option value="quarterly">분기</option>'+
       '<option value="biannual">반기</option><option value="annual" selected>연간</option></select></div>',
     foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'+
@@ -7136,13 +7150,13 @@ async doc_recommend(){
   w.innerHTML=
     '<div class="ph"><div>'+
       '<div class="ptit">💡 연관 문서 추천</div>'+
-      '<div style="font-size:13px;color:var(--muted)">태그 기반 연관 문서 탐색 · 유사 문서 추천</div>'+
+      '<div style="font-size:14px;color:var(--muted)">태그 기반 연관 문서 탐색 · 유사 문서 추천</div>'+
     '</div></div>'+
 
     /* ① 문서 선택 — [v2.238] 검색 조건 추가 */
     '<div style="background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:16px 18px;margin-bottom:16px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'+
-        '<div style="font-size:13px;font-weight:700;color:var(--text)">📄 기준 문서 선택</div>'+
+        '<div style="font-size:14px;font-weight:700;color:var(--text)">📄 기준 문서 선택</div>'+
         '<button class="btn bpri bsm" onclick="Pages._rcShowDiagram()" title="연관 문서 네트워크 다이어그램">🕸️ 연관 다이어그램</button>'+
       '</div>'+
       /* [v2.238] 검색 조건 */
@@ -7180,7 +7194,7 @@ async doc_recommend(){
 
     /* ③ 태그 클라우드 */
     '<div style="margin-top:20px">'+
-      '<div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text)">🏷️ 전체 태그 현황 <span style="font-size:12px;font-weight:400;color:var(--muted)">(클릭 시 해당 태그 문서 표시)</span></div>'+
+      '<div style="font-size:15px;font-weight:700;margin-bottom:12px;color:var(--text)">🏷️ 전체 태그 현황 <span style="font-size:13px;font-weight:400;color:var(--muted)">(클릭 시 해당 태그 문서 표시)</span></div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:6px">'+
         tagList.map(function(e){
           var t=e[0], cnt=e[1];
@@ -7191,10 +7205,10 @@ async doc_recommend(){
             'onclick="Pages._rcTagFilter(\''+H.e(t).replace(/'/g,"\\'")+'\')" '+
             'onmouseover="this.style.background=\'#eff6ff\';this.style.borderColor=\'#93c5fd\'" '+
             'onmouseout="this.style.background=\'var(--bg2)\';this.style.borderColor=\'var(--brd)\'">'+
-            H.e(t)+' <span style="font-size:12px;color:var(--muted)">'+cnt+'</span>'+
+            H.e(t)+' <span style="font-size:13px;color:var(--muted)">'+cnt+'</span>'+
           '</button>';
         }).join('')+
-        (!tagList.length?'<div style="color:var(--muted);font-size:13px">등록된 태그가 없습니다.</div>':'')+
+        (!tagList.length?'<div style="color:var(--muted);font-size:14px">등록된 태그가 없습니다.</div>':'')+
       '</div>'+
     '</div>';
 
@@ -7279,11 +7293,11 @@ _rcShowDiagram:function(){
   panel.style.display='';
   panel.innerHTML=
     '<div style="border:1px solid var(--brd);border-radius:12px;padding:12px;background:var(--card);overflow:auto">'+
-    '<div style="font-size:13px;font-weight:700;margin-bottom:8px">🕸️ 연관 문서 네트워크 (클릭하면 선택됩니다)</div>'+
+    '<div style="font-size:14px;font-weight:700;margin-bottom:8px">🕸️ 연관 문서 네트워크 (클릭하면 선택됩니다)</div>'+
     '<svg width="100%" viewBox="0 0 640 370" style="max-height:370px">'+
       edgeSvg+nodeSvg+legend+
     '</svg>'+
-    '<div style="font-size:12px;color:var(--muted);margin-top:4px">선이 많을수록 공통 태그가 많습니다. 최대 20개 문서 표시.</div>'+
+    '<div style="font-size:13px;color:var(--muted);margin-top:4px">선이 많을수록 공통 태그가 많습니다. 최대 20개 문서 표시.</div>'+
     '</div>';
 },
 
@@ -7305,9 +7319,9 @@ _rcLoadRecommend:function(docId){
   if(badgesEl){
     badgesEl.innerHTML=baseTags.length
       ?baseTags.map(function(t){
-          return'<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600">'+H.e(t)+'</span>';
+          return'<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:600">'+H.e(t)+'</span>';
         }).join('')
-      :'<span style="font-size:12px;color:var(--muted)">태그 없음</span>';
+      :'<span style="font-size:13px;color:var(--muted)">태그 없음</span>';
   }
 
   /* 연관도 계산: 공통 태그 수 기준 */
@@ -7324,14 +7338,14 @@ _rcLoadRecommend:function(docId){
     el.innerHTML=
       '<div style="background:var(--bg2);border-radius:10px;padding:24px;text-align:center;color:var(--muted)">'+
         '<div style="font-size:28px;margin-bottom:8px">📭</div>'+
-        '<div>연관 문서가 없습니다.<br><span style="font-size:12px">태그를 추가하면 더 많은 문서를 추천받을 수 있습니다.</span></div>'+
+        '<div>연관 문서가 없습니다.<br><span style="font-size:13px">태그를 추가하면 더 많은 문서를 추천받을 수 있습니다.</span></div>'+
       '</div>';
     return;
   }
 
   /* 결과 렌더 */
   el.innerHTML=
-    '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+
+    '<div style="font-size:14px;color:var(--muted);margin-bottom:10px">'+
       '<b>'+H.e(base.doc_no)+'</b> 기준 — 연관 문서 <b>'+scored.length+'</b>건'+
     '</div>'+
     '<div style="display:flex;flex-direction:column;gap:8px">'+
@@ -7345,25 +7359,25 @@ _rcLoadRecommend:function(docId){
         'onmouseover="this.style.borderColor=\'#93c5fd\';this.style.background=\'#eff6ff\'" '+
         'onmouseout="this.style.borderColor=\'var(--brd)\';this.style.background=\'var(--card)\'">'+
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">'+
-          '<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">'+H.e(r.doc_no||'-')+'</span>'+
-          '<span style="font-weight:600;font-size:13px;flex:1">'+H.e(r.title||'-')+'</span>'+
+          '<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">'+H.e(r.doc_no||'-')+'</span>'+
+          '<span style="font-weight:600;font-size:14px;flex:1">'+H.e(r.title||'-')+'</span>'+
           Pages._dBadge(r.status)+
-          '<span style="background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px">'+H.e(r.current_ver||'-')+'</span>'+
+          '<span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:1px 6px;border-radius:4px">'+H.e(r.current_ver||'-')+'</span>'+
         '</div>'+
         /* 공통 태그 */
         '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+
-          '<span style="font-size:12px;color:var(--muted)">공통 태그:</span>'+
+          '<span style="font-size:13px;color:var(--muted)">공통 태그:</span>'+
           x.common.map(function(t){
-            return'<span style="background:#fef9c3;color:#92400e;border:1px solid #fde68a;font-size:12px;padding:1px 6px;border-radius:3px;font-weight:600">'+H.e(t)+'</span>';
+            return'<span style="background:#fef9c3;color:#92400e;border:1px solid #fde68a;font-size:13px;padding:1px 6px;border-radius:3px;font-weight:600">'+H.e(t)+'</span>';
           }).join('')+
         '</div>'+
         /* 연관도 바 */
         '<div style="display:flex;align-items:center;gap:8px">'+
-          '<span style="font-size:12px;color:var(--muted);width:40px">연관도</span>'+
+          '<span style="font-size:13px;color:var(--muted);width:40px">연관도</span>'+
           '<div style="flex:1;height:5px;background:var(--brd);border-radius:3px;overflow:hidden">'+
             '<div style="height:100%;background:'+barClr+';width:'+pct+'%;border-radius:3px;transition:width .3s"></div>'+
           '</div>'+
-          '<span style="font-size:12px;font-weight:700;color:'+barClr+';width:34px;text-align:right">'+pct+'%</span>'+
+          '<span style="font-size:13px;font-weight:700;color:'+barClr+';width:34px;text-align:right">'+pct+'%</span>'+
         '</div>'+
       '</div>';
     }).join('')+
@@ -7379,7 +7393,7 @@ _rcTagFilter:function(tag){
   var sel=document.getElementById('rcDocSel');
   if(sel) sel.value='';
   var badges=document.getElementById('rcTagBadges');
-  if(badges) badges.innerHTML='<span style="background:#fef9c3;color:#92400e;border:1px solid #fde68a;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px">🏷️ '+H.e(tag)+'</span>';
+  if(badges) badges.innerHTML='<span style="background:#fef9c3;color:#92400e;border:1px solid #fde68a;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px">🏷️ '+H.e(tag)+'</span>';
 
   var el=document.getElementById('rcResult');
   if(!filtered.length){
@@ -7388,7 +7402,7 @@ _rcTagFilter:function(tag){
   }
 
   el.innerHTML=
-    '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+
+    '<div style="font-size:14px;color:var(--muted);margin-bottom:10px">'+
       '🏷️ <b>'+H.e(tag)+'</b> 태그 문서 <b>'+filtered.length+'</b>건'+
     '</div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">'+
@@ -7398,14 +7412,14 @@ _rcTagFilter:function(tag){
         'onmouseover="this.style.borderColor=\'#93c5fd\';this.style.background=\'#eff6ff\'" '+
         'onmouseout="this.style.borderColor=\'var(--brd)\';this.style.background=\'var(--card)\'">'+
         '<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">'+
-          '<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">'+H.e(r.doc_no||'-')+'</span>'+
+          '<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">'+H.e(r.doc_no||'-')+'</span>'+
           Pages._dBadge(r.status)+
         '</div>'+
-        '<div style="font-weight:600;font-size:12px;margin-bottom:6px;line-height:1.4">'+H.e(r.title||'-')+'</div>'+
+        '<div style="font-weight:600;font-size:13px;margin-bottom:6px;line-height:1.4">'+H.e(r.title||'-')+'</div>'+
         '<div style="display:flex;gap:4px;flex-wrap:wrap">'+
           (r.tags||[]).map(function(t){
             var isMatch=(t===tag);
-            return'<span style="background:'+(isMatch?'#fef9c3':'#f1f5f9')+';color:'+(isMatch?'#92400e':'#475569')+';border:1px solid '+(isMatch?'#fde68a':'transparent')+';font-size:12px;padding:1px 5px;border-radius:3px;'+(isMatch?'font-weight:600':'')+'\">'+H.e(t)+'</span>';
+            return'<span style="background:'+(isMatch?'#fef9c3':'#f1f5f9')+';color:'+(isMatch?'#92400e':'#475569')+';border:1px solid '+(isMatch?'#fde68a':'transparent')+';font-size:13px;padding:1px 5px;border-radius:3px;'+(isMatch?'font-weight:600':'')+'\">'+H.e(t)+'</span>';
           }).join('')+
         '</div>'+
       '</div>';
@@ -7467,7 +7481,7 @@ async doc_dashboard(){
   w.innerHTML=
     '<div class="ph"><div>'+
       '<div class="ptit">📊 문서 현황 대시보드</div>'+
-      '<div style="font-size:13px;color:var(--muted);margin-top:2px">ISO 9001 문서화된 정보 관리 현황</div>'+
+      '<div style="font-size:14px;color:var(--muted);margin-top:2px">ISO 9001 문서화된 정보 관리 현황</div>'+
     '</div><div class="pac">'+
       '<button class="btn bout bsm" onclick="Pages._dashRefresh()">🔄 새로고침</button>'+
       '<button class="btn bsm ai-loading-btn" style="background:#fbbf24;color:#1f2937;border:none;font-weight:700" onclick="Pages._aiDocDashAnalyze()" title="AI로 문서 현황 종합 분석">🤖 AI 현황 분석</button>'+
@@ -7501,24 +7515,24 @@ async doc_dashboard(){
 
       /* 유형별 분포 */
       '<div style="background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:20px">'+
-        '<div style="font-size:14px;font-weight:700;margin-bottom:16px;color:var(--text)">📂 유형별 분포</div>'+
+        '<div style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--text)">📂 유형별 분포</div>'+
         '<div id="dashTypeChart"></div>'+
       '</div>'+
 
       /* 상태별 현황 + 심사준비율 */
       '<div style="background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:20px">'+
-        '<div style="font-size:14px;font-weight:700;margin-bottom:16px;color:var(--text)">📊 상태별 현황</div>'+
+        '<div style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--text)">📊 상태별 현황</div>'+
         '<div id="dashStatusChart"></div>'+
         /* 심사 준비율 게이지 */
         '<div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--brd)">'+
           '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'+
-            '<span style="font-size:13px;font-weight:700;color:var(--text)">🏅 심사 준비율</span>'+
+            '<span style="font-size:14px;font-weight:700;color:var(--text)">🏅 심사 준비율</span>'+
             '<span style="font-size:18px;font-weight:700;color:'+(readyPct>=80?'#3fa873':readyPct>=60?'#d6952f':'#cd5b63')+'">'+readyPct+'%</span>'+
           '</div>'+
           '<div style="height:12px;background:var(--bg2);border-radius:6px;overflow:hidden">'+
             '<div style="height:100%;background:'+(readyPct>=80?'#5fbf94':readyPct>=60?'#e3ab52':'#e08089')+';width:'+readyPct+'%;border-radius:6px;transition:width .6s ease"></div>'+
           '</div>'+
-          '<div style="font-size:12px;color:var(--muted);margin-top:6px">'+
+          '<div style="font-size:13px;color:var(--muted);margin-top:6px">'+
             '유효 '+byStatus.active+'건 / (유효+검토중) '+readyBase+'건 기준'+
           '</div>'+
         '</div>'+
@@ -7528,9 +7542,9 @@ async doc_dashboard(){
 
     /* ③ 최근 등록/개정 */
     '<div style="background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:20px">'+
-      '<div style="font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text)">🕐 최근 등록/개정 문서</div>'+
+      '<div style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text)">🕐 최근 등록/개정 문서</div>'+
       (recent.length
-        ?'<table style="width:100%;border-collapse:collapse;font-size:13px">'+
+        ?'<table style="width:100%;border-collapse:collapse;font-size:14px">'+
           '<thead><tr style="background:var(--bg2)">'+
             '<th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);width:'+recentNoW+'px;border-radius:8px 0 0 8px">문서번호</th>'+
             '<th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted)">제목</th>'+
@@ -7540,17 +7554,17 @@ async doc_dashboard(){
           '</tr></thead><tbody>'+
           recent.map(function(r){
             return'<tr style="border-bottom:1px solid var(--brd)" onmouseover="this.style.background=\'var(--hover)\'" onmouseout="this.style.background=\'\'">'+
-              '<td style="padding:11px 14px"><span style="font-family:monospace;font-size:13px;font-weight:700;color:#3b82c4;cursor:pointer" onclick="Pages.doc_history('+r.id+')">'+H.e(r.doc_no||'-')+'</span></td>'+
+              '<td style="padding:11px 14px"><span style="font-family:monospace;font-size:14px;font-weight:700;color:#3b82c4;cursor:pointer" onclick="Pages.doc_history('+r.id+')">'+H.e(r.doc_no||'-')+'</span></td>'+
               '<td style="padding:11px 14px;font-weight:500;cursor:pointer" onclick="Pages.doc_history('+r.id+')">'+H.e(r.title||'-')+'</td>'+
-              '<td style="padding:11px 14px;text-align:center"><span style="background:#ede9fe;color:#6d4fb8;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px">'+H.e(r.current_ver||'-')+'</span></td>'+
+              '<td style="padding:11px 14px;text-align:center"><span style="background:#ede9fe;color:#6d4fb8;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px">'+H.e(r.current_ver||'-')+'</span></td>'+
               '<td style="padding:11px 14px;text-align:center">'+Pages._dBadge(r.status)+'</td>'+
-              '<td style="padding:11px 14px;text-align:right;font-size:12px;color:var(--muted)">'+
+              '<td style="padding:11px 14px;text-align:right;font-size:13px;color:var(--muted)">'+
                 (r.created_at?new Date(r.created_at).toLocaleDateString('ko-KR'):'-')+
               '</td>'+
             '</tr>';
           }).join('')+
           '</tbody></table>'
-        :'<div style="padding:32px;text-align:center;color:var(--muted);font-size:13px">등록된 문서가 없습니다.</div>')+
+        :'<div style="padding:32px;text-align:center;color:var(--muted);font-size:14px">등록된 문서가 없습니다.</div>')+
     '</div>'+
 
     /* ④ 업무 흐름도 — 가로형, 각 박스 클릭 시 해당 메뉴로 이동 */
@@ -7582,8 +7596,8 @@ _dashFlowSvg(){
   }
   var svg=''+
   '<div style="background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:20px;margin-top:18px">'+
-    '<div style="font-size:14px;font-weight:700;margin-bottom:4px;color:var(--text)">🔀 문서관리 업무 흐름</div>'+
-    '<div style="font-size:12px;color:var(--muted);margin-bottom:14px">박스를 클릭하면 해당 메뉴로 이동합니다</div>'+
+    '<div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">🔀 문서관리 업무 흐름</div>'+
+    '<div style="font-size:13px;color:var(--muted);margin-bottom:14px">박스를 클릭하면 해당 메뉴로 이동합니다</div>'+
     '<div style="width:100%;overflow-x:auto">'+
     '<svg viewBox="0 0 860 230" style="width:100%;min-width:760px;height:auto" preserveAspectRatio="xMinYMid meet">'+
       '<defs><marker id="dashArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
@@ -7641,14 +7655,14 @@ _dashRenderCharts:function(){
     typeEl.innerHTML=entries.map(function(e,i){
       var pct=Math.round((e[1]/maxVal)*100);
       return'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
-        '<div style="width:78px;font-size:13px;color:var(--muted);text-align:right;flex-shrink:0;font-weight:500">'+H.e(e[0])+'</div>'+
+        '<div style="width:78px;font-size:14px;color:var(--muted);text-align:right;flex-shrink:0;font-weight:500">'+H.e(e[0])+'</div>'+
         '<div style="flex:1;height:22px;background:var(--bg2);border-radius:6px;overflow:hidden">'+
           '<div style="height:100%;background:'+(colors[i%colors.length])+';width:'+pct+'%;border-radius:6px;transition:width .5s ease;display:flex;align-items:center;padding-left:8px">'+
-            '<span style="font-size:12px;color:#fff;font-weight:700;white-space:nowrap">'+e[1]+'건</span>'+
+            '<span style="font-size:13px;color:#fff;font-weight:700;white-space:nowrap">'+e[1]+'건</span>'+
           '</div>'+
         '</div>'+
       '</div>';
-    }).join('')||'<div style="color:var(--muted);font-size:13px">데이터 없음</div>';
+    }).join('')||'<div style="color:var(--muted);font-size:14px">데이터 없음</div>';
   }
 
   /* ② 상태별 현황 — 컬러 스택 바 */
@@ -7668,7 +7682,7 @@ _dashRenderCharts:function(){
         statusDef.filter(function(s){return byStatus[s.key]>0;}).map(function(s){
           var pct=Math.round((byStatus[s.key]/total2)*100);
           return'<div style="background:'+s.clr+';width:'+pct+'%;display:flex;align-items:center;justify-content:center" title="'+s.label+': '+byStatus[s.key]+'건">'+
-            (pct>8?'<span style="font-size:12px;color:#fff;font-weight:700">'+pct+'%</span>':'')+
+            (pct>8?'<span style="font-size:13px;color:#fff;font-weight:700">'+pct+'%</span>':'')+
           '</div>';
         }).join('')+
       '</div>'+
@@ -7677,7 +7691,7 @@ _dashRenderCharts:function(){
         statusDef.map(function(s){
           return'<div style="display:flex;align-items:center;gap:6px">'+
             '<div style="width:11px;height:11px;border-radius:3px;background:'+s.clr+'"></div>'+
-            '<span style="font-size:13px;color:var(--muted);font-weight:500">'+s.label+' '+byStatus[s.key]+'</span>'+
+            '<span style="font-size:14px;color:var(--muted);font-weight:500">'+s.label+' '+byStatus[s.key]+'</span>'+
           '</div>';
         }).join('')+
       '</div>';
@@ -7733,7 +7747,7 @@ async qna(){
     /* ② 헤더 */
     '<div class="ph" style="margin-top:14px"><div>'+
       '<div class="ptit">❓ Q&A</div>'+
-      '<div style="font-size:12px;color:var(--muted)">매뉴얼 · 질문/오류 접수 · 팁 & 기타</div>'+
+      '<div style="font-size:13px;color:var(--muted)">매뉴얼 · 질문/오류 접수 · 팁 & 기타</div>'+
     '</div><div class="pac">'+
       '<button class="btn bpri btn-f2" onclick="Pages._qnaForm()">+ 등록 <span class="kbd">F2</span></button>'+
     '</div></div>'+
@@ -7804,18 +7818,18 @@ _qnaRender:function(rows){
       {key:'is_pinned',  label:'',       w:'28px', align:'center',
         render:function(v){return v?'<span style="color:#f59e0b">📌</span>':'';}},
       {key:'category',   label:'분류',   w:'80px', align:'center',
-        render:function(v){return'<span class="badge '+(catC[v]||'bgry')+'" style="font-size:12px">'+(catL[v]||v)+'</span>';}},
+        render:function(v){return'<span class="badge '+(catC[v]||'bgry')+'" style="font-size:13px">'+(catL[v]||v)+'</span>';}},
       {key:'title',      label:'제목',
         render:function(v,row){
           var fileIcon=(row.file_url?'📎 ':'');
           return'<span style="font-weight:600;cursor:pointer" onclick="Pages._qnaDetail('+row.id+')">'+fileIcon+H.e(v||'-')+'</span>';}},
       {key:'status',     label:'상태',   w:'72px', align:'center',
-        render:function(v){return'<span class="badge '+(stC[v]||'bgry')+'" style="font-size:12px">'+(stL[v]||v)+'</span>';}},
+        render:function(v){return'<span class="badge '+(stC[v]||'bgry')+'" style="font-size:13px">'+(stL[v]||v)+'</span>';}},
       {key:'author',     label:'작성자', w:'70px', align:'center'},
       {key:'view_count', label:'조회',   w:'48px', align:'center',
-        render:function(v){return'<span style="font-size:12px;color:var(--muted)">'+((v||0))+'</span>';}},
+        render:function(v){return'<span style="font-size:13px;color:var(--muted)">'+((v||0))+'</span>';}},
       {key:'created_at', label:'등록일', w:'90px',
-        render:function(v){return v?'<span style="font-size:12px">'+new Date(v).toLocaleDateString('ko-KR')+'</span>':'-';}},
+        render:function(v){return v?'<span style="font-size:13px">'+new Date(v).toLocaleDateString('ko-KR')+'</span>':'-';}},
       {key:'file_url',   label:'파일',   w:'48px', align:'center',
         render:function(v){return v?'<a href="'+H.e(v)+'" target="_blank" title="첨부파일 열기" style="font-size:16px;text-decoration:none">📎</a>':'<span style="color:var(--tl)">—</span>';}},
     ],
@@ -7853,45 +7867,45 @@ _qnaDetail:async function(id){
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+
         '<span class="badge '+(({manual:'bblu',qna:'bamb',tip:'bgrn'})[r.category]||'bgry')+'">'+(catL[r.category]||r.category)+'</span>'+
         '<span class="badge '+(stC[r.status]||'bgry')+'">'+(stL[r.status]||r.status)+'</span>'+
-        (r.is_pinned?'<span style="color:#f59e0b;font-size:12px">📌 고정</span>':'')+
-        (isAdmin?'<select class="fsel" style="font-size:12px;padding:2px 6px;margin-left:auto" onchange="Pages._qnaChgStatus('+r.id+',this.value)">'+
+        (r.is_pinned?'<span style="color:#f59e0b;font-size:13px">📌 고정</span>':'')+
+        (isAdmin?'<select class="fsel" style="font-size:13px;padding:2px 6px;margin-left:auto" onchange="Pages._qnaChgStatus('+r.id+',this.value)">'+
           '<option value="open"'+(r.status==='open'?' selected':'')+'>접수</option>'+
           '<option value="in_progress"'+(r.status==='in_progress'?' selected':'')+'>처리중</option>'+
           '<option value="resolved"'+(r.status==='resolved'?' selected':'')+'>해결됨</option>'+
           '<option value="closed"'+(r.status==='closed'?' selected':'')+'>닫힘</option>'+
         '</select>'+
         /* [v2.236] AI 답변 초안 버튼 */
-        '<button class="btn bxs bpur" style="font-size:12px;padding:3px 8px;margin-left:6px" onclick="Pages._qnaAiDraft('+r.id+')">🤖 AI 초안</button>':'')+
+        '<button class="btn bxs bpur" style="font-size:13px;padding:3px 8px;margin-left:6px" onclick="Pages._qnaAiDraft('+r.id+')">🤖 AI 초안</button>':'')+
       '</div>'+
       '<div style="font-size:16px;font-weight:700;margin-bottom:6px">'+H.e(r.title)+'</div>'+
-      '<div style="font-size:12px;color:var(--muted);margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap">'+
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap">'+
         '<span>✍️ '+H.e(r.author)+'</span>'+
         '<span>'+(r.created_at?new Date(r.created_at).toLocaleDateString('ko-KR'):'-')+'</span>'+
         '<span>👁️ '+(r.view_count||0)+' 조회</span>'+
       '</div>'+
       /* 본문 */
-      '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;padding:14px;background:var(--bg2);border-radius:var(--r);margin-bottom:14px">'+H.e(r.body||'')+'</div>'+
+      '<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;padding:14px;background:var(--bg2);border-radius:var(--r);margin-bottom:14px">'+H.e(r.body||'')+'</div>'+
       /* 첨부파일 */
-      (r.file_url?'<div style="margin-bottom:14px"><a href="'+H.e(r.file_url)+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);font-size:12px;color:var(--acc);text-decoration:none">📎 '+H.e(r.file_name||'첨부파일')+' <span style="font-size:12px;color:var(--muted)">다운로드</span></a></div>':'')+
+      (r.file_url?'<div style="margin-bottom:14px"><a href="'+H.e(r.file_url)+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);font-size:13px;color:var(--acc);text-decoration:none">📎 '+H.e(r.file_name||'첨부파일')+' <span style="font-size:13px;color:var(--muted)">다운로드</span></a></div>':'')+
       /* 답변 목록 */
-      '<div style="font-size:13px;font-weight:600;margin-bottom:10px">💬 답변 '+replies.length+'건</div>'+
+      '<div style="font-size:14px;font-weight:600;margin-bottom:10px">💬 답변 '+replies.length+'건</div>'+
       '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">'+
       replies.map(function(rep){
         return'<div style="background:'+(rep.is_answer?'#f0fdf4':'var(--bg2)')+';border:1px solid '+(rep.is_answer?'#86efac':'var(--brd)')+';border-radius:var(--r);padding:10px 14px">'+
           '<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap">'+
-            (rep.is_answer?'<span style="font-size:12px;font-weight:700;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:3px">✅ 공식 답변</span>':'')+
-            '<span style="font-size:12px;font-weight:600">'+H.e(rep.author)+'</span>'+
-            '<span style="font-size:12px;color:var(--muted)">'+(rep.created_at?new Date(rep.created_at).toLocaleDateString('ko-KR'):'')+'</span>'+
+            (rep.is_answer?'<span style="font-size:13px;font-weight:700;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:3px">✅ 공식 답변</span>':'')+
+            '<span style="font-size:13px;font-weight:600">'+H.e(rep.author)+'</span>'+
+            '<span style="font-size:13px;color:var(--muted)">'+(rep.created_at?new Date(rep.created_at).toLocaleDateString('ko-KR'):'')+'</span>'+
             (isAdmin?'<button class="btn bxs berr" style="margin-left:auto" onclick="Pages._qnaDelReply('+rep.id+','+r.id+')">삭제</button>':'')+
           '</div>'+
-          '<div style="font-size:13px;line-height:1.6;white-space:pre-wrap">'+H.e(rep.body)+'</div>'+
+          '<div style="font-size:14px;line-height:1.6;white-space:pre-wrap">'+H.e(rep.body)+'</div>'+
         '</div>';
       }).join('')+
-      (!replies.length?'<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px">아직 답변이 없습니다.</div>':'')+
+      (!replies.length?'<div style="text-align:center;padding:16px;color:var(--muted);font-size:14px">아직 답변이 없습니다.</div>':'')+
       '</div>'+
       /* 답변 작성 */
       '<div style="border-top:1px solid var(--brd);padding-top:14px">'+
-        '<div style="font-size:12px;font-weight:600;margin-bottom:6px">답변 작성</div>'+
+        '<div style="font-size:13px;font-weight:600;margin-bottom:6px">답변 작성</div>'+
         '<textarea id="qnaReplyTxt" rows="3" class="fc" placeholder="답변 내용 입력..."></textarea>'+
         '<div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">'+
           (isAdmin?'<button class="btn bgrn bsm" onclick="Pages._qnaReply('+r.id+',true)">✅ 공식 답변</button>':'')+
@@ -7932,7 +7946,7 @@ _qnaAiDraft:async function(id){
     replyEl.focus();
     Toast.show('✅ AI 답변 초안이 입력창에 삽입됐습니다.','ok');
   } else {
-    Modal.alert({title:'🤖 AI 답변 초안',body:`<div style="white-space:pre-wrap;font-size:13px;line-height:1.7;padding:12px;background:var(--bg2);border-radius:8px">${H.e(draft)}</div>`,size:'mlg'});
+    Modal.alert({title:'🤖 AI 답변 초안',body:`<div style="white-space:pre-wrap;font-size:14px;line-height:1.7;padding:12px;background:var(--bg2);border-radius:8px">${H.e(draft)}</div>`,size:'mlg'});
   }
 },
 
@@ -7974,11 +7988,11 @@ _qnaForm:async function(editId){
       '<textarea class="fc" id="qfBody" rows="5" placeholder="내용을 입력하세요">'+H.e(edit?edit.body:'')+'</textarea></div>'+
     '<div class="fgroup ff"><label class="fl">첨부 파일</label>'+
       '<div style="display:flex;align-items:center;gap:8px">'+
-        '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px dashed var(--brd);border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--muted)">'+
+        '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px dashed var(--brd);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--muted)">'+
           '📁 파일 선택'+
           '<input type="file" id="qfFile" style="display:none" onchange="Pages._qnaFilePreview(this)">'+
         '</label>'+
-        '<span id="qfFileName" style="font-size:12px;color:var(--muted)">'+(edit&&edit.file_name?'📎 '+H.e(edit.file_name):'선택된 파일 없음')+'</span>'+
+        '<span id="qfFileName" style="font-size:13px;color:var(--muted)">'+(edit&&edit.file_name?'📎 '+H.e(edit.file_name):'선택된 파일 없음')+'</span>'+
       '</div>'+
     '</div>'+
     (isAdmin?'<div class="fgroup"><label class="fl">고정글</label>'+
@@ -8051,23 +8065,23 @@ _recCss:function(){
    '.rc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #eef1f7}'+
    '.rc-box{font-size:20px;font-weight:800;color:#c3cbd9;cursor:pointer;padding:0 4px}.rc-box.on{color:#1e293b}'+
    '.rc-tabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid #eef1f7}'+
-   '.rc-tab{padding:11px 2px;font-size:13px;font-weight:600;color:#7b8798;cursor:pointer;border-bottom:2px solid transparent}'+
+   '.rc-tab{padding:11px 2px;font-size:14px;font-weight:600;color:#7b8798;cursor:pointer;border-bottom:2px solid transparent}'+
    '.rc-tab.on{color:#1e293b;border-bottom-color:#1e293b}.rc-tab small{color:#a0aabb;font-weight:500;margin-left:3px}'+
    '.rc-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #eef1f7;background:#fafbfe}'+
-   '.rc-filter select{font-size:12px;border:1px solid #dfe5f0;border-radius:16px;padding:4px 10px;background:#fff;color:#475569;max-width:150px}'+
-   '.rc-cnt{margin-left:auto;font-size:12px;color:#8b97ab}.rc-cnt b{color:#1e293b}'+
+   '.rc-filter select{font-size:13px;border:1px solid #dfe5f0;border-radius:16px;padding:4px 10px;background:#fff;color:#475569;max-width:150px}'+
+   '.rc-cnt{margin-left:auto;font-size:13px;color:#8b97ab}.rc-cnt b{color:#1e293b}'+
    '.rc-seg{display:inline-flex;border:1px solid #dfe5f0;border-radius:8px;overflow:hidden}'+
-   '.rc-seg button{border:0;background:#fff;padding:5px 11px;font-size:12px;cursor:pointer;color:#64748b}.rc-seg button.on{background:#e8f0fe;color:#1a5fa8;font-weight:700}'+
+   '.rc-seg button{border:0;background:#fff;padding:5px 11px;font-size:13px;cursor:pointer;color:#64748b}.rc-seg button.on{background:#e8f0fe;color:#1a5fa8;font-weight:700}'+
    '.rc-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #f0f3f9;cursor:pointer}.rc-row:hover{background:#f7faff}'+
    '.rc-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}'+
-   '.rc-main{flex:1;min-width:0}.rc-l1{display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;margin-bottom:3px;flex-wrap:wrap}.rc-l1 b{color:#1e293b;font-size:13px}'+
-   '.rc-l2{font-size:14px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
-   '.rc-l2 span{font-weight:400;font-size:12px;color:#8b97ab;margin-left:8px}'+
+   '.rc-main{flex:1;min-width:0}.rc-l1{display:flex;align-items:center;gap:7px;font-size:13px;color:#64748b;margin-bottom:3px;flex-wrap:wrap}.rc-l1 b{color:#1e293b;font-size:14px}'+
+   '.rc-l2{font-size:15px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   '.rc-l2 span{font-weight:400;font-size:13px;color:#8b97ab;margin-left:8px}'+
    '.rc-r{display:flex;align-items:center;gap:8px;flex:none}'+
-   '.rc-av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;border:2px solid #fff;margin-left:-8px}'+
+   '.rc-av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;border:2px solid #fff;margin-left:-8px}'+
    '.rc-star{font-size:18px;color:#d5dbe6;cursor:pointer;line-height:1}.rc-star.on{color:#f5b301}.rc-star.off{opacity:.35;cursor:not-allowed}'+
-   '.rc-b{font-size:12px;font-weight:700;padding:2px 8px;border-radius:5px;display:inline-block}'+
-   '.rc-selbar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff7ed;border-bottom:1px solid #fde4c8;font-size:12px}'+
+   '.rc-b{font-size:13px;font-weight:700;padding:2px 8px;border-radius:5px;display:inline-block}'+
+   '.rc-selbar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff7ed;border-bottom:1px solid #fde4c8;font-size:13px}'+
    '.rc-empty{padding:50px;text-align:center;color:#94a3b8}';
   document.head.appendChild(st);
 },
@@ -8231,17 +8245,17 @@ _recRenderCards:function(rows){
     if(r.file_url && !(App.files[k]&&App.files[k].length)) App.files[k]=[{name:r.file_name||'첨부파일',path:null,url:r.file_url,size:'',date:''}];
     var ap=(window._recAppr||{})[r.id]; var avs='';
     if(ap&&ap.ids) ap.ids.slice(0,3).forEach(function(i){var n=users[i]||'?'; avs+='<span class="rc-av" style="background:'+AV[(Number(i)||0)%AV.length]+'" title="'+H.e(n)+'">'+H.e(n.charAt(0))+'</span>';});
-    if(ap&&ap.ids&&ap.ids.length>3) avs+='<span style="margin-left:4px;font-size:12px;color:#8b97ab">+'+(ap.ids.length-3)+'명</span>';
+    if(ap&&ap.ids&&ap.ids.length>3) avs+='<span style="margin-left:4px;font-size:13px;color:#8b97ab">+'+(ap.ids.length-3)+'명</span>';
     var star=window._recHasImp?'<span class="rc-star'+(r.is_important?' on':'')+'" title="중요 표시" onclick="event.stopPropagation();Pages._recStar('+r.id+')">★</span>':'';
     var due=r.next_review_at?(' · 검토일 '+H.e(r.next_review_at)+' '+Pages._dDay(r.next_review_at)):'';
     html+='<div class="rc-row" onclick="Pages._recOpen('+r.id+')">'+
       '<input type="checkbox" '+(U.sel[r.id]?'checked ':'')+'onclick="event.stopPropagation()" onchange="Pages._recSelOne('+r.id+',this.checked)">'+
       '<div class="rc-ic" style="background:'+p[0]+';color:'+p[1]+'">📋</div>'+
       '<div class="rc-main"><div class="rc-l1"><b>'+H.e(r.created_by||'-')+'</b><span>'+dt(r.updated_at||r.created_at)+'</span>'+badge(r)+
-        (lb?'<span class="badge bpur" style="font-size:12px">'+H.e(lb.label)+'</span>':'')+(r.dept?'<span>'+H.e(r.dept)+'</span>':'')+'</div>'+
+        (lb?'<span class="badge bpur" style="font-size:13px">'+H.e(lb.label)+'</span>':'')+(r.dept?'<span>'+H.e(r.dept)+'</span>':'')+'</div>'+
         '<div class="rc-l2">'+H.e(r.title||'-')+'<span>기록번호: '+H.e(r.doc_no||'-')+(r.current_ver?' · '+H.e(r.current_ver):'')+due+'</span></div></div>'+
       '<div class="rc-r">'+FM.btn(k)+
-        '<button class="btn bxs bblu" style="font-size:12px;padding:3px 8px" title="문서 열람(화면 분할)" data-doc-id="'+Number(r.id)+'" data-doc-title="'+H.e(r.title||'')+'" onclick="event.stopPropagation();window._docViewTarget={id:+this.dataset.docId,title:this.dataset.docTitle};Pages._docSplitView(window._docViewTarget.id,window._docViewTarget.title)">👁 열람</button>'+
+        '<button class="btn bxs bblu" style="font-size:13px;padding:3px 8px" title="문서 열람(화면 분할)" data-doc-id="'+Number(r.id)+'" data-doc-title="'+H.e(r.title||'')+'" onclick="event.stopPropagation();window._docViewTarget={id:+this.dataset.docId,title:this.dataset.docTitle};Pages._docSplitView(window._docViewTarget.id,window._docViewTarget.title)">👁 열람</button>'+
         '<span style="display:inline-flex;padding-left:8px">'+avs+'</span>'+star+'</div></div>';
   });
   el.innerHTML=html+'</div>';
@@ -8260,7 +8274,7 @@ _recDelete:function(ids){
   Modal.confirm({
     title:'🗑️ 기록 삭제',
     msg:'<div style="text-align:center"><div style="font-size:28px">⚠️</div>'+
-        '<div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">'+ids.length+'건</b>을 삭제합니다.</div></div>',
+        '<div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">'+ids.length+'건</b>을 삭제합니다.</div></div>',
     danger:true,
     onOk:async function(){
       for(var i=0;i<ids.length;i++) await SB.deleteDocMaster(ids[i]);
@@ -8284,27 +8298,27 @@ _recRenderTable:function(rows){
         render:function(v){
           if(!v)return'<span style="color:var(--tl)">-</span>';
           var lb=Pages._getDocStdTypes().find(function(s){return s.code===v;});
-          return'<span class="badge bpur" style="font-size:12px">'+(lb?H.e(lb.label):H.e(v))+'</span>';
+          return'<span class="badge bpur" style="font-size:13px">'+(lb?H.e(lb.label):H.e(v))+'</span>';
         }},
       {key:'doc_no',        label:'기록번호',   w:recNoW,
         render:function(v,row){
-          return'<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';
+          return'<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';
         }},
       {key:'title',         label:'제목',
         render:function(v,row){
           return'<span style="font-weight:500;cursor:pointer" onclick="Pages.doc_history('+row.id+')">'+H.e(v||'-')+'</span>';
         }},
       {key:'current_ver',   label:'버전',       w:'58px', align:'center',
-        render:function(v){return'<span style="background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px">'+H.e(v||'-')+'</span>';}},
+        render:function(v){return'<span style="background:#ede9fe;color:#5b21b6;font-size:13px;font-weight:700;padding:2px 6px;border-radius:4px">'+H.e(v||'-')+'</span>';}},
       {key:'status',        label:'상태',       w:'72px', align:'center',
         render:function(v){return Pages._dBadge(v);}},
       {key:'next_review_at',label:'다음 검토일', w:'110px',
         render:function(v){return H.e(v||'-')+' '+Pages._dDay(v);}},
       {key:'dept',          label:'부서',       w:'68px', align:'center'},
       {key:'created_by',    label:'작성자',     w:'70px', align:'center',
-        render:function(v){return v?'<span style="font-size:13px">'+H.e(v)+'</span>':'<span style="color:var(--tl)">-</span>';}},
+        render:function(v){return v?'<span style="font-size:14px">'+H.e(v)+'</span>':'<span style="color:var(--tl)">-</span>';}},
       {key:'created_at',    label:'작성일',     w:'88px', align:'center',
-        render:function(v){return v?'<span style="font-size:13px">'+(v||'').slice(0,10)+'</span>':'<span style="color:var(--tl)">-</span>';}},
+        render:function(v){return v?'<span style="font-size:14px">'+(v||'').slice(0,10)+'</span>':'<span style="color:var(--tl)">-</span>';}},
       {key:'id',            label:'파일',       w:'58px', align:'center',
         render:function(v,row){
           /* [v2.143] doc_master.file_url(단일파일, v2.131 이전 등록분)도 인식 —
@@ -8321,7 +8335,7 @@ _recRenderTable:function(rows){
         render:function(v,row){
           var safeId=Number(v);
           /* 클릭 시 전역 변수에 메타 저장 후 splitView 호출 */
-          return '<button class="btn bxs bblu" style="font-size:12px;padding:3px 8px" '
+          return '<button class="btn bxs bblu" style="font-size:13px;padding:3px 8px" '
             +'title="문서 열람(화면 분할)" '
             +'data-doc-id="'+safeId+'" data-doc-title="'+H.e(row.title||'')+'"'
             +' onclick="event.stopPropagation();'
@@ -8418,7 +8432,7 @@ async car(){
   <div style="background:var(--bg2);border:1px solid var(--brd);border-radius:10px;padding:12px 14px;margin-bottom:12px">
     <!-- 1행: 키워드 + 드롭다운 + 텍스트 필터 -->
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <input class="fc" id="carSearch" style="width:200px;font-size:13px"
+      <input class="fc" id="carSearch" style="width:200px;font-size:14px"
         placeholder="🔍 CAR번호·제목·품목·담당자"
         oninput="Pages._carRender()">
       <select class="fsel" id="carSrcF" onchange="Pages._carRender()">
@@ -8441,25 +8455,25 @@ async car(){
     </div>
     <!-- 2행: 품목코드·고객사·귀책처·공급사 + 날짜 -->
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <input class="fc" id="carItemCodeF" style="width:110px;font-size:12px"
+      <input class="fc" id="carItemCodeF" style="width:110px;font-size:13px"
         placeholder="품목코드" oninput="Pages._carRender()">
-      <input class="fc" id="carCustomerF" style="width:100px;font-size:12px"
+      <input class="fc" id="carCustomerF" style="width:100px;font-size:13px"
         placeholder="고객사" oninput="Pages._carRender()">
-      <input class="fc" id="carVendorF" style="width:100px;font-size:12px"
+      <input class="fc" id="carVendorF" style="width:100px;font-size:13px"
         placeholder="귀책처/공급사" oninput="Pages._carRender()">
     </div>
     <!-- 3행: 날짜 + 퀵버튼 -->
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span style="font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap">개시일</span>
-      <input type="date" class="fc" id="carDateFrom" style="width:128px;font-size:12px" onchange="Pages._carRender()">
-      <span style="font-size:12px;color:var(--muted)">~</span>
-      <input type="date" class="fc" id="carDateTo" style="width:128px;font-size:12px" onchange="Pages._carRender()">
+      <span style="font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap">개시일</span>
+      <input type="date" class="fc" id="carDateFrom" style="width:128px;font-size:13px" onchange="Pages._carRender()">
+      <span style="font-size:13px;color:var(--muted)">~</span>
+      <input type="date" class="fc" id="carDateTo" style="width:128px;font-size:13px" onchange="Pages._carRender()">
       <div style="display:flex;gap:4px;flex-wrap:wrap">
         ${[['오늘',0,0],['이번주',-6,0],['이번달',-29,0],['3개월',-89,0],['올해',-364,0]].map(([lb,f,t])=>`
-          <button class="btn bxs bgry bsm" style="font-size:12px;padding:2px 8px"
+          <button class="btn bxs bgry bsm" style="font-size:13px;padding:2px 8px"
             onclick="Pages._carDateQuick(${f},${t})">${lb}</button>`).join('')}
       </div>
-      <span style="font-size:12px;color:var(--muted);margin-left:4px">총 <b id="carFilterCnt">${data.length}</b>건</span>
+      <span style="font-size:13px;color:var(--muted);margin-left:4px">총 <b id="carFilterCnt">${data.length}</b>건</span>
     </div>
   </div>
 
@@ -8520,24 +8534,24 @@ _carRender(){
     },
     cols:[
       {key:'status',   label:'상태',    w:'76px', align:'center',
-        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='유효성평가'?'bblu':v==='대책실시'?'bamb':v==='대책접수'?'bpur':v==='반려'?'bred':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='유효성평가'?'bblu':v==='대책실시'?'bamb':v==='대책접수'?'bpur':v==='반려'?'bred':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'no',       label:'CAR번호', w:'146px', req:true,
-        render:v=>`<span style="font-family:monospace;font-size:12px;font-weight:700;color:#1a5fa8">${H.e(v||'-')}</span>`},
+        render:v=>`<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">${H.e(v||'-')}</span>`},
       {key:'type',     label:'발생원',  w:'66px',
-        render:v=>`<span class="badge bpur" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge bpur" style="font-size:13px">${H.e(v||'-')}</span>`},
       /* [v2.217] 추가 컬럼 */
       {key:'item_code',label:'품목코드',w:'98px',
-        render:v=>v?`<span style="font-family:monospace;font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-family:monospace;font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'item',     label:'품목명',  w:'110px',
-        render:v=>v?`<span style="font-size:12px" title="${H.e(v)}">${H.e(v.length>12?v.slice(0,12)+'…':v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-size:13px" title="${H.e(v)}">${H.e(v.length>12?v.slice(0,12)+'…':v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'customer', label:'고객사',  w:'88px',
-        render:v=>v?`<span style="font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'vendor_name',label:'귀책처',w:'88px',
-        render:v=>v?`<span style="font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'defect_desc',label:'불량현상',w:'110px',
-        render:v=>v?`<span style="font-size:12px;color:var(--muted)" title="${H.e(v)}">${H.e(v.length>14?v.slice(0,14)+'…':v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-size:13px;color:var(--muted)" title="${H.e(v)}">${H.e(v.length>14?v.slice(0,14)+'…':v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'nc_no',    label:'NC참조',  w:'118px',
-        render:v=>v?`<span style="font-family:monospace;font-size:12px;color:#7c3aed">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-family:monospace;font-size:13px;color:#7c3aed">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'title',    label:'제목',    w:'*'},
       {key:'assignee', label:'담당자',  w:'66px'},
       {key:'date',     label:'개시일',  w:'84px'},
@@ -8546,15 +8560,15 @@ _carRender(){
           if(!v) return '<span style="color:var(--tl)">-</span>';
           const d=Math.ceil((new Date(v)-new Date())/86400000);
           const cls=d<0?'bred':d<=3?'bamb':'bgrn';
-          return`<span class="badge ${cls}" style="font-size:12px">${v} <b>${d<0?'D+'+Math.abs(d):'D-'+d}</b></span>`;
+          return`<span class="badge ${cls}" style="font-size:13px">${v} <b>${d<0?'D+'+Math.abs(d):'D-'+d}</b></span>`;
         }},
       /* [v2.202] 메일 */
       {key:'no', label:'메일', w:'50px', align:'center',
         render:(v,row)=>{
           const rowId=Number(row.id);
           return row.mail_sent
-            ?`<span style="background:#f97316;color:#fff;font-size:12px;font-weight:700;padding:1px 6px;border-radius:10px">📧</span>`
-            :`<button class="btn bxs bout" style="font-size:12px;padding:1px 5px"
+            ?`<span style="background:#f97316;color:#fff;font-size:13px;font-weight:700;padding:1px 6px;border-radius:10px">📧</span>`
+            :`<button class="btn bxs bout" style="font-size:13px;padding:1px 5px"
                 onclick="event.stopPropagation();window._carMailRow=(DB.cars||[]).find(c=>Number(c.id)===${rowId});Pages._carInputMail()">📧</button>`;
         }},
       /* [v2.202] 결정 */
@@ -8562,13 +8576,13 @@ _carRender(){
         render:(v,row)=>{
           const rowId=Number(row.id);
           const done=row.status==='완료'||row.status==='종결'||row.status==='반려';
-          if(done) return `<span style="font-size:12px;color:var(--muted)">${H.e(row.status)}</span>`;
+          if(done) return `<span style="font-size:13px;color:var(--muted)">${H.e(row.status)}</span>`;
           return `<div style="display:flex;gap:2px;justify-content:center">
-            <button class="btn bxs bgrn" style="font-size:12px;padding:1px 5px"
+            <button class="btn bxs bgrn" style="font-size:13px;padding:1px 5px"
               onclick="event.stopPropagation();Pages._carDecide(${rowId},'승인')">✅</button>
-            <button class="btn bxs bred" style="font-size:12px;padding:1px 5px"
+            <button class="btn bxs bred" style="font-size:13px;padding:1px 5px"
               onclick="event.stopPropagation();Pages._carDecide(${rowId},'반려')">🚫</button>
-            <button class="btn bxs bgry" style="font-size:12px;padding:1px 5px"
+            <button class="btn bxs bgry" style="font-size:13px;padding:1px 5px"
               onclick="event.stopPropagation();Pages._carDecide(${rowId},'종결')">⛔</button>
           </div>`;
         }},
@@ -8606,7 +8620,7 @@ _carRender(){
     '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;'
     +'padding:12px 14px;background:var(--bg2);border:1px solid var(--brd);border-radius:10px;margin-top:12px">'
     // 좌측: 통계 요약
-    + '<div style="display:flex;gap:16px;font-size:12px;flex-wrap:wrap">'
+    + '<div style="display:flex;gap:16px;font-size:13px;flex-wrap:wrap">'
     +   '<span>조회 <b>'+filtered.length+'</b>건</span>'
     +   '<span style="color:#16a34a">완료/종결 <b>'+done+'</b>건</span>'
     +   '<span style="color:#dc2626">기한초과 <b>'+overF+'</b>건</span>'
@@ -8927,12 +8941,12 @@ _carKanbanRender(data){
     return`<div style="flex:0 0 230px;background:${stepBg[s]};border:1.5px solid ${stepColors[s]}33;border-radius:12px;padding:10px 8px">
       <!-- 컬럼 헤더 -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px">
-        <div style="font-size:12px;font-weight:800;color:${stepColors[s]};letter-spacing:0.3px">${s}</div>
-        <span style="background:${stepColors[s]};color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700">${items.length}</span>
+        <div style="font-size:13px;font-weight:800;color:${stepColors[s]};letter-spacing:0.3px">${s}</div>
+        <span style="background:${stepColors[s]};color:#fff;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:700">${items.length}</span>
       </div>
       <!-- 카드 목록 -->
       ${items.length===0
-        ?`<div style="padding:24px 0;text-align:center;color:var(--muted);font-size:12px;opacity:0.6">항목 없음</div>`
+        ?`<div style="padding:24px 0;text-align:center;color:var(--muted);font-size:13px;opacity:0.6">항목 없음</div>`
         :items.map(c=>{
           const d=c.due_date?Math.ceil((new Date(c.due_date)-new Date())/86400000):null;
           const ddayColor=d===null?'var(--muted)':d<0?'#dc2626':d<=3?'#d97706':'#16a34a';
@@ -8943,20 +8957,20 @@ _carKanbanRender(data){
             onmouseout="this.style.boxShadow=''"
             onclick="Nav.go('car_input',{carId:${Number(c.id)}})">
             <!-- CAR 번호 -->
-            <div style="font-size:12px;font-family:monospace;color:#1a5fa8;font-weight:700;margin-bottom:5px">${H.e(c.no||'-')}</div>
+            <div style="font-size:13px;font-family:monospace;color:#1a5fa8;font-weight:700;margin-bottom:5px">${H.e(c.no||'-')}</div>
             <!-- 제목 -->
-            <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical" title="${H.e(c.title||'')}">${H.e(c.title||'-')}</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical" title="${H.e(c.title||'')}">${H.e(c.title||'-')}</div>
             <!-- 품목 -->
-            ${c.item?`<div style="font-size:12px;color:var(--muted);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${H.e(c.item)}">📦 ${H.e(c.item)}</div>`:''}
+            ${c.item?`<div style="font-size:13px;color:var(--muted);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${H.e(c.item)}">📦 ${H.e(c.item)}</div>`:''}
             <!-- 고객사/귀책처 -->
-            ${c.customer||c.vendor_name?`<div style="font-size:12px;color:var(--muted);margin-bottom:4px">
-              ${c.customer?`<span style="background:rgba(59,130,246,0.1);color:#2563eb;padding:1px 5px;border-radius:4px;font-size:12px">${H.e(c.customer)}</span>`:''}
-              ${c.vendor_name?`<span style="background:rgba(168,85,247,0.1);color:#7c3aed;padding:1px 5px;border-radius:4px;font-size:12px;margin-left:3px">${H.e(c.vendor_name)}</span>`:''}
+            ${c.customer||c.vendor_name?`<div style="font-size:13px;color:var(--muted);margin-bottom:4px">
+              ${c.customer?`<span style="background:rgba(59,130,246,0.1);color:#2563eb;padding:1px 5px;border-radius:4px;font-size:13px">${H.e(c.customer)}</span>`:''}
+              ${c.vendor_name?`<span style="background:rgba(168,85,247,0.1);color:#7c3aed;padding:1px 5px;border-radius:4px;font-size:13px;margin-left:3px">${H.e(c.vendor_name)}</span>`:''}
             </div>`:''}
             <!-- 하단: 담당자 + D-day -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid var(--brd)">
-              <span style="font-size:12px;color:var(--muted)">👤 ${H.e(c.assignee||'-')}</span>
-              <span style="font-size:12px;font-weight:700;color:${ddayColor}">${ddayText}</span>
+              <span style="font-size:13px;color:var(--muted)">👤 ${H.e(c.assignee||'-')}</span>
+              <span style="font-size:13px;font-weight:700;color:${ddayColor}">${ddayText}</span>
             </div>
           </div>`;
         }).join('')}
@@ -8978,19 +8992,19 @@ async _carDecide(carId, action){
           <button class="btn bpri" style="background:${actionColors[action]}" onclick="Pages._carDecideExec(${carId},'${action}')">✅ ${action} 확정</button>`,
     body:`<div style="padding:8px 0">
       <div style="background:var(--bg2);border-radius:8px;padding:12px;margin-bottom:14px">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">CAR번호</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px">CAR번호</div>
         <div style="font-weight:700;color:#1a5fa8;font-family:monospace">${H.e(car.no||'')}</div>
-        <div style="font-size:12px;margin-top:6px">${H.e(car.title||'')}</div>
+        <div style="font-size:13px;margin-top:6px">${H.e(car.title||'')}</div>
       </div>
       <div style="margin-bottom:6px">
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">
           <b style="color:#e11d48">${action} 사유 *</b>
         </label>
         <textarea id="carDecideReason" class="fc" rows="4"
           placeholder="${action==='승인'?'승인 의견을 입력하세요...':action==='반려'?'반려 사유를 상세히 입력하세요...':'종결 사유를 입력하세요...'}"
           style="resize:vertical"></textarea>
       </div>
-      <div style="font-size:12px;color:var(--muted)">
+      <div style="font-size:13px;color:var(--muted)">
         • 결정자: ${H.e(Auth._u?.name||Auth._u?.username||'현재 사용자')}<br>
         • 결정일시: ${new Date().toLocaleString('ko-KR')}
       </div>
@@ -9099,8 +9113,8 @@ async car_input(params={}){
     return`<div style="display:flex;flex-direction:column;align-items:center;flex:1">
       <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
         background:${done?'#22c55e':active?stepColors[s]:'#e5e7eb'};color:${done||active?'#fff':'#9ca3af'};
-        font-size:12px;font-weight:700;margin-bottom:4px">${done?'✓':i+1}</div>
-      <div style="font-size:12px;font-weight:${active?700:400};color:${active?stepColors[s]:'var(--muted)'}">${s}</div>
+        font-size:13px;font-weight:700;margin-bottom:4px">${done?'✓':i+1}</div>
+      <div style="font-size:13px;font-weight:${active?700:400};color:${active?stepColors[s]:'var(--muted)'}">${s}</div>
     </div>
     ${i<mainSteps.length-1?`<div style="flex:1;height:2px;background:${i<si?'#22c55e':'#e5e7eb'};margin-top:14px;max-width:60px"></div>`:''}`;
   }).join('');
@@ -9116,7 +9130,7 @@ async car_input(params={}){
   w.innerHTML=`
   <!-- 진행 스텝바 -->
   ${isEdit?`<div class="card" style="padding:14px 20px;margin-bottom:12px">
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">진행 단계</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">진행 단계</div>
     <div style="display:flex;align-items:center">${stepBar}</div>
   </div>`:''}
 
@@ -9143,7 +9157,7 @@ async car_input(params={}){
 
   <!-- ① 기본정보 헤더 -->
   <div class="card" style="margin-bottom:12px;padding:18px 20px">
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px">
       📋 기본정보
       ${isEdit?`<span class="badge ${row.status==='완료'?'bgrn':row.status==='반려'?'bred':'bblu'}">${H.e(row.status||'접수')}</span>`:''}
     </div>
@@ -9151,18 +9165,18 @@ async car_input(params={}){
       <input type="hidden" id="carInputId" value="${isEdit?row.id:''}">
       <input type="hidden" id="carInputNcId" value="${H.e(v('nc_id'))}">
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">CAR 번호</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">CAR 번호</label>
         <input class="fc" id="carInputNo" value="${H.e(v('no',nextNo))}" ${isEdit?'readonly':''}
           style="font-family:monospace;font-weight:700;color:#1a5fa8">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">발생원 *</b></label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">발생원 *</b></label>
         <select class="fc" id="carInputSrc">
           ${['부적합','내부심사','고객불만','외부심사','기타'].map(s=>`<option value="${s}" ${v('type','부적합')===s?'selected':''}>${s}</option>`).join('')}
         </select>
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">NC 참조번호</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">NC 참조번호</label>
         <div style="display:flex;gap:6px;align-items:center">
           <input class="fc" id="carInputNcNo" value="${H.e(v('nc_no'))}"
             placeholder="NC-20260601-001" style="font-family:monospace;color:#7c3aed;flex:1"
@@ -9172,28 +9186,28 @@ async car_input(params={}){
             onclick="Pages._carInputNcPop()"
             title="부적합 목록에서 선택">🔍 선택</button>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px">
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">
           직접 입력 후 Tab 또는 🔍 선택 버튼으로 부적합 데이터를 불러올 수 있습니다.
         </div>
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">개시일 *</b></label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">개시일 *</b></label>
         <input class="fc" type="date" id="carInputOpen" value="${H.e(v('date',today))}">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">완료 기한 *</b></label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">완료 기한 *</b></label>
         <input class="fc" type="date" id="carInputDue" value="${H.e(v('due_date',H.addDays(today,14)))}">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">담당자 *</b></label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">담당자 *</b></label>
         <select class="fc" id="carInputAssignee"><option value="">선택</option>${userOpts}</select>
       </div>
       <div style="grid-column:1/-1">
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">제목 *</b></label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px"><b style="color:#e11d48">제목 *</b></label>
         <input class="fc" id="carInputTitle" value="${H.e(v('title'))}" placeholder="시정조치 제목">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목코드</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목코드</label>
         <input class="fc" id="carInputItemCode" value="${H.e(v('item_code'))}"
           list="carInputItemList" placeholder="코드 검색..."
           oninput="(function(){var v=document.getElementById('carInputItemCode').value.split(' — ')[0].trim();var it=(DB.items||[]).find(function(x){return(x.item_code||x.code||'')===v;});if(it)document.getElementById('carInputItem').value=it.name||it.item_name||'';})()">
@@ -9202,17 +9216,17 @@ async car_input(params={}){
         </datalist>
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목명</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목명</label>
         <input class="fc" id="carInputItem" value="${H.e(v('item'))}" placeholder="품목코드 입력 시 자동완성" style="background:var(--bg2)">
       </div>
       <!-- [v2.198] 고객사 / 공급처 / 작업지시번호 -->
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">고객사</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">고객사</label>
         <input class="fc" id="carInputCustomer" value="${H.e(v('customer'))}"
           placeholder="예) ㈜대한전자">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">공급처</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">공급처</label>
         <input class="fc" id="carInputVendor" value="${H.e(v('vendor_name'))}"
           list="carInputVendorList" placeholder="거래처 검색..."
           oninput="Pages._carInputVendorAutofill()">
@@ -9221,12 +9235,12 @@ async car_input(params={}){
         </datalist>
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">작업지시번호</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">작업지시번호</label>
         <input class="fc" id="carInputWorkOrder" value="${H.e(v('work_order'))}"
           placeholder="예) WO-20260710-001">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">상태</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">상태</label>
         <select class="fc" id="carInputStatus">
           ${steps.map(s=>`<option value="${s}" ${v('status','접수')===s?'selected':''}>${s}</option>`).join('')}
         </select>
@@ -9234,71 +9248,71 @@ async car_input(params={}){
     </div>
     <!-- [v2.201] 수량/불량률/유형/현상/처리방법/손실비용 -->
     <div style="border-top:1px solid var(--brd);margin-top:12px;padding-top:12px">
-      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">📊 수량 / 불량 정보</div>
+      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">📊 수량 / 불량 정보</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">납품수량</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">납품수량</label>
           <input class="fc" id="carInputShipQty" type="number" value="${H.e(v('ship_qty'))}" placeholder="0"
             oninput="Pages._carInputCalcRate()">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사수량</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사수량</label>
           <input class="fc" id="carInputInspQty" type="number" value="${H.e(v('insp_qty'))}" placeholder="0"
             oninput="Pages._carInputCalcRate()">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량수량</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량수량</label>
           <input class="fc" id="carInputBadQty" type="number" value="${H.e(v('bad_qty'))}" placeholder="0"
             oninput="Pages._carInputCalcRate()">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량률 (%)</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량률 (%)</label>
           <input class="fc" id="carInputDefectRate" value="${H.e(v('defect_rate'))}" placeholder="자동계산"
             style="background:var(--bg2)" readonly>
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량유형</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량유형</label>
           <input class="fc" id="carInputDefectType" value="${H.e(v('defect_type'))}"
             placeholder="예) 치수불량, 외관불량">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">처리방법</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">처리방법</label>
           <select class="fc" id="carInputActionType">
             ${['','선별','반품','폐기','특채','수리','기타'].map(s=>`<option value="${s}" ${v('action_type')===s?'selected':''}>${s||'선택'}</option>`).join('')}
           </select>
         </div>
       </div>
       <div style="margin-top:8px">
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량현상</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">불량현상</label>
         <input class="fc" id="carInputDefectDesc" value="${H.e(v('defect_desc'))}"
           placeholder="불량현상 상세 기술">
       </div>
       <div style="margin-top:8px">
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">부적합 비고</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">부적합 비고</label>
         <input class="fc" id="carInputNcNote" value="${H.e(v('nc_note'))}" placeholder="부적합 관련 비고">
       </div>
     </div>
     <!-- [v2.201] 손실비용 -->
     <div style="border-top:1px solid var(--brd);margin-top:12px;padding-top:12px">
-      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">💰 손실비용</div>
+      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">💰 손실비용</div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">자재비 (원)</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">자재비 (원)</label>
           <input class="fc" id="carInputCostMat" type="number" value="${H.e(v('cost_material'))}" placeholder="0"
             oninput="Pages._carInputCalcCost()">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">가공비 (원)</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">가공비 (원)</label>
           <input class="fc" id="carInputCostProc" type="number" value="${H.e(v('cost_process'))}" placeholder="0"
             oninput="Pages._carInputCalcCost()">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">기타 (원)</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">기타 (원)</label>
           <input class="fc" id="carInputCostEtc" type="number" value="${H.e(v('cost_etc'))}" placeholder="0"
             oninput="Pages._carInputCalcCost()">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">합계 (원)</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">합계 (원)</label>
           <input class="fc" id="carInputCostTotal" value="${H.e(v('cost_total'))}" placeholder="자동계산"
             style="background:var(--bg2);font-weight:700;color:#dc2626" readonly>
         </div>
@@ -9308,50 +9322,50 @@ async car_input(params={}){
 
   <!-- ② 대책 내용 BODY -->
   <div class="card" style="margin-bottom:12px;padding:18px 20px">
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">📝 대책 내용 (단계별 입력)</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px">📝 대책 내용 (단계별 입력)</div>
     <div style="display:flex;flex-direction:column;gap:14px">
 
       <div>
-        <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
-          ① 팀 구성 (D1) <span style="font-size:12px;color:var(--muted)">담당팀 및 구성원</span>
+        <label style="font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
+          ① 팀 구성 (D1) <span style="font-size:13px;color:var(--muted)">담당팀 및 구성원</span>
         </label>
         <textarea class="fc" id="carInputD1" rows="2" maxlength="500"
           placeholder="대책팀 구성 및 역할 기재..."
           oninput="document.getElementById('carInputD1cnt').textContent=this.value.length"
           style="resize:vertical">${H.e(v('d1_team'))}</textarea>
-        <div style="text-align:right;font-size:12px;color:var(--muted)"><span id="carInputD1cnt">${(v('d1_team')||'').length}</span>/500</div>
+        <div style="text-align:right;font-size:13px;color:var(--muted)"><span id="carInputD1cnt">${(v('d1_team')||'').length}</span>/500</div>
       </div>
 
       <div>
-        <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
-          ② 문제 기술 (D2) <span style="font-size:12px;color:var(--muted)">부적합 현상 및 문제 내용</span>
+        <label style="font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
+          ② 문제 기술 (D2) <span style="font-size:13px;color:var(--muted)">부적합 현상 및 문제 내용</span>
         </label>
         <textarea class="fc" id="carInputD2" rows="4" maxlength="500"
           placeholder="부적합 현상 및 문제 내용 상세 기술..."
           oninput="document.getElementById('carInputD2cnt').textContent=this.value.length"
           style="resize:vertical">${H.e(v('d2_desc'))}</textarea>
-        <div style="text-align:right;font-size:12px;color:var(--muted)"><span id="carInputD2cnt">${(v('d2_desc')||'').length}</span>/500</div>
+        <div style="text-align:right;font-size:13px;color:var(--muted)"><span id="carInputD2cnt">${(v('d2_desc')||'').length}</span>/500</div>
       </div>
 
       <div>
-        <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
-          ③ 임시 대책 (D3) <span style="font-size:12px;color:var(--muted)">즉각적 임시 조치</span>
+        <label style="font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
+          ③ 임시 대책 (D3) <span style="font-size:13px;color:var(--muted)">즉각적 임시 조치</span>
         </label>
         <textarea class="fc" id="carInputD3" rows="3" maxlength="500"
           placeholder="즉각적 임시 조치 내용..."
           oninput="document.getElementById('carInputD3cnt').textContent=this.value.length"
           style="resize:vertical">${H.e(v('d3_action'))}</textarea>
-        <div style="text-align:right;font-size:12px;color:var(--muted)"><span id="carInputD3cnt">${(v('d3_action')||'').length}</span>/500</div>
+        <div style="text-align:right;font-size:13px;color:var(--muted)"><span id="carInputD3cnt">${(v('d3_action')||'').length}</span>/500</div>
       </div>
 
       <div>
-        <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
+        <label style="font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
           ④ 근본 원인 분석 (D4 — 5-Why)
         </label>
         <div style="display:flex;flex-direction:column;gap:8px">
           ${[1,2,3,4,5].map(n=>`
           <div style="display:flex;align-items:flex-start;gap:8px">
-            <span style="background:#fef3c7;color:#d97706;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;margin-top:8px">Why ${n}</span>
+            <span style="background:#fef3c7;color:#d97706;padding:3px 8px;border-radius:6px;font-size:13px;font-weight:700;white-space:nowrap;margin-top:8px">Why ${n}</span>
             <textarea class="fc" id="carInputWhy${n}" rows="2" maxlength="500"
               placeholder="Why ${n}: ${n===1?'왜 발생했는가?':n===2?'왜 그 원인이 발생했는가?':n===3?'왜 막지 못했는가?':n===4?'왜 관리 기준이 없었는가?':'근본 원인은 무엇인가?'}"
               style="flex:1;resize:vertical">${H.e(v('d4_why'+n))}</textarea>
@@ -9360,25 +9374,25 @@ async car_input(params={}){
       </div>
 
       <div>
-        <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
-          ⑤ 대책 실시 (D5) <span style="font-size:12px;color:var(--muted)">실시한 시정조치</span>
+        <label style="font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
+          ⑤ 대책 실시 (D5) <span style="font-size:13px;color:var(--muted)">실시한 시정조치</span>
         </label>
         <textarea class="fc" id="carInputD5" rows="3" maxlength="500"
           placeholder="실시한 시정조치 내용..."
           oninput="document.getElementById('carInputD5cnt').textContent=this.value.length"
           style="resize:vertical">${H.e(v('d5_action'))}</textarea>
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <label style="font-size:12px;color:var(--muted)">대책 실시일:
+          <label style="font-size:13px;color:var(--muted)">대책 실시일:
             <input class="fc" type="date" id="carInputD5Date" value="${H.e(v('d5_date'))}"
               style="width:140px;display:inline-block;margin-left:6px">
           </label>
-          <span style="font-size:12px;color:var(--muted)"><span id="carInputD5cnt">${(v('d5_action')||'').length}</span>/500</span>
+          <span style="font-size:13px;color:var(--muted)"><span id="carInputD5cnt">${(v('d5_action')||'').length}</span>/500</span>
         </div>
       </div>
 
       <div>
-        <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
-          ⑥ 유효성 평가 (D6) <span style="font-size:12px;color:var(--muted)">시정조치 효과 확인</span>
+        <label style="font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
+          ⑥ 유효성 평가 (D6) <span style="font-size:13px;color:var(--muted)">시정조치 효과 확인</span>
         </label>
         <textarea class="fc" id="carInputD6" rows="3" maxlength="500"
           placeholder="시정조치 효과 확인 결과..."
@@ -9386,33 +9400,33 @@ async car_input(params={}){
           style="resize:vertical">${H.e(v('d6_verify'))}</textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div style="display:flex;gap:10px;align-items:center">
-            <label style="font-size:12px;color:var(--muted)">평가 결과:
+            <label style="font-size:13px;color:var(--muted)">평가 결과:
               <select class="fc" id="carInputD6Result" style="width:120px;display:inline-block;margin-left:6px">
                 ${['','유효','일부유효','무효'].map(r=>`<option value="${r}" ${v('d6_result')===r?'selected':''}>${r||'선택'}</option>`).join('')}
               </select>
             </label>
-            <label style="font-size:12px;color:var(--muted)">평가일:
+            <label style="font-size:13px;color:var(--muted)">평가일:
               <input class="fc" type="date" id="carInputD6Date" value="${H.e(v('d6_date'))}"
                 style="width:140px;display:inline-block;margin-left:6px">
             </label>
           </div>
-          <span style="font-size:12px;color:var(--muted)"><span id="carInputD6cnt">${(v('d6_verify')||'').length}</span>/500</span>
+          <span style="font-size:13px;color:var(--muted)"><span id="carInputD6cnt">${(v('d6_verify')||'').length}</span>/500</span>
         </div>
       </div>
 
       <div>
-        <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
-          ⑦ 재발 방지 (D7) <span style="font-size:12px;color:var(--muted)">수평전개 및 재발 방지</span>
+        <label style="font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px">
+          ⑦ 재발 방지 (D7) <span style="font-size:13px;color:var(--muted)">수평전개 및 재발 방지</span>
         </label>
         <textarea class="fc" id="carInputD7" rows="3" maxlength="500"
           placeholder="수평전개 및 재발 방지 대책..."
           oninput="document.getElementById('carInputD7cnt').textContent=this.value.length"
           style="resize:vertical">${H.e(v('d7_prevent'))}</textarea>
-        <div style="text-align:right;font-size:12px;color:var(--muted)"><span id="carInputD7cnt">${(v('d7_prevent')||'').length}</span>/500</div>
+        <div style="text-align:right;font-size:13px;color:var(--muted)"><span id="carInputD7cnt">${(v('d7_prevent')||'').length}</span>/500</div>
       </div>
 
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">비고</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">비고</label>
         <input class="fc" id="carInputNote" value="${H.e(v('note'))}" placeholder="비고">
       </div>
 
@@ -9421,14 +9435,14 @@ async car_input(params={}){
 
   <!-- ③ 파일 첨부 -->
   <div class="card" style="margin-bottom:12px;padding:18px 20px">
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">📎 파일 첨부</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">📎 파일 첨부</div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       ${isEdit&&row.file_url
         ?`<a href="${H.e(row.file_url)}" target="_blank" class="btn bxs bblu bsm">📎 현재 파일</a>
            <button type="button" class="btn bxs bred bsm"
              onclick="window._carInputFileDel=true;this.textContent='🗑️ 삭제 예정'">🗑️ 파일 삭제</button>`:''}
       <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
-        border:1.5px dashed var(--brd);border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);
+        border:1.5px dashed var(--brd);border-radius:8px;cursor:pointer;font-size:14px;color:var(--muted);
         background:var(--bg2)">
         📁 파일 선택
         <input type="file" id="carInputFile"
@@ -9436,36 +9450,36 @@ async car_input(params={}){
           style="display:none"
           onchange="document.getElementById('carInputFileName').textContent=this.files[0]?.name||''">
       </label>
-      <span id="carInputFileName" style="font-size:12px;color:var(--pri)"></span>
+      <span id="carInputFileName" style="font-size:13px;color:var(--pri)"></span>
     </div>
-    <div style="margin-top:8px;font-size:12px;color:var(--muted)">지원 형식: PDF, Excel, Word, 이미지(JPG/PNG), ZIP · 최대 10MB</div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">지원 형식: PDF, Excel, Word, 이미지(JPG/PNG), ZIP · 최대 10MB</div>
   </div>
 
   <!-- ④ 멘션 연동 -->
   <div class="card" style="margin-bottom:12px;padding:18px 20px">
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">📣 담당자 알림 (멘션)</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">📣 담당자 알림 (멘션)</div>
     <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
-        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">수신자</label>
+        <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:4px">수신자</label>
         <input class="fc" id="carInputMentionTo" list="carMentionUserList" placeholder="담당자 선택">
         <datalist id="carMentionUserList">${userMentionOpts}</datalist>
       </div>
       <div style="flex:2;min-width:300px">
-        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">알림 메시지</label>
+        <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:4px">알림 메시지</label>
         <input class="fc" id="carInputMentionMsg"
           placeholder="예) 시정조치 검토 요청드립니다. 기한 내 검토 부탁드립니다.">
       </div>
       <button class="btn bpri bsm" onclick="Pages._carInputSendMention()" style="white-space:nowrap">📣 알림 발송</button>
     </div>
-    ${isEdit?`<div style="margin-top:10px;font-size:12px;color:var(--muted)">저장 시 담당자(${H.e(row.assignee||'')})에게 자동 알림이 발송됩니다.</div>`:''}
+    ${isEdit?`<div style="margin-top:10px;font-size:13px;color:var(--muted)">저장 시 담당자(${H.e(row.assignee||'')})에게 자동 알림이 발송됩니다.</div>`:''}
   </div>
 
   <!-- ⑤ 변경 이력 -->
   ${isEdit&&versions.length>0?`
   <div class="card" style="margin-bottom:12px;padding:18px 20px">
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">🕐 변경 이력</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">🕐 변경 이력</div>
     <div style="overflow-x:auto">
-      <table class="dt" style="width:100%;font-size:12px">
+      <table class="dt" style="width:100%;font-size:13px">
         <thead><tr>
           <th style="width:140px">일시</th>
           <th style="width:70px">액션</th>
@@ -9476,7 +9490,7 @@ async car_input(params={}){
           ${versions.map(h=>`<tr>
             <td style="color:var(--muted)">${(h.changed_at||h.created_at||'').replace('T',' ').slice(0,16)}</td>
             <td><span class="badge ${h.action==='승인'?'bgrn':h.action==='반려'?'bred':h.action==='수정'?'bblu':'bgry'}"
-              style="font-size:12px">${H.e(h.action||'-')}</span></td>
+              style="font-size:13px">${H.e(h.action||'-')}</span></td>
             <td>${H.e(h.changed_by||'-')}</td>
             <td>${H.e(h.reason||'-')}</td>
           </tr>`).join('')}
@@ -9665,19 +9679,19 @@ _carInputNcPop(){
   const renderRows=(list)=>list.map(n=>`
     <tr style="cursor:pointer" onmouseover="this.style.background='var(--bg2)'" onmouseout="this.style.background=''"
       onclick="Pages._carInputNcSelect('${H.e(n.no||'')}');Modal.close()">
-      <td style="padding:7px 10px;font-family:monospace;font-size:12px;font-weight:700;color:#7c3aed;white-space:nowrap">${H.e(n.no||'-')}</td>
-      <td style="padding:7px 6px;font-size:12px;color:var(--muted);white-space:nowrap">${H.e(n.date||'-')}</td>
-      <td style="padding:7px 6px"><span class="badge ${n.in_out==='사외'?'bblu':'bgry'}" style="font-size:12px">${H.e(n.in_out||'-')}</span></td>
-      <td style="padding:7px 6px;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${H.e(n.desc||'')}">${H.e(n.desc||'-')}</td>
-      <td style="padding:7px 6px;font-size:12px;white-space:nowrap">${H.e(n.item_code||'-')}</td>
-      <td style="padding:7px 6px;font-size:12px">${H.e(n.assignee||'-')}</td>
-      <td style="padding:7px 6px;text-align:center"><span class="badge ${n.status==='완료'?'bgrn':n.status==='처리중'?'bamb':'bgry'}" style="font-size:12px">${H.e(n.status||'-')}</span></td>
+      <td style="padding:7px 10px;font-family:monospace;font-size:13px;font-weight:700;color:#7c3aed;white-space:nowrap">${H.e(n.no||'-')}</td>
+      <td style="padding:7px 6px;font-size:13px;color:var(--muted);white-space:nowrap">${H.e(n.date||'-')}</td>
+      <td style="padding:7px 6px"><span class="badge ${n.in_out==='사외'?'bblu':'bgry'}" style="font-size:13px">${H.e(n.in_out||'-')}</span></td>
+      <td style="padding:7px 6px;font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${H.e(n.desc||'')}">${H.e(n.desc||'-')}</td>
+      <td style="padding:7px 6px;font-size:13px;white-space:nowrap">${H.e(n.item_code||'-')}</td>
+      <td style="padding:7px 6px;font-size:13px">${H.e(n.assignee||'-')}</td>
+      <td style="padding:7px 6px;text-align:center"><span class="badge ${n.status==='완료'?'bgrn':n.status==='처리중'?'bamb':'bgry'}" style="font-size:13px">${H.e(n.status||'-')}</span></td>
     </tr>`).join('');
   Modal.open({title:'📋 부적합 선택 — NC 참조번호 연동',size:'mlg',
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button>`,
     body:`<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <input class="fc" id="ncPopSearch" placeholder="🔍 번호·품목·내용·담당자"
-        style="flex:1;min-width:180px;font-size:13px" oninput="Pages._carInputNcPopFilter()">
+        style="flex:1;min-width:180px;font-size:14px" oninput="Pages._carInputNcPopFilter()">
       <select class="fsel" id="ncPopStatus" onchange="Pages._carInputNcPopFilter()">
         <option value="">전체 상태</option>
         ${[...new Set(nc.map(n=>n.status||'').filter(Boolean))].sort().map(s=>`<option>${H.e(s)}</option>`).join('')}
@@ -9685,19 +9699,19 @@ _carInputNcPop(){
       <select class="fsel" id="ncPopInOut" onchange="Pages._carInputNcPopFilter()">
         <option value="">사내외 전체</option><option>사외</option><option>사내</option>
       </select>
-      <span id="ncPopCount" style="font-size:12px;color:var(--muted);white-space:nowrap">${nc.length}건</span>
+      <span id="ncPopCount" style="font-size:13px;color:var(--muted);white-space:nowrap">${nc.length}건</span>
     </div>
     <div style="overflow:auto;max-height:420px;border:1px solid var(--brd);border-radius:8px">
       <table style="width:100%;border-collapse:collapse">
         <thead style="position:sticky;top:0;background:var(--bg2);z-index:1">
           <tr>
-            ${['부적합번호','발생일','사내외','내용','품목코드','담당자','상태'].map(h=>`<th style="padding:8px 6px;font-size:12px;font-weight:700;text-align:left;border-bottom:1px solid var(--brd);white-space:nowrap">${h}</th>`).join('')}
+            ${['부적합번호','발생일','사내외','내용','품목코드','담당자','상태'].map(h=>`<th style="padding:8px 6px;font-size:13px;font-weight:700;text-align:left;border-bottom:1px solid var(--brd);white-space:nowrap">${h}</th>`).join('')}
           </tr>
         </thead>
         <tbody id="ncPopBody">${renderRows(nc)}</tbody>
       </table>
     </div>
-    <div style="margin-top:8px;font-size:12px;color:var(--muted)">💡 행 클릭 시 모든 데이터가 자동 채워집니다.</div>`});
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">💡 행 클릭 시 모든 데이터가 자동 채워집니다.</div>`});
   setTimeout(()=>document.getElementById('ncPopSearch')?.focus(),100);
 },
 _carInputNcPopFilter(){
@@ -9715,13 +9729,13 @@ _carInputNcPopFilter(){
   if(tb) tb.innerHTML=filtered.map(n=>`
     <tr style="cursor:pointer" onmouseover="this.style.background='var(--bg2)'" onmouseout="this.style.background=''"
       onclick="Pages._carInputNcSelect('${H.e(n.no||'')}');Modal.close()">
-      <td style="padding:7px 10px;font-family:monospace;font-size:12px;font-weight:700;color:#7c3aed;white-space:nowrap">${H.e(n.no||'-')}</td>
-      <td style="padding:7px 6px;font-size:12px;color:var(--muted);white-space:nowrap">${H.e(n.date||'-')}</td>
-      <td style="padding:7px 6px"><span class="badge ${n.in_out==='사외'?'bblu':'bgry'}" style="font-size:12px">${H.e(n.in_out||'-')}</span></td>
-      <td style="padding:7px 6px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px" title="${H.e(n.desc||'')}">${H.e(n.desc||'-')}</td>
-      <td style="padding:7px 6px;font-size:12px;white-space:nowrap">${H.e(n.item_code||'-')}</td>
-      <td style="padding:7px 6px;font-size:12px">${H.e(n.assignee||'-')}</td>
-      <td style="padding:7px 6px;text-align:center"><span class="badge ${n.status==='완료'?'bgrn':n.status==='처리중'?'bamb':'bgry'}" style="font-size:12px">${H.e(n.status||'-')}</span></td>
+      <td style="padding:7px 10px;font-family:monospace;font-size:13px;font-weight:700;color:#7c3aed;white-space:nowrap">${H.e(n.no||'-')}</td>
+      <td style="padding:7px 6px;font-size:13px;color:var(--muted);white-space:nowrap">${H.e(n.date||'-')}</td>
+      <td style="padding:7px 6px"><span class="badge ${n.in_out==='사외'?'bblu':'bgry'}" style="font-size:13px">${H.e(n.in_out||'-')}</span></td>
+      <td style="padding:7px 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px" title="${H.e(n.desc||'')}">${H.e(n.desc||'-')}</td>
+      <td style="padding:7px 6px;font-size:13px;white-space:nowrap">${H.e(n.item_code||'-')}</td>
+      <td style="padding:7px 6px;font-size:13px">${H.e(n.assignee||'-')}</td>
+      <td style="padding:7px 6px;text-align:center"><span class="badge ${n.status==='완료'?'bgrn':n.status==='처리중'?'bamb':'bgry'}" style="font-size:13px">${H.e(n.status||'-')}</span></td>
     </tr>`).join('');
   if(ct) ct.textContent=`${filtered.length}건`;
 },
@@ -9840,28 +9854,28 @@ async _carInputMail(){
     foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
           <button class="btn bpri" onclick="Pages._carInputMailSend()">📧 발송</button>`,
     body:`<div style="padding:4px 0">
-      <div style="background:var(--bg2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px">
+      <div style="background:var(--bg2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px">
         <b>${H.e(no)}</b> — ${H.e(title)}
-        ${emailType?`<span style="margin-left:8px;font-size:12px;color:var(--muted)">[${emailType} 발송]</span>`:''}
+        ${emailType?`<span style="margin-left:8px;font-size:13px;color:var(--muted)">[${emailType} 발송]</span>`:''}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">
             <b style="color:#e11d48">수신자 *</b> ${autoName?`<span style="color:#059669">(자동: ${H.e(autoName)})</span>`:''}
           </label>
           <input class="fc" id="carMailTo" value="${H.e(autoEmail)}" placeholder="이메일 주소">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">추가 수신자</label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">추가 수신자</label>
           <input class="fc" id="carMailCc" placeholder="추가 이메일 (쉼표로 구분)">
         </div>
       </div>
       <div style="margin-bottom:10px">
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">제목</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">제목</label>
         <input class="fc" id="carMailSubject" value="[시정조치요청] ${H.e(no)} — ${H.e(title)}">
       </div>
       <div style="margin-bottom:10px">
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">내용</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">내용</label>
         <textarea class="fc" id="carMailBody" rows="6" style="resize:vertical">${H.e(
 `안녕하세요.
 
@@ -9878,7 +9892,7 @@ ${vendor?'■ 공 급 처: '+vendor+'\n':''}${customer?'■ 고 객 사: '+custo
 감사합니다.
 INNODIS 품질팀`)}</textarea>
       </div>
-      <div style="font-size:12px;color:var(--muted);padding:6px 10px;background:#fef3c7;border-radius:6px">
+      <div style="font-size:13px;color:var(--muted);padding:6px 10px;background:#fef3c7;border-radius:6px">
         💡 발송 버튼 클릭 시 기본 메일 앱이 열립니다. 시스템 SMTP 설정이 있으면 자동 발송됩니다.
       </div>
     </div>`,
@@ -10033,7 +10047,7 @@ async car_status(){
   <!-- 검색 상단 헤더 -->
   <div style="background:var(--bg2);border:1px solid var(--brd);border-radius:10px;padding:12px 14px;margin-bottom:12px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <input class="fc" id="csSearch" style="width:200px;font-size:13px"
+      <input class="fc" id="csSearch" style="width:200px;font-size:14px"
         placeholder="🔍 CAR번호·제목·품목·담당자" oninput="Pages._carStatusRender()">
       <select class="fsel" id="csSrcF" onchange="Pages._carStatusRender()">
         <option value="">전체 발생원</option>
@@ -10054,24 +10068,24 @@ async car_status(){
       <button class="btn bout bsm" onclick="Pages._carStatusFilterReset()">🔄 초기화</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <input class="fc" id="csItemCodeF" style="width:110px;font-size:12px"
+      <input class="fc" id="csItemCodeF" style="width:110px;font-size:13px"
         placeholder="품목코드" oninput="Pages._carStatusRender()">
-      <input class="fc" id="csCustomerF" style="width:100px;font-size:12px"
+      <input class="fc" id="csCustomerF" style="width:100px;font-size:13px"
         placeholder="고객사" oninput="Pages._carStatusRender()">
-      <input class="fc" id="csVendorF" style="width:100px;font-size:12px"
+      <input class="fc" id="csVendorF" style="width:100px;font-size:13px"
         placeholder="귀책처/공급사" oninput="Pages._carStatusRender()">
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span style="font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap">개시일</span>
-      <input type="date" class="fc" id="csDateFrom" style="width:128px;font-size:12px" onchange="Pages._carStatusRender()">
-      <span style="font-size:12px;color:var(--muted)">~</span>
-      <input type="date" class="fc" id="csDateTo" style="width:128px;font-size:12px" onchange="Pages._carStatusRender()">
+      <span style="font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap">개시일</span>
+      <input type="date" class="fc" id="csDateFrom" style="width:128px;font-size:13px" onchange="Pages._carStatusRender()">
+      <span style="font-size:13px;color:var(--muted)">~</span>
+      <input type="date" class="fc" id="csDateTo" style="width:128px;font-size:13px" onchange="Pages._carStatusRender()">
       <div style="display:flex;gap:4px;flex-wrap:wrap">
         ${[['오늘',0,0],['이번주',-6,0],['이번달',-29,0],['3개월',-89,0],['올해',-364,0]].map(([lb,f,t])=>`
-          <button class="btn bxs bgry bsm" style="font-size:12px;padding:2px 8px"
+          <button class="btn bxs bgry bsm" style="font-size:13px;padding:2px 8px"
             onclick="Pages._carStatusDateQuick(${f},${t})">${lb}</button>`).join('')}
       </div>
-      <span style="font-size:12px;color:var(--muted);margin-left:4px">총 <b id="csFilterCnt">${totalCnt}</b>건</span>
+      <span style="font-size:13px;color:var(--muted);margin-left:4px">총 <b id="csFilterCnt">${totalCnt}</b>건</span>
     </div>
   </div>
 
@@ -10129,19 +10143,19 @@ _carStatusRender(){
     },
     cols:[
       {key:'status',    label:'상태',    w:'76px', align:'center',
-        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='유효성평가'?'bblu':v==='대책실시'?'bamb':v==='대책접수'?'bpur':v==='반려'?'bred':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='유효성평가'?'bblu':v==='대책실시'?'bamb':v==='대책접수'?'bpur':v==='반려'?'bred':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'no',        label:'CAR번호', w:'146px', req:true,
-        render:v=>`<span style="font-family:monospace;font-size:12px;font-weight:700;color:#1a5fa8">${H.e(v||'-')}</span>`},
+        render:v=>`<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">${H.e(v||'-')}</span>`},
       {key:'type',      label:'발생원',  w:'66px',
-        render:v=>`<span class="badge bpur" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge bpur" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'item_code', label:'품목코드',w:'98px',
-        render:v=>v?`<span style="font-family:monospace;font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-family:monospace;font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'item',      label:'품목명',  w:'110px',
-        render:v=>v?`<span style="font-size:12px" title="${H.e(v)}">${H.e(v.length>12?v.slice(0,12)+'…':v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-size:13px" title="${H.e(v)}">${H.e(v.length>12?v.slice(0,12)+'…':v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'customer',  label:'고객사',  w:'88px',
-        render:v=>v?`<span style="font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'vendor_name',label:'귀책처', w:'88px',
-        render:v=>v?`<span style="font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span style="font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'title',     label:'제목',    w:'*'},
       {key:'assignee',  label:'담당자',  w:'66px'},
       {key:'date',      label:'개시일',  w:'84px'},
@@ -10150,10 +10164,10 @@ _carStatusRender(){
           if(!v) return '<span style="color:var(--tl)">-</span>';
           const d=Math.ceil((new Date(v)-new Date())/86400000);
           const cls=d<0?'bred':d<=3?'bamb':'bgrn';
-          return`<span class="badge ${cls}" style="font-size:12px">${v} <b>${d<0?'D+'+Math.abs(d):'D-'+d}</b></span>`;
+          return`<span class="badge ${cls}" style="font-size:13px">${v} <b>${d<0?'D+'+Math.abs(d):'D-'+d}</b></span>`;
         }},
       {key:'d6_result', label:'평가결과',w:'76px', align:'center',
-        render:v=>v?`<span class="badge ${v==='유효'?'bgrn':v==='무효'?'bred':'bamb'}" style="font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span class="badge ${v==='유효'?'bgrn':v==='무효'?'bred':'bamb'}" style="font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
     ],
     data:filtered,
     onRow:row=>Nav.go('car_input',{carId:row.id}),
@@ -10218,11 +10232,11 @@ _carStatusKanbanRender(data){
     const items=byStep[s];
     return`<div style="flex:0 0 220px;background:${stepBg[s]};border:1.5px solid ${stepColors[s]}33;border-radius:12px;padding:10px 8px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:12px;font-weight:800;color:${stepColors[s]}">${s}</div>
-        <span style="background:${stepColors[s]};color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700">${items.length}</span>
+        <div style="font-size:13px;font-weight:800;color:${stepColors[s]}">${s}</div>
+        <span style="background:${stepColors[s]};color:#fff;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:700">${items.length}</span>
       </div>
       ${items.length===0
-        ?`<div style="padding:24px 0;text-align:center;color:var(--muted);font-size:12px;opacity:0.6">항목 없음</div>`
+        ?`<div style="padding:24px 0;text-align:center;color:var(--muted);font-size:13px;opacity:0.6">항목 없음</div>`
         :items.map(c=>{
           const d=c.due_date?Math.ceil((new Date(c.due_date)-new Date())/86400000):null;
           const ddayColor=d===null?'var(--muted)':d<0?'#dc2626':d<=3?'#d97706':'#16a34a';
@@ -10232,15 +10246,15 @@ _carStatusKanbanRender(data){
             onmouseover="this.style.boxShadow='0 2px 10px rgba(0,0,0,0.10)'"
             onmouseout="this.style.boxShadow=''"
             onclick="Nav.go('car_input',{carId:${Number(c.id)}})">
-            <div style="font-size:12px;font-family:monospace;color:#1a5fa8;font-weight:700;margin-bottom:5px">${H.e(c.no||'-')}</div>
-            <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${H.e(c.title||'-')}</div>
-            ${c.customer||c.vendor_name?`<div style="font-size:12px;margin-bottom:4px">
-              ${c.customer?`<span style="background:rgba(59,130,246,0.1);color:#2563eb;padding:1px 5px;border-radius:4px;font-size:12px">${H.e(c.customer)}</span>`:''}
-              ${c.vendor_name?`<span style="background:rgba(168,85,247,0.1);color:#7c3aed;padding:1px 5px;border-radius:4px;font-size:12px;margin-left:3px">${H.e(c.vendor_name)}</span>`:''}
+            <div style="font-size:13px;font-family:monospace;color:#1a5fa8;font-weight:700;margin-bottom:5px">${H.e(c.no||'-')}</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${H.e(c.title||'-')}</div>
+            ${c.customer||c.vendor_name?`<div style="font-size:13px;margin-bottom:4px">
+              ${c.customer?`<span style="background:rgba(59,130,246,0.1);color:#2563eb;padding:1px 5px;border-radius:4px;font-size:13px">${H.e(c.customer)}</span>`:''}
+              ${c.vendor_name?`<span style="background:rgba(168,85,247,0.1);color:#7c3aed;padding:1px 5px;border-radius:4px;font-size:13px;margin-left:3px">${H.e(c.vendor_name)}</span>`:''}
             </div>`:''}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid var(--brd)">
-              <span style="font-size:12px;color:var(--muted)">👤 ${H.e(c.assignee||'-')}</span>
-              <span style="font-size:12px;font-weight:700;color:${ddayColor}">${ddayText}</span>
+              <span style="font-size:13px;color:var(--muted)">👤 ${H.e(c.assignee||'-')}</span>
+              <span style="font-size:13px;font-weight:700;color:${ddayColor}">${ddayText}</span>
             </div>
           </div>`;
         }).join('')}
@@ -10267,20 +10281,20 @@ _carStatusKanbanRender(data){
   ${steps.map(s=>`
     <div style="flex:0 0 280px;background:var(--bg2);border-radius:10px;padding:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div style="font-size:12px;font-weight:700;color:${colors[s]}">${s}</div>
-        <span style="background:${colors[s]};color:#fff;border-radius:99px;padding:1px 8px;font-size:12px">${byStep[s].length}</span>
+        <div style="font-size:13px;font-weight:700;color:${colors[s]}">${s}</div>
+        <span style="background:${colors[s]};color:#fff;border-radius:99px;padding:1px 8px;font-size:13px">${byStep[s].length}</span>
       </div>
       ${byStep[s].map(c=>`
         <div style="background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:10px;margin-bottom:6px;cursor:pointer"
           onclick="Nav.go('car_input',{carId:${Number(c.id)}})">
-          <div style="font-size:12px;font-family:monospace;color:#1a5fa8;margin-bottom:4px">${H.e(c.no||'-')}</div>
-          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${H.e(c.title||'-')}</div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+          <div style="font-size:13px;font-family:monospace;color:#1a5fa8;margin-bottom:4px">${H.e(c.no||'-')}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${H.e(c.title||'-')}</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)">
             <span>${H.e(c.assignee||'-')}</span>
-            ${c.d6_result?`<span class="badge ${c.d6_result==='유효'?'bgrn':c.d6_result==='무효'?'bred':'bamb'}" style="font-size:12px">${H.e(c.d6_result)}</span>`:''}
+            ${c.d6_result?`<span class="badge ${c.d6_result==='유효'?'bgrn':c.d6_result==='무효'?'bred':'bamb'}" style="font-size:13px">${H.e(c.d6_result)}</span>`:''}
           </div>
         </div>`).join('')}
-      ${byStep[s].length===0?`<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">없음</div>`:''}
+      ${byStep[s].length===0?`<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">없음</div>`:''}
     </div>`).join('')}
   </div>`;
 },
@@ -10318,7 +10332,7 @@ _carForm(row=null, prefillNc=null){
       <div class="fgroup">
         <label class="fl">CAR번호</label>
         <input class="fc" id="carNo" value="${H.e(v('no',nextNo))}" ${isEdit?'readonly':''}
-          style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">
+          style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">
       </div>
       <div class="fgroup">
         <label class="fl req"><b style="color:#e11d48">발생원 *</b></label>
@@ -10329,7 +10343,7 @@ _carForm(row=null, prefillNc=null){
       <div class="fgroup">
         <label class="fl">NC 참조번호</label>
         <input class="fc" id="carNcNo" value="${H.e(v('nc_no'))}"
-          placeholder="NC-20260601-001" style="font-family:monospace;font-size:13px;color:#7c3aed">
+          placeholder="NC-20260601-001" style="font-family:monospace;font-size:14px;color:#7c3aed">
       </div>
       <div class="fgroup">
         <label class="fl req"><b style="color:#e11d48">개시일 *</b></label>
@@ -10340,7 +10354,7 @@ _carForm(row=null, prefillNc=null){
         <input class="fc" id="carTitle" value="${H.e(v('title'))}" placeholder="시정조치 제목 입력">
       </div>
       <div class="fgroup" style="grid-column:1/-1">
-        <label class="fl req"><b style="color:#e11d48">품목코드 *</b> <span style="font-size:12px;color:var(--tm)">직접입력 또는 검색</span></label>
+        <label class="fl req"><b style="color:#e11d48">품목코드 *</b> <span style="font-size:13px;color:var(--tm)">직접입력 또는 검색</span></label>
         <input class="fc" id="carItemCode" list="carItemList" value="${H.e(v('item_code'))}"
           placeholder="코드 또는 품목명으로 검색..."
           oninput="(function(){var v=document.getElementById('carItemCode').value.split(' — ')[0].trim();var it=(DB.items||[]).find(function(x){return(x.item_code||x.code||'')===v;});if(it){document.getElementById('carItem').value=it.name||it.item_name||'';document.getElementById('carItem').style.color='var(--pri)';}else{document.getElementById('carItem').style.color='';}})()"
@@ -10348,7 +10362,7 @@ _carForm(row=null, prefillNc=null){
         <datalist id="carItemList">${itemDatalist}</datalist>
       </div>
       <div class="fgroup">
-        <label class="fl">품목명 <span style="font-size:12px;color:var(--tm)">자동완성</span></label>
+        <label class="fl">품목명 <span style="font-size:13px;color:var(--tm)">자동완성</span></label>
         <input class="fc" id="carItem" value="${H.e(v('item'))}" placeholder="품목코드 입력 시 자동 입력" style="background:var(--bg2)">
       </div>
       <div class="fgroup">
@@ -10365,7 +10379,7 @@ _carForm(row=null, prefillNc=null){
       </div>
     </div>
     <div style="margin-top:14px;border-top:1px solid var(--brd);padding-top:14px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">📋 대책 내용 (단계별 입력)</div>
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">📋 대책 내용 (단계별 입력)</div>
       <div class="fg1" style="gap:10px">
         <div class="fgroup ff"><label class="fl">① 문제 기술 (D2)</label>
           <textarea class="fc" id="carD2" rows="2" placeholder="부적합 현상 및 문제 내용 상세 기술">${H.e(v('d2_desc'))}</textarea></div>
@@ -10406,12 +10420,12 @@ _carForm(row=null, prefillNc=null){
             ${isEdit&&row.file_url
               ?`<a href="${H.e(row.file_url)}" target="_blank" class="btn bxs bblu bsm">📎 현재 파일</a>
                  <button type="button" class="btn bxs bred bsm" onclick="window._carFileDel=true;this.style.display='none';this.nextElementSibling.textContent='(삭제 예정)'">🗑️ 삭제</button>
-                 <span style="font-size:12px;color:var(--muted)"></span>`:''}
-            <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:13px;color:var(--muted)">
+                 <span style="font-size:13px;color:var(--muted)"></span>`:''}
+            <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:14px;color:var(--muted)">
               📁 파일 선택<input type="file" id="carFile" accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none"
-                onchange="this.parentElement.querySelector('span')||this.parentElement.insertAdjacentHTML('beforeend','<span style=\\'font-size:12px;color:var(--pri)\\'>');this.closest('label').nextElementSibling&&(this.closest('label').nextElementSibling.textContent=this.files[0]?.name||'')">
+                onchange="this.parentElement.querySelector('span')||this.parentElement.insertAdjacentHTML('beforeend','<span style=\\'font-size:13px;color:var(--pri)\\'>');this.closest('label').nextElementSibling&&(this.closest('label').nextElementSibling.textContent=this.files[0]?.name||'')">
             </label>
-            <span style="font-size:12px;color:var(--pri)"></span>
+            <span style="font-size:13px;color:var(--pri)"></span>
           </div>
         </div>
       </div>
@@ -10482,7 +10496,7 @@ _carDetail(row){
   const si=steps.indexOf(row.status||'접수');
   const stBar=steps.map((s,i)=>
     `<div class="pst"><div class="psd ${i===si?'ac':i<si?'dn':''}">${i+1}</div>
-     <div class="psl ${i===si?'ac':''}" style="font-size:12px">${s}</div></div>`
+     <div class="psl ${i===si?'ac':''}" style="font-size:13px">${s}</div></div>`
   ).join('');
   const dday=(()=>{
     if(!row.due) return '';
@@ -10502,13 +10516,13 @@ _carDetail(row){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
         <div>
           <div class="ir"><div class="il">CAR번호</div>
-            <div class="iv" style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">${H.e(row.no||'-')}</div></div>
+            <div class="iv" style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">${H.e(row.no||'-')}</div></div>
           <div class="ir"><div class="il">발생원</div>
-            <div class="iv"><span class="badge bpur" style="font-size:12px">${H.e(row.src||'-')}</span></div></div>
+            <div class="iv"><span class="badge bpur" style="font-size:13px">${H.e(row.src||'-')}</span></div></div>
           ${row.nc_no?`<div class="ir"><div class="il">NC 참조</div>
-            <div class="iv"><span style="font-family:monospace;font-size:13px;color:#7c3aed;cursor:pointer" onclick="Modal.close();Nav.go('nc')">${H.e(row.nc_no)}</span></div></div>`:''}
+            <div class="iv"><span style="font-family:monospace;font-size:14px;color:#7c3aed;cursor:pointer" onclick="Modal.close();Nav.go('nc')">${H.e(row.nc_no)}</span></div></div>`:''}
           <div class="ir"><div class="il">품목코드</div>
-            <div class="iv" style="font-family:monospace;font-size:13px">${H.e(row.item_code||'-')}</div></div>
+            <div class="iv" style="font-family:monospace;font-size:14px">${H.e(row.item_code||'-')}</div></div>
           <div class="ir"><div class="il">품목명</div>
             <div class="iv">${H.e(row.item||'-')}</div></div>
           <div class="ir"><div class="il">제목</div>
@@ -10524,15 +10538,15 @@ _carDetail(row){
           ${row.d5_date?`<div class="ir"><div class="il">대책 실시일</div>
             <div class="iv">${H.e(row.d5_date)}</div></div>`:''}
           ${row.d6_date?`<div class="ir"><div class="il">유효성 평가일</div>
-            <div class="iv">${H.e(row.d6_date)} <span class="badge ${row.d6_result==='유효'?'bgrn':row.d6_result==='무효'?'bred':'bamb'}" style="font-size:12px">${H.e(row.d6_result||'미평가')}</span></div></div>`:''}
+            <div class="iv">${H.e(row.d6_date)} <span class="badge ${row.d6_result==='유효'?'bgrn':row.d6_result==='무효'?'bred':'bamb'}" style="font-size:13px">${H.e(row.d6_result||'미평가')}</span></div></div>`:''}
           ${row.file_url?`<div class="ir"><div class="il">첨부파일</div>
             <div class="iv"><a href="${H.e(row.file_url)}" target="_blank" class="btn bxs bblu bsm">📎 파일 보기</a></div></div>`:''}
         </div>
       </div>
       ${row.d2_desc?`<div class="ir" style="margin-top:10px"><div class="il">① 문제 기술</div><div class="iv">${H.e(row.d2_desc)}</div></div>`:''}
       ${row.d3_action?`<div class="ir"><div class="il">② 임시 대책</div><div class="iv">${H.e(row.d3_action)}</div></div>`:''}
-      ${why.length?`<div class="ir"><div class="il">③ 근본원인<br><small style="font-size:12px">(5-Why)</small></div>
-        <div class="iv"><ol style="margin:0;padding-left:18px">${why.map(w=>`<li style="font-size:13px;margin-bottom:4px">${H.e(w)}</li>`).join('')}</ol></div></div>`:''}
+      ${why.length?`<div class="ir"><div class="il">③ 근본원인<br><small style="font-size:13px">(5-Why)</small></div>
+        <div class="iv"><ol style="margin:0;padding-left:18px">${why.map(w=>`<li style="font-size:14px;margin-bottom:4px">${H.e(w)}</li>`).join('')}</ol></div></div>`:''}
       ${row.d5_action?`<div class="ir"><div class="il">④ 대책 실시</div><div class="iv">${H.e(row.d5_action)}</div></div>`:''}
       ${row.d6_verify?`<div class="ir"><div class="il">⑤ 유효성 평가</div><div class="iv">${H.e(row.d6_verify)}</div></div>`:''}
       ${row.d7_prevent?`<div class="ir"><div class="il">⑥ 재발 방지</div><div class="iv">${H.e(row.d7_prevent)}</div></div>`:''}
@@ -10983,7 +10997,7 @@ async audit(){
   </div>
   <div class="ph" style="margin-top:14px">
     <div><div class="ptit">🔎 내부심사</div>
-      <div style="font-size:13px;color:var(--muted)">ISO 9001 9.2 — 계획 → 실시(체크리스트) → 발견사항 → CAR연계 → 종결</div></div>
+      <div style="font-size:14px;color:var(--muted)">ISO 9001 9.2 — 계획 → 실시(체크리스트) → 발견사항 → CAR연계 → 종결</div></div>
     <div class="pac">
       <button class="btn bpri btn-f2" onclick="Pages._auditForm()">+ 심사 등록 <span class="kbd">F2</span></button>
     </div>
@@ -11034,20 +11048,20 @@ _auditRender2(){
     },
     cols:[
       {key:'status',     label:'상태',     w:'76px', align:'center',
-        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='보고'?'bpur':v==='실시중'?'bamb':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='보고'?'bpur':v==='실시중'?'bamb':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'no',         label:'심사번호', w:noW, req:true,
-        render:v=>`<span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">${H.e(v||'-')}</span>`},
+        render:v=>`<span style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">${H.e(v||'-')}</span>`},
       {key:'audit_type', label:'유형',     w:'72px',
-        render:v=>`<span class="badge bblu" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge bblu" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'scope',      label:'심사 범위',w:'*'},
       {key:'auditee_dept',label:'피심사부서',w:'100px'},
       {key:'plan_date',  label:'계획일',   w:'88px'},
       {key:'actual_date',label:'실시일',   w:'88px', render:v=>v||'-'},
       {key:'auditor',    label:'심사원',   w:'80px'},
       {key:'findings_count',label:'발견사항',w:'70px', align:'center',
-        render:v=>v?`<span class="badge bred" style="font-size:12px">${v}건</span>`:`<span style="color:var(--tl)">0</span>`},
+        render:v=>v?`<span class="badge bred" style="font-size:13px">${v}건</span>`:`<span style="color:var(--tl)">0</span>`},
       {key:'file_url',   label:'파일',     w:'46px', align:'center',
-        render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" style="font-size:14px">📎</a>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" style="font-size:15px">📎</a>`:'<span style="color:var(--tl)">-</span>'},
     ],
     data:filtered,
     onRow:row=>Pages._auditDetail(row),
@@ -11111,7 +11125,7 @@ _auditForm(row=null){
       <div class="fgroup">
         <label class="fl">심사번호</label>
         <input class="fc" id="auditNo" value="${H.e(row?.no||nextNo)}" ${isEdit?'readonly':''}
-          style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">
+          style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">
       </div>
       <div class="fgroup">
         <label class="fl req"><b style="color:#e11d48">심사유형 *</b></label>
@@ -11146,7 +11160,7 @@ _auditForm(row=null){
     </div>
     <div style="margin-top:14px;border-top:1px solid var(--brd);padding-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:14px;font-weight:700;color:var(--text)">📋 심사 체크리스트</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text)">📋 심사 체크리스트</div>
         <button class="btn bout bxs" onclick="Pages._auditChecklistAdd()">+ 항목 추가</button>
       </div>
       <div id="auditChecklistArea"></div>
@@ -11165,12 +11179,12 @@ _auditForm(row=null){
             ${isEdit&&row.file_url
               ?`<a href="${H.e(row.file_url)}" target="_blank" class="btn bxs bblu bsm">📎 현재 파일</a>
                  <button type="button" class="btn bxs bred bsm" onclick="window._auditFileDel=true;this.style.display='none';this.nextElementSibling.textContent='(삭제 예정)'">🗑️ 삭제</button>
-                 <span style="font-size:12px;color:var(--muted)"></span>`:''}
-            <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:13px;color:var(--muted)">
+                 <span style="font-size:13px;color:var(--muted)"></span>`:''}
+            <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:14px;color:var(--muted)">
               📁 파일 선택<input type="file" id="auditFile" accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png" style="display:none"
                 onchange="this.closest('label').nextElementSibling&&(this.closest('label').nextElementSibling.textContent=this.files[0]?.name||'')">
             </label>
-            <span style="font-size:12px;color:var(--pri)"></span>
+            <span style="font-size:13px;color:var(--pri)"></span>
           </div>
         </div>
       </div>
@@ -11188,12 +11202,12 @@ _auditChecklistRender(){
       <th style="width:60px">조항</th><th>점검 항목</th><th style="width:90px">판정</th><th>비고</th><th style="width:40px"></th>
     </tr></thead><tbody>
     ${list.map((c,i)=>`<tr>
-      <td><input class="fc" style="font-size:12px" value="${H.e(c.clause)}" onchange="window._auditChecklist[${i}].clause=this.value"></td>
-      <td><input class="fc" style="font-size:12px" value="${H.e(c.item)}" onchange="window._auditChecklist[${i}].item=this.value"></td>
-      <td><select class="fc" style="font-size:12px" onchange="window._auditChecklist[${i}].result=this.value">
+      <td><input class="fc" style="font-size:13px" value="${H.e(c.clause)}" onchange="window._auditChecklist[${i}].clause=this.value"></td>
+      <td><input class="fc" style="font-size:13px" value="${H.e(c.item)}" onchange="window._auditChecklist[${i}].item=this.value"></td>
+      <td><select class="fc" style="font-size:13px" onchange="window._auditChecklist[${i}].result=this.value">
         ${['','적합','경미부적합','중대부적합','관찰사항'].map(r=>`<option value="${r}" ${c.result===r?'selected':''}>${r||'선택'}</option>`).join('')}
       </select></td>
-      <td><input class="fc" style="font-size:12px" value="${H.e(c.note)}" onchange="window._auditChecklist[${i}].note=this.value"></td>
+      <td><input class="fc" style="font-size:13px" value="${H.e(c.note)}" onchange="window._auditChecklist[${i}].note=this.value"></td>
       <td style="text-align:center"><button class="btn bxs bred" onclick="Pages._auditChecklistDel(${i})">✕</button></td>
     </tr>`).join('')}
   </tbody></table>`;
@@ -11266,7 +11280,7 @@ _auditDetail(row){
   const si=steps.indexOf(row.status||'계획');
   const stBar=steps.map((s,i)=>
     `<div class="pst"><div class="psd ${i===si?'ac':i<si?'dn':''}">${i+1}</div>
-     <div class="psl ${i===si?'ac':''}" style="font-size:12px">${s}</div></div>`
+     <div class="psl ${i===si?'ac':''}" style="font-size:13px">${s}</div></div>`
   ).join('');
   let checklist=[];
   try{checklist=JSON.parse(row.checklist||'[]');}catch(e){checklist=[];}
@@ -11284,15 +11298,15 @@ _auditDetail(row){
         +`<button class="btn bpri" onclick="Pages._auditNextStep(window._auditRow)">▶ 다음 단계</button>`,
     body:`
       <div class="psteps">${stBar}</div>
-      ${linkedCar.length?`<div style="background:#ede9fe;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px">
-        🔧 연계 CAR: ${linkedCar.map(c=>`<span style="font-family:monospace;font-weight:700;color:#7c3aed;cursor:pointer" onclick="Modal.close();Nav.go('car')">${H.e(c.no)}</span> <span class="badge ${c.status==='완료'?'bgrn':'bamb'}" style="font-size:12px">${H.e(c.status)}</span>`).join(' / ')}
+      ${linkedCar.length?`<div style="background:#ede9fe;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px">
+        🔧 연계 CAR: ${linkedCar.map(c=>`<span style="font-family:monospace;font-weight:700;color:#7c3aed;cursor:pointer" onclick="Modal.close();Nav.go('car')">${H.e(c.no)}</span> <span class="badge ${c.status==='완료'?'bgrn':'bamb'}" style="font-size:13px">${H.e(c.status)}</span>`).join(' / ')}
       </div>`:''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
         <div>
           <div class="ir"><div class="il">심사번호</div>
-            <div class="iv" style="font-family:monospace;font-size:13px;font-weight:700;color:#1a5fa8">${H.e(row.no||'-')}</div></div>
+            <div class="iv" style="font-family:monospace;font-size:14px;font-weight:700;color:#1a5fa8">${H.e(row.no||'-')}</div></div>
           <div class="ir"><div class="il">유형</div>
-            <div class="iv"><span class="badge bblu" style="font-size:12px">${H.e(row.audit_type||'-')}</span></div></div>
+            <div class="iv"><span class="badge bblu" style="font-size:13px">${H.e(row.audit_type||'-')}</span></div></div>
           <div class="ir"><div class="il">심사 범위</div>
             <div class="iv">${H.e(row.scope||'-')}</div></div>
           <div class="ir"><div class="il">피심사부서</div>
@@ -11314,7 +11328,7 @@ _auditDetail(row){
         <table class="ctbl" style="width:100%"><thead><tr><th style="width:60px">조항</th><th>점검 항목</th><th style="width:90px">판정</th><th>비고</th></tr></thead><tbody>
         ${checklist.map(c=>`<tr>
           <td>${H.e(c.clause)}</td><td>${H.e(c.item)}</td>
-          <td><span class="badge ${c.result==='적합'?'bgrn':c.result==='중대부적합'?'bred':c.result==='경미부적합'?'bamb':c.result==='관찰사항'?'bblu':'bgry'}" style="font-size:12px">${H.e(c.result||'-')}</span></td>
+          <td><span class="badge ${c.result==='적합'?'bgrn':c.result==='중대부적합'?'bred':c.result==='경미부적합'?'bamb':c.result==='관찰사항'?'bblu':'bgry'}" style="font-size:13px">${H.e(c.result||'-')}</span></td>
           <td>${H.e(c.note||'-')}</td>
         </tr>`).join('')}
         </tbody></table>
@@ -11336,10 +11350,10 @@ _auditToCar(row){
     title:'🔧 CAR 발행 방식 선택',
     msg:`<div style="margin-bottom:10px"><b>${H.e(row.no)}</b> 심사에서 발견사항 <b>${findings.length}건</b>이 있습니다.</div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <div style="padding:10px;background:#ede9fe;border-radius:8px;font-size:13px">
+        <div style="padding:10px;background:#ede9fe;border-radius:8px;font-size:14px">
           <b>⚡ 자동 생성</b> — 발견사항을 즉시 CAR로 자동 생성합니다
         </div>
-        <div style="padding:10px;background:#f0f9ff;border-radius:8px;font-size:13px">
+        <div style="padding:10px;background:#f0f9ff;border-radius:8px;font-size:14px">
           <b>✏️ 수동 입력</b> — CAR 입력 폼을 열어 직접 작성합니다
         </div>
       </div>`,
@@ -11525,7 +11539,7 @@ _mentionBuildLayout(w,me,isAdmin){
     ? users.map(u=>`<option value="${H.e(u.username)}">${H.e(u.name||u.username)} (${H.e(u.department||'')})</option>`).join('')
     : '<option value="" disabled>사용자 없음</option>';
 
-  w.innerHTML=`<div id="mentionWrap" style="font-size:13px">
+  w.innerHTML=`<div id="mentionWrap" style="font-size:14px">
     <!-- KPI 카드 -->
     <div class="stat-dash" id="mentionKpi" style="margin-bottom:14px"></div>
 
@@ -11536,31 +11550,31 @@ _mentionBuildLayout(w,me,isAdmin){
         <div class="psub">팀원 알림 · 업무 협업 · 멘션 관리</div>
       </div>
       <div class="pac">
-        <button class="btn bpri" style="font-size:12px" onclick="Pages._mentionForm()">✏️ 새 멘션 작성</button>
+        <button class="btn bpri" style="font-size:13px" onclick="Pages._mentionForm()">✏️ 새 멘션 작성</button>
       </div>
     </div>
 
     <!-- 탭 -->
     <div style="display:flex;gap:4px;margin-bottom:10px;border-bottom:2px solid var(--bd);padding-bottom:0">
-      <button class="mtab-btn active" data-tab="inbox"  onclick="Pages._mentionTab('inbox',this)"  style="padding:6px 14px;font-size:12px;border:none;border-bottom:2px solid #2563eb;background:none;color:#2563eb;font-weight:700;cursor:pointer;margin-bottom:-2px">📥 받은함</button>
-      <button class="mtab-btn"        data-tab="sent"   onclick="Pages._mentionTab('sent',this)"   style="padding:6px 14px;font-size:12px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📤 보낸함</button>
-      <button class="mtab-btn"        data-tab="saved"  onclick="Pages._mentionTab('saved',this)"  style="padding:6px 14px;font-size:12px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📌 보관함</button>
-      <button class="mtab-btn"        data-tab="kanban" onclick="Pages._mentionTab('kanban',this)" style="padding:6px 14px;font-size:12px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📌 칸반</button>
-      <button class="mtab-btn"        data-tab="all"    onclick="Pages._mentionTab('all',this)"    style="padding:6px 14px;font-size:12px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📋 전체</button>
+      <button class="mtab-btn active" data-tab="inbox"  onclick="Pages._mentionTab('inbox',this)"  style="padding:6px 14px;font-size:13px;border:none;border-bottom:2px solid #2563eb;background:none;color:#2563eb;font-weight:700;cursor:pointer;margin-bottom:-2px">📥 받은함</button>
+      <button class="mtab-btn"        data-tab="sent"   onclick="Pages._mentionTab('sent',this)"   style="padding:6px 14px;font-size:13px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📤 보낸함</button>
+      <button class="mtab-btn"        data-tab="saved"  onclick="Pages._mentionTab('saved',this)"  style="padding:6px 14px;font-size:13px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📌 보관함</button>
+      <button class="mtab-btn"        data-tab="kanban" onclick="Pages._mentionTab('kanban',this)" style="padding:6px 14px;font-size:13px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📌 칸반</button>
+      <button class="mtab-btn"        data-tab="all"    onclick="Pages._mentionTab('all',this)"    style="padding:6px 14px;font-size:13px;border:none;border-bottom:2px solid transparent;background:none;color:var(--tm);cursor:pointer;margin-bottom:-2px">📋 전체</button>
     </div>
 
     <!-- 필터 바 -->
     <div class="tbar" style="margin-bottom:10px">
       <div class="sw2" style="min-width:200px">
         <input type="text" id="mentionSearch" placeholder="내용·발신자·수신자 검색..."
-          style="font-size:12px" oninput="Pages._mentionRefresh()">
+          style="font-size:13px" oninput="Pages._mentionRefresh()">
       </div>
-      <select class="fsel" id="mentionReadF" style="font-size:12px" onchange="Pages._mentionRefresh()">
+      <select class="fsel" id="mentionReadF" style="font-size:13px" onchange="Pages._mentionRefresh()">
         <option value="">전체</option>
         <option value="unread">읽지 않음</option>
         <option value="read">읽음</option>
       </select>
-      <button class="btn bout bsm" style="font-size:12px" onclick="Pages._mentionMarkAllRead()">✅ 전체 읽음</button>
+      <button class="btn bout bsm" style="font-size:13px" onclick="Pages._mentionMarkAllRead()">✅ 전체 읽음</button>
     </div>
 
     <!-- 목록/칸반 영역 -->
@@ -11643,24 +11657,24 @@ _mentionRefresh(){
   if(!filtered.length){
     listEl.innerHTML='<div class="card" style="text-align:center;padding:40px;color:var(--tl)">'
       +'<div style="font-size:28px;margin-bottom:8px">💬</div>'
-      +'<div style="font-size:13px">멘션이 없습니다.</div></div>';
+      +'<div style="font-size:14px">멘션이 없습니다.</div></div>';
     return;
   }
 
   /* 상단 일괄 버튼 */
   let h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">'
-       +'<button class="btn berr bsm" onclick="Pages._mentionBulkDel()" style="font-size:12px">🗑 선택 삭제</button>'
-       +'<button class="btn bout bsm" onclick="Pages._mentionBulkSave()" style="font-size:12px">📌 선택 보관</button>'
-       +'<span id="mentionSelCount" style="font-size:12px;color:var(--tm)">0개 선택</span>'
+       +'<button class="btn berr bsm" onclick="Pages._mentionBulkDel()" style="font-size:13px">🗑 선택 삭제</button>'
+       +'<button class="btn bout bsm" onclick="Pages._mentionBulkSave()" style="font-size:13px">📌 선택 보관</button>'
+       +'<span id="mentionSelCount" style="font-size:13px;color:var(--tm)">0개 선택</span>'
        +'</div>';
 
   /* 테이블 */
   h+='<div style="overflow-x:auto;border:1px solid var(--bd);border-radius:6px">';
-  h+='<table style="width:100%;border-collapse:collapse;font-size:12px;table-layout:auto">';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:auto">';
   h+='<thead>';
   h+='<tr style="background:var(--bg2);border-bottom:2px solid var(--bd)">';
   h+='<th style="padding:8px;width:32px;text-align:center"><input type="checkbox" id="mentionChkAll" onchange="Pages._mentionChkAll(this)"></th>';
-  h+='<th style="padding:8px;width:36px;text-align:center;color:var(--tm);font-size:12px;font-weight:600;white-space:nowrap">No</th>';
+  h+='<th style="padding:8px;width:36px;text-align:center;color:var(--tm);font-size:13px;font-weight:600;white-space:nowrap">No</th>';
   h+='<th style="padding:8px;text-align:left;font-weight:600;cursor:pointer;white-space:nowrap" data-sort="text" onclick="Pages._mentionSort(this.dataset.sort,this)">내용 ⇅</th>';
   h+='<th style="padding:8px;width:90px;text-align:center;font-weight:600;cursor:pointer;white-space:nowrap" data-sort="from" onclick="Pages._mentionSort(this.dataset.sort,this)">발신자 ⇅</th>';
   h+='<th style="padding:8px;width:110px;text-align:center;font-weight:600;white-space:nowrap">수신자</th>';
@@ -11680,36 +11694,36 @@ _mentionRefresh(){
     const bg=i%2===0?'#fff':'#f9fafb';
     h+=`<tr style="background:${bg};border-bottom:1px solid var(--bd);${isUnread?'font-weight:600':''}" >`;
     h+=`<td style="padding:7px 8px;text-align:center"><input type="checkbox" class="mention-chk" data-id="${m.id}" onchange="Pages._mentionChkCount()"></td>`;
-    h+=`<td style="padding:7px 8px;text-align:center;color:var(--tm);font-size:12px">${i+1}</td>`;
+    h+=`<td style="padding:7px 8px;text-align:center;color:var(--tm);font-size:13px">${i+1}</td>`;
     /* 내용 — 한 줄, 말줄임 */
     h+=`<td style="padding:7px 10px;cursor:pointer;max-width:0;width:100%" onclick="Pages._mentionDetail(${m.id})">`;
     h+=`<div style="display:flex;align-items:center;gap:5px;overflow:hidden">`;
     if(isUnread) h+=`<span style="flex-shrink:0;width:7px;height:7px;border-radius:50%;background:#dc2626;display:inline-block"></span>`;
-    if(isSaved)  h+=`<span style="flex-shrink:0;color:#d97706;font-size:12px">📌</span>`;
-    if(m.ref)    h+=`<span class="badge bgry" style="flex-shrink:0;font-size:12px">${H.e(m.ref)}</span>`;
-    h+=`<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">${H.e(txt)}</span>`;
+    if(isSaved)  h+=`<span style="flex-shrink:0;color:#d97706;font-size:13px">📌</span>`;
+    if(m.ref)    h+=`<span class="badge bgry" style="flex-shrink:0;font-size:13px">${H.e(m.ref)}</span>`;
+    h+=`<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px">${H.e(txt)}</span>`;
     h+=`</div></td>`;
-    h+=`<td style="padding:7px 8px;text-align:center;font-size:12px;white-space:nowrap">${H.e(m.from||'-')}</td>`;
-    h+=`<td style="padding:7px 8px;text-align:center;font-size:12px;white-space:nowrap">${H.e(toDisp)}</td>`;
-    h+=`<td style="padding:7px 8px;text-align:center;color:var(--tm);font-size:12px;white-space:nowrap">${ts}</td>`;
+    h+=`<td style="padding:7px 8px;text-align:center;font-size:13px;white-space:nowrap">${H.e(m.from||'-')}</td>`;
+    h+=`<td style="padding:7px 8px;text-align:center;font-size:13px;white-space:nowrap">${H.e(toDisp)}</td>`;
+    h+=`<td style="padding:7px 8px;text-align:center;color:var(--tm);font-size:13px;white-space:nowrap">${ts}</td>`;
     h+=`<td style="padding:7px 8px;text-align:center">`;
     h+=isUnread
-      ? `<span class="badge bred" style="font-size:12px">미읽음</span>`
-      : `<span class="badge bgry" style="font-size:12px">읽음</span>`;
+      ? `<span class="badge bred" style="font-size:13px">미읽음</span>`
+      : `<span class="badge bgry" style="font-size:13px">읽음</span>`;
     h+=`</td>`;
     /* 파일 셀 */
     h+=`<td style="padding:7px 8px;text-align:center">`;
     if(m.file_url){
-      h+=`<button class="btn bxs bblu" style="font-size:12px;padding:2px 6px"
+      h+=`<button class="btn bxs bblu" style="font-size:13px;padding:2px 6px"
         title="파일 보기" onclick="event.stopPropagation();Pages._mentionFilePreview('${H.e(m.file_url||'')}')">📎</button>`;
     } else {
-      h+=`<span style="color:var(--tl);font-size:12px">-</span>`;
+      h+=`<span style="color:var(--tl);font-size:13px">-</span>`;
     }
     h+=`</td>`;
     h+=`<td style="padding:7px 8px;text-align:center;white-space:nowrap">`;
-    h+=`<button class="btn bxs bout" style="font-size:12px;padding:2px 6px" title="답장" onclick="event.stopPropagation();Pages._mentionReply(${m.id},'${H.e(m.from||'')}')">↩</button> `;
-    h+=`<button class="btn bxs" style="font-size:12px;padding:2px 6px;background:${isSaved?'#fef3c7':'var(--bg2)'};border:1px solid var(--bd)" title="${isSaved?'보관 해제':'보관'}" onclick="event.stopPropagation();Pages._mentionToggleSave(${m.id})">${isSaved?'📌':'🔖'}</button> `;
-    h+=`<button class="btn bxs berr" style="font-size:12px;padding:2px 6px" title="삭제" onclick="event.stopPropagation();Pages._mentionDel(${m.id})">🗑</button>`;
+    h+=`<button class="btn bxs bout" style="font-size:13px;padding:2px 6px" title="답장" onclick="event.stopPropagation();Pages._mentionReply(${m.id},'${H.e(m.from||'')}')">↩</button> `;
+    h+=`<button class="btn bxs" style="font-size:13px;padding:2px 6px;background:${isSaved?'#fef3c7':'var(--bg2)'};border:1px solid var(--bd)" title="${isSaved?'보관 해제':'보관'}" onclick="event.stopPropagation();Pages._mentionToggleSave(${m.id})">${isSaved?'📌':'🔖'}</button> `;
+    h+=`<button class="btn bxs berr" style="font-size:13px;padding:2px 6px" title="삭제" onclick="event.stopPropagation();Pages._mentionDel(${m.id})">🗑</button>`;
     h+=`</td></tr>`;
   });
   h+='</tbody></table></div>';
@@ -11759,22 +11773,22 @@ _mentionKanban(all, me, isAdmin, toLabel){
   let h='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">';
   cols.forEach(col=>{
     h+=`<div style="border-radius:8px;overflow:hidden;border:1px solid var(--bd)">`;
-    h+=`<div style="background:${col.color};color:#fff;padding:8px 12px;font-size:12px;font-weight:700">`;
+    h+=`<div style="background:${col.color};color:#fff;padding:8px 12px;font-size:13px;font-weight:700">`;
     h+=`${col.label} <span style="background:rgba(255,255,255,.25);border-radius:20px;padding:1px 8px">${col.items.length}</span></div>`;
     h+=`<div style="padding:6px;background:${col.bg};min-height:80px">`;
     col.items.slice(0,10).forEach(m=>{
       const txt=m.text||m.message||'(내용 없음)';
       const ts=(m.created_at||'').slice(0,10);
-      h+=`<div class="card" style="padding:8px 10px;margin-bottom:6px;cursor:pointer;font-size:12px"
+      h+=`<div class="card" style="padding:8px 10px;margin-bottom:6px;cursor:pointer;font-size:13px"
         onclick="Pages._mentionDetail(${m.id})">
         <div style="font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${H.e(txt.slice(0,40))}</div>
-        <div style="font-size:12px;color:var(--tm);margin-top:3px;display:flex;justify-content:space-between">
+        <div style="font-size:13px;color:var(--tm);margin-top:3px;display:flex;justify-content:space-between">
           <span>${H.e(m.from||'-')} → ${H.e(toLabel(m.to))}</span>
           <span>${ts}</span>
         </div>
       </div>`;
     });
-    if(!col.items.length) h+=`<div style="text-align:center;padding:16px;font-size:12px;color:var(--tl)">없음</div>`;
+    if(!col.items.length) h+=`<div style="text-align:center;padding:16px;font-size:13px;color:var(--tl)">없음</div>`;
     h+='</div></div>';
   });
   h+='</div>';
@@ -11794,7 +11808,7 @@ async _mentionBulkDel(){
   if(!ids.length){Toast.show('삭제할 멘션을 선택하세요.','warn');return;}
   Modal.confirm({
     title:'🗑️ 멘션 일괄 삭제',
-    msg:`<div style="text-align:center"><div style="font-size:28px">⚠️</div><div style="font-size:14px;font-weight:700;margin:8px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>을 삭제합니다.</div></div>`,
+    msg:`<div style="text-align:center"><div style="font-size:28px">⚠️</div><div style="font-size:15px;font-weight:700;margin:8px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>을 삭제합니다.</div></div>`,
     danger:true,
     onOk:async()=>{
       const failed=[];
@@ -11847,7 +11861,7 @@ _mentionFilePreview(url){
   Modal.open({
     title:'📎 첨부파일 미리보기',
     size:'mlg',
-    foot:`<a href="${H.e(url)}" download target="_blank" class="btn bout bsm" style="font-size:12px">⬇ 다운로드</a>
+    foot:`<a href="${H.e(url)}" download target="_blank" class="btn bout bsm" style="font-size:13px">⬇ 다운로드</a>
           <button class="btn bout" onclick="Modal.close()">닫기</button>`,
     body: isImage
       ? `<div style="text-align:center;padding:10px">
@@ -11860,7 +11874,7 @@ _mentionFilePreview(url){
          </div>`
       : `<div style="text-align:center;padding:40px">
            <div style="font-size:40px;margin-bottom:12px">📄</div>
-           <div style="font-size:13px;color:var(--tm);margin-bottom:16px">${H.e(fileName)}</div>
+           <div style="font-size:14px;color:var(--tm);margin-bottom:16px">${H.e(fileName)}</div>
            <a href="${H.e(url)}" download target="_blank" class="btn bpri">⬇ 다운로드</a>
          </div>`,
   });
@@ -11891,7 +11905,7 @@ _filePreviewModal(url, title){
   Modal.open({
     title:'📎 '+H.e(title||'파일 미리보기'),
     size:'mlg',
-    foot:`<a href="${H.e(url)}" download target="_blank" class="btn bout bsm" style="font-size:12px">⬇ 다운로드</a>
+    foot:`<a href="${H.e(url)}" download target="_blank" class="btn bout bsm" style="font-size:13px">⬇ 다운로드</a>
           <button class="btn bout" onclick="Modal.close()">닫기</button>`,
     body: isImage
       ? `<div style="text-align:center;padding:10px">
@@ -11904,7 +11918,7 @@ _filePreviewModal(url, title){
          </div>`
       : `<div style="text-align:center;padding:40px">
            <div style="font-size:40px;margin-bottom:12px">📄</div>
-           <div style="font-size:13px;color:var(--tm);margin-bottom:16px">${H.e(fileName)}</div>
+           <div style="font-size:14px;color:var(--tm);margin-bottom:16px">${H.e(fileName)}</div>
            <a href="${H.e(url)}" download target="_blank" class="btn bpri">⬇ 다운로드</a>
          </div>`,
   });
@@ -11949,11 +11963,11 @@ async _mentionDetail(id){
     fileHtml='<div style="margin-top:10px;padding:10px 12px;background:#eff6ff;'
       +'border:1px solid #bfdbfe;border-radius:6px;display:flex;align-items:center;gap:10px">'
       +'<span style="font-size:20px">📎</span>'
-      +'<span style="font-size:13px;color:#1d4ed8;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+fn+'</span>'
-      +'<button class="btn bxs bblu" style="font-size:12px;padding:3px 12px"'
+      +'<span style="font-size:14px;color:#1d4ed8;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+fn+'</span>'
+      +'<button class="btn bxs bblu" style="font-size:13px;padding:3px 12px"'
       +' data-fu="'+fuE+'" onclick="Pages._mentionFilePreview(this.dataset.fu)">👁 미리보기</button>'
       +'<a href="'+fuE+'" download target="_blank"'
-      +' class="btn bxs bout" style="font-size:12px;padding:3px 12px">⬇ 다운로드</a>'
+      +' class="btn bxs bout" style="font-size:13px;padding:3px 12px">⬇ 다운로드</a>'
       +'</div>';
   }
 
@@ -11967,15 +11981,15 @@ async _mentionDetail(id){
   let replyHtml='';
   if(replies.length){
     replyHtml='<div style="margin-top:14px;border-top:1px solid var(--brd);padding-top:12px">'
-      +'<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">↩ 답장 '+replies.length+'건</div>'
+      +'<div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">↩ 답장 '+replies.length+'건</div>'
       +replies.map(r=>{
         const rts=(r.created_at||'').slice(0,16).replace('T',' ');
         return '<div style="background:var(--bg2);border-radius:8px;padding:10px 14px;margin-bottom:8px;border-left:3px solid #6366f1">'
           +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
-          +'<span style="font-size:13px;font-weight:700;color:#6366f1">'+H.e(r.from||'-')+'</span>'
-          +'<span style="font-size:12px;color:var(--muted)">'+rts+'</span>'
+          +'<span style="font-size:14px;font-weight:700;color:#6366f1">'+H.e(r.from||'-')+'</span>'
+          +'<span style="font-size:13px;color:var(--muted)">'+rts+'</span>'
           +'</div>'
-          +'<div style="font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--text)">'+H.e(r.text||r.message||'')+'</div>'
+          +'<div style="font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--text)">'+H.e(r.text||r.message||'')+'</div>'
           +'</div>';
       }).join('')
       +'</div>';
@@ -11992,18 +12006,18 @@ async _mentionDetail(id){
     body:'<div class="card" style="padding:14px 18px">'
         +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0">'
         +'<div class="ir"><div class="il">발신자</div>'
-        +'<div class="iv" style="font-weight:700;font-size:13px">'+H.e(m.from||'-')+'</div></div>'
+        +'<div class="iv" style="font-weight:700;font-size:14px">'+H.e(m.from||'-')+'</div></div>'
         +'<div class="ir"><div class="il">수신자</div>'
-        +'<div class="iv" style="font-size:13px">'+toLabel+'</div></div>'
+        +'<div class="iv" style="font-size:14px">'+toLabel+'</div></div>'
         +'<div class="ir"><div class="il">부서</div>'
-        +'<div class="iv" style="font-size:13px">'+H.e(m.dept||'-')+'</div></div>'
+        +'<div class="iv" style="font-size:14px">'+H.e(m.dept||'-')+'</div></div>'
         +'<div class="ir"><div class="il">시간</div>'
-        +'<div class="iv" style="color:var(--tm);font-size:13px">'+ts+'</div></div>'
+        +'<div class="iv" style="color:var(--tm);font-size:14px">'+ts+'</div></div>'
         +(m.ref?'<div class="ir" style="grid-column:1/-1"><div class="il">참조</div>'
                +'<div class="iv"><span class="badge bgry">'+H.e(m.ref)+'</span></div></div>':'')
         +'</div>'
         +'<div style="margin-top:10px;padding:12px;background:var(--bg2);'
-        +'border-radius:6px;font-size:13px;line-height:1.7;white-space:pre-wrap">'
+        +'border-radius:6px;font-size:14px;line-height:1.7;white-space:pre-wrap">'
         +H.e(m.text||m.message||'')+'</div>'
         +fileHtml
         +replyHtml
@@ -12023,8 +12037,8 @@ async _mentionEdit(id){
     foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'
         +'<button class="btn bpri" onclick="Pages._mentionEditSave('+Number(id)+')">💾 저장</button>',
     body:'<div class="fgroup" style="padding:12px">'
-        +'<label class="fl" style="font-size:13px;font-weight:600;margin-bottom:6px">내용</label>'
-        +'<textarea class="fc" id="mentionEditText" rows="5" style="font-size:13px;line-height:1.6">'
+        +'<label class="fl" style="font-size:14px;font-weight:600;margin-bottom:6px">내용</label>'
+        +'<textarea class="fc" id="mentionEditText" rows="5" style="font-size:14px;line-height:1.6">'
         +H.e(m.text||m.message||'')+'</textarea>'
         +'</div>',
   });
@@ -12068,7 +12082,7 @@ async _mentionForm(){
           <option value="all">📢 전체 공지</option>
           ${userOpts}
         </select>
-        <div style="font-size:12px;color:var(--tm);margin-top:4px">Ctrl+클릭으로 여러 명 선택</div>
+        <div style="font-size:13px;color:var(--tm);margin-top:4px">Ctrl+클릭으로 여러 명 선택</div>
       </div>
       <div class="fgroup ff">
         <label class="fl">참조 (업무 링크)</label>
@@ -12080,9 +12094,9 @@ async _mentionForm(){
 업무 관련 멘션, 부적합 알림, 협조 요청 등"></textarea>
       </div>
       <div class="fgroup" style="grid-column:1/-1">
-        <label class="fl">첨부파일 <span style="font-size:12px;color:var(--tm)">(PDF·이미지·문서)</span></label>
+        <label class="fl">첨부파일 <span style="font-size:13px;color:var(--tm)">(PDF·이미지·문서)</span></label>
         <input class="fc" type="file" id="mnFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.hwp"
-          style="padding:5px;font-size:12px">
+          style="padding:5px;font-size:13px">
       </div>
     </div>`,
   });
@@ -12305,14 +12319,14 @@ _certRefreshTable(){
     cols:[
       {key:'insp_no',    label:'검사번호',  w:'130px', req:true},
       {key:'type',       label:'검사유형',  w:'70px',  req:true,
-        render:v=>`<span class="badge bblu" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge bblu" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'item_code',  label:'품목코드',  w:'100px'},
       {key:'item_name',  label:'품목명',    w:'140px'},
       {key:'lot_no',     label:'LOT번호',   w:'120px'},
       {key:'insp_date',  label:'검사일',    w:'90px',  req:true},
       {key:'qty',        label:'검사수량',  w:'70px',  align:'right'},
       {key:'result',     label:'판정',      w:'90px',
-        render:v=>`<span class="badge ${v==='합격'?'bgrn':v==='불합격'?'bred':'bamb'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='합격'?'bgrn':v==='불합격'?'bred':'bamb'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'inspector',  label:'검사원',    w:'70px'},
       {key:'cert_no',    label:'성적서번호', w:'120px'},
       {key:'note',       label:'비고'},
@@ -12410,7 +12424,7 @@ _holdRefreshTable(){
       {key:'issued_by', label:'발령자',    w:'70px'},
       {key:'issued_date',label:'발령일',   w:'90px', req:true},
       {key:'status',    label:'상태',      w:'80px',
-        render:v=>`<span class="badge ${v==='Hold중'?'bred':v==='해제'?'bgrn':'bamb'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='Hold중'?'bred':v==='해제'?'bgrn':'bamb'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'resolved_date',label:'처리일', w:'90px'},
     ],
     data:filtered,
@@ -12607,9 +12621,9 @@ _reinspRefreshTable(){
       {key:'insp_date',  label:'검사일',    w:'90px'},
       {key:'inspector',  label:'검사원',    w:'70px'},
       {key:'result',     label:'판정',      w:'80px',
-        render:v=>v?`<span class="badge ${v==='합격'?'bgrn':v==='불합격'?'bred':'bamb'}" style="font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+        render:v=>v?`<span class="badge ${v==='합격'?'bgrn':v==='불합격'?'bred':'bamb'}" style="font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'status',     label:'진행상태',  w:'80px',
-        render:v=>`<span class="badge ${v==='합격'?'bgrn':v==='불합격'?'bred':v==='진행중'?'bamb':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='합격'?'bgrn':v==='불합격'?'bred':v==='진행중'?'bamb':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'note',       label:'비고'},
     ],
     data:filtered,
@@ -12858,7 +12872,7 @@ async settings(){
         <span style="display:flex;gap:6px">${Auth._u?.role==='admin'?'<button class="btn bout bsm" onclick="Pages._uTransferLog()" title="사용자 삭제 시 이관한 자료 이력 / 원복">📦 이관 이력</button>':''}
         <button class="btn bpri bsm" onclick="Pages._uForm(null)">+ 사용자 등록</button></span>
       </div>
-      <div class="ts"><table class="dt" style="font-size:12px">
+      <div class="ts"><table class="dt" style="font-size:13px">
         <thead><tr>
           <th style="width:28px"><input type="checkbox" id="umgmtAllChk"
             onchange="document.querySelectorAll('.umgmt-chk').forEach(c=>c.checked=this.checked)"></th>
@@ -12884,9 +12898,9 @@ async settings(){
               +'<td><strong style="cursor:pointer;color:var(--pri)" onclick="Pages._uFormById('+u.id+')">'+H.e(u.name||u.username)+'</strong></td>'
               +'<td style="color:var(--tm)">'+H.e(u.username)+'</td>'
               +'<td>'+H.e(u.department||'-')+'</td>'
-              +'<td style="font-size:12px">'+H.e(u.tel||u.phone||'-')+'</td>'
+              +'<td style="font-size:13px">'+H.e(u.tel||u.phone||'-')+'</td>'
               /* [v2.65 버그수정] E-MAIL td 누락 — 헤더 순서와 불일치로 최근로그인/비번 컬럼 밀림 */
-              +'<td style="font-size:12px">'+(u.email?'<a href="mailto:'+H.e(u.email)+'" style="color:var(--acc)">'+H.e(u.email)+'</a>':'-')+'</td>'
+              +'<td style="font-size:13px">'+(u.email?'<a href="mailto:'+H.e(u.email)+'" style="color:var(--acc)">'+H.e(u.email)+'</a>':'-')+'</td>'
               +'<td style="white-space:nowrap">'
               +(function(){
                 var sr=(['admin','manager','user','viewer'].includes(u.role))?u.role:'user';
@@ -12894,15 +12908,15 @@ async settings(){
                 var bl=ROLE_LABEL[sr]||'사용자';
                 var ro=ROLES.map(function(r){return'<option value="'+r+'"'+(sr===r?' selected':'')+'>'+ROLE_LABEL[r]+'</option>';}).join('');
                 return'<div style="display:flex;align-items:center;gap:4px">'+
-                  '<span class="badge" style="'+bs+';font-size:12px;min-width:44px;text-align:center">'+bl+'</span>'+
-                  '<select class="fsel" style="font-size:12px;padding:2px 4px;min-width:68px" onchange="Pages._setUserRole('+u.id+',this.dataset.un,this.value)" data-un="'+H.e(u.username)+'">'+ro+'</select>'+
+                  '<span class="badge" style="'+bs+';font-size:13px;min-width:44px;text-align:center">'+bl+'</span>'+
+                  '<select class="fsel" style="font-size:13px;padding:2px 4px;min-width:68px" onchange="Pages._setUserRole('+u.id+',this.dataset.un,this.value)" data-un="'+H.e(u.username)+'">'+ro+'</select>'+
                 '</div>';
               })()
               +'</td>'
               +'<td><span class="badge '+(u.active?'bgrn':'bgry')+'" style="cursor:pointer" onclick="Pages._uStatusPopup('+(u.id)+',this.dataset.nm)" data-nm="'+H.e(u.name||u.username)+'">'+( u.active?'활성':'비활성')+'</span></td>'
-              +'<td style="font-size:12px;color:var(--tm)">'+H.e(u.created_at||'-')+'</td>'
-              +'<td style="font-size:12px;color:var(--tm)">'+(u.updated_at?H.e(u.updated_at):'')+'</td>'
-              +'<td style="font-size:12px;color:var(--tm)">'+(u.last_login?H.e(u.last_login):'')+'</td>'
+              +'<td style="font-size:13px;color:var(--tm)">'+H.e(u.created_at||'-')+'</td>'
+              +'<td style="font-size:13px;color:var(--tm)">'+(u.updated_at?H.e(u.updated_at):'')+'</td>'
+              +'<td style="font-size:13px;color:var(--tm)">'+(u.last_login?H.e(u.last_login):'')+'</td>'
               +'<td><button class="btn bsm bamb" onclick="Pages._uResetPw('+(u.id)+',this.dataset.un)" data-un="'+H.e(u.username)+'">🔑 초기화</button></td>'
               +'<td style="text-align:center"><button class="btn bsm bpri" onclick="Pages._uFormById('+(u.id)+')">✏️ 수정</button></td>'
               +'</tr>';
@@ -12916,17 +12930,17 @@ async settings(){
       <div class="ch"><div class="ct">🔐 메뉴별 접근 권한</div>
         <button class="btn bsm bout" onclick="Pages._savePerms()" style="margin-left:auto">💾 저장</button>
       </div>
-      <div class="ts"><table class="dt" style="font-size:12px">
+      <div class="ts"><table class="dt" style="font-size:13px">
         <thead><tr>
           <th style="min-width:100px">메뉴</th>
           ${ROLES.map(r=>`<th style="width:72px;text-align:center">${ROLE_LABEL[r]}</th>`).join('')}
         </tr></thead>
         <tbody>${MENU_GROUPS.map((g,gi)=>`
-          <tr><td style="background:var(--bg2);font-weight:700;padding:6px 10px;font-size:12px;color:var(--tm)">${g.group}</td>
+          <tr><td style="background:var(--bg2);font-weight:700;padding:6px 10px;font-size:13px;color:var(--tm)">${g.group}</td>
           ${ROLES.map(r=>r==='admin'
             ?`<td style="background:var(--bg2);text-align:center">-</td>`
             :`<td style="background:var(--bg2);text-align:center">
-                <button type="button" class="btn bxs bout" style="font-size:12px;padding:2px 5px"
+                <button type="button" class="btn bxs bout" style="font-size:13px;padding:2px 5px"
                   onclick="Pages._permToggleGroup(${gi},'${r}')" title="${g.group} 전체 켜기/끄기">전체</button>
               </td>`).join('')}
           </tr>
@@ -12941,7 +12955,7 @@ async settings(){
           </tr>`).join('')}`).join('')}
         </tbody>
       </table></div>
-    <div style="margin-top:12px;padding:10px 14px;background:#f8fafc;border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--tm)">
+    <div style="margin-top:12px;padding:10px 14px;background:#f8fafc;border:1px solid var(--bd);border-radius:6px;font-size:13px;color:var(--tm)">
       <div style="font-weight:700;color:var(--tm);margin-bottom:6px">📌 권한 정의</div>
       <div style="display:grid;grid-template-columns:80px 1fr;gap:4px 10px;line-height:1.6">
         <span style="font-weight:600;color:#7c3aed">🟣 관리자</span><span>모든 메뉴 접근 및 수정 가능. 사용자 등록·승인·권한 관리. 시스템 설정 전체 관리.</span>
@@ -12949,7 +12963,7 @@ async settings(){
         <span style="font-weight:600;color:#059669">🟢 사용자</span><span>허용된 메뉴 조회·입력 가능. 수정·삭제 제한. 일반 업무 참여자.</span>
         <span style="font-weight:600;color:#64748b">⚪ 뷰어</span><span>허용된 메뉴 조회만 가능. 입력·수정·삭제 불가. 열람 전용.</span>
       </div>
-      <div style="margin-top:6px;color:var(--tl);font-size:12px">※ 권한 변경은 즉시 반영되며, 재로그인 시 확정됩니다. 체크박스 설정 후 반드시 [저장] 버튼을 누르세요.</div>
+      <div style="margin-top:6px;color:var(--tl);font-size:13px">※ 권한 변경은 즉시 반영되며, 재로그인 시 확정됩니다. 체크박스 설정 후 반드시 [저장] 버튼을 누르세요.</div>
     </div></div>`;
   };
 
@@ -12978,7 +12992,7 @@ async settings(){
         <div class="ct">📢 공지사항 관리</div>
         <button class="btn bpri bsm" onclick="Pages._noticeOpen(null)">+ 공지 추가</button>
       </div>
-      <div class="ts"><table class="dt" style="font-size:12px">
+      <div class="ts"><table class="dt" style="font-size:13px">
         <thead><tr>
           <th style="width:28px"><input type="checkbox" id="noticeAllChk"
             onchange="document.querySelectorAll('.notice-chk').forEach(c=>c.checked=this.checked)"></th>
@@ -13007,8 +13021,8 @@ async settings(){
               +'<td style="text-align:center;color:var(--tm)">'+(i+1)+'</td>'
               +'<td style="font-weight:600;cursor:pointer" onclick="Pages._noticeOpen('+i+')" style="cursor:pointer;text-decoration:underline">'+H.e(n.title)+'</td>'
               +'<td style="color:var(--tm);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+H.e(n.body)+'</td>'
-              +'<td style="font-size:12px">'+(n.date||"-")+'</td>'
-              +'<td style="font-size:12px;'+expiredCls+'">'+(n.expire||"-")+'</td>'
+              +'<td style="font-size:13px">'+(n.date||"-")+'</td>'
+              +'<td style="font-size:13px;'+expiredCls+'">'+(n.expire||"-")+'</td>'
               +'<td style="text-align:center"><input type="checkbox" '+(n.show?"checked":"")+' onchange="Pages._noticeToggleById(n)" style="width:15px;height:15px;cursor:pointer"></td>'
               +'<td style="text-align:center">'+(n.file?'<span title="'+H.e(n.file.name||"")+'">📎</span>':'<span style="color:var(--tl)">-</span>')+'</td>'
               +'<td style="text-align:center;white-space:nowrap">'
@@ -13022,38 +13036,38 @@ async settings(){
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="card">
-        <div class="ch" style="padding-bottom:8px"><div class="ct" style="font-size:12px">🖼️ 회사 로고</div></div>
+        <div class="ch" style="padding-bottom:8px"><div class="ct" style="font-size:13px">🖼️ 회사 로고</div></div>
         <div id="logoPreview" style="height:48px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;border:1px dashed var(--bd);border-radius:6px">
           ${App.logo?`<img src="${App.logo}" style="max-height:44px;max-width:160px;object-fit:contain">`:
-          `<span style="color:var(--tl);font-size:12px">로고 없음</span>`}
+          `<span style="color:var(--tl);font-size:13px">로고 없음</span>`}
         </div>
         <div style="display:flex;gap:6px">
-          <label class="btn bout bsm" style="cursor:pointer;font-size:12px">📁 업로드
+          <label class="btn bout bsm" style="cursor:pointer;font-size:13px">📁 업로드
             <input type="file" accept="image/*" style="display:none" onchange="Pages._uploadLogo(this)">
           </label>
-          ${App.logo?`<button class="btn berr bsm" style="font-size:12px" onclick="Pages._removeLogo()">🗑️ 삭제</button>`:""}
+          ${App.logo?`<button class="btn berr bsm" style="font-size:13px" onclick="Pages._removeLogo()">🗑️ 삭제</button>`:""}
         </div>
       </div>
       <div class="card">
-        <div class="ch" style="padding-bottom:8px"><div class="ct" style="font-size:12px">🔐 비밀번호 변경</div></div>
+        <div class="ch" style="padding-bottom:8px"><div class="ct" style="font-size:13px">🔐 비밀번호 변경</div></div>
         <div style="display:flex;flex-direction:column;gap:5px">
-          <input class="fc" id="sPwCur" type="password" placeholder="현재 비밀번호" style="font-size:12px;padding:5px 8px">
-          <input class="fc" id="sPwNew" type="password" placeholder="새 비밀번호 (8자 이상)" style="font-size:12px;padding:5px 8px">
-          <input class="fc" id="sPwNew2" type="password" placeholder="새 비밀번호 확인" style="font-size:12px;padding:5px 8px">
-          <button class="btn bpri bsm" onclick="Pages._changePw()" style="font-size:12px">변경</button>
+          <input class="fc" id="sPwCur" type="password" placeholder="현재 비밀번호" style="font-size:13px;padding:5px 8px">
+          <input class="fc" id="sPwNew" type="password" placeholder="새 비밀번호 (8자 이상)" style="font-size:13px;padding:5px 8px">
+          <input class="fc" id="sPwNew2" type="password" placeholder="새 비밀번호 확인" style="font-size:13px;padding:5px 8px">
+          <button class="btn bpri bsm" onclick="Pages._changePw()" style="font-size:13px">변경</button>
         </div>
       </div>
       <!-- [v2.107] 관리자 이메일 설정 -->
       <div class="card" style="margin-top:12px;padding:14px 16px">
-        <div class="ct" style="font-size:12px">📧 관리자 문의 이메일</div>
+        <div class="ct" style="font-size:13px">📧 관리자 문의 이메일</div>
         <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
           <input class="fc" id="sAdminEmail" type="email"
             placeholder="name@company.com"
             value="${localStorage.getItem('qms_admin_email')||''}"
-            style="font-size:12px;padding:5px 8px;flex:1">
-          <button class="btn bpri bsm" onclick="Pages._saveAdminEmail()" style="font-size:12px">저장</button>
+            style="font-size:13px;padding:5px 8px;flex:1">
+          <button class="btn bpri bsm" onclick="Pages._saveAdminEmail()" style="font-size:13px">저장</button>
         </div>
-        <div style="font-size:12px;color:var(--tm);margin-top:4px">로그인 화면 '관리자 문의'에 사용되는 이메일입니다.</div>
+        <div style="font-size:13px;color:var(--tm);margin-top:4px">로그인 화면 '관리자 문의'에 사용되는 이메일입니다.</div>
       </div>
     </div>
   </div>
@@ -13065,7 +13079,7 @@ async settings(){
       : `<div class="card" style="text-align:center;padding:40px">
           <div style="font-size:48px;margin-bottom:12px">🔒</div>
           <div style="font-weight:700;margin-bottom:6px">관리자 전용 메뉴</div>
-          <div style="color:var(--tm);font-size:13px">이 메뉴는 관리자만 접근할 수 있습니다.</div>
+          <div style="color:var(--tm);font-size:14px">이 메뉴는 관리자만 접근할 수 있습니다.</div>
         </div>`}
   </div>
 
@@ -13076,7 +13090,7 @@ async settings(){
 
   <div class="stab-pane" data-tab="sbdash" style="display:none">
     <div id="sbDashContainer">
-      <div style="text-align:center;padding:40px;color:var(--tm);font-size:13px">
+      <div style="text-align:center;padding:40px;color:var(--tm);font-size:14px">
         🔄 탭 클릭 시 자동으로 로딩됩니다.
       </div>
     </div>
@@ -13095,7 +13109,7 @@ async settings(){
         <div class="ct">&#128203; 문서 유형 관리</div>
         <button class="btn bpri bsm" onclick="Pages._codeAdd('doc_type')">+ 유형 추가</button>
       </div>
-      <div class="ts"><table class="dt" style="font-size:12px">
+      <div class="ts"><table class="dt" style="font-size:13px">
         <thead><tr><th>코드</th><th>명칭</th><th>사용 문서</th><th>관리</th></tr></thead>
         <tbody id="codeTypeBody"></tbody>
       </table></div>
@@ -13106,7 +13120,7 @@ async settings(){
         <div class="ct">&#128194; 문서 분류 관리</div>
         <button class="btn bpri bsm" onclick="Pages._codeAdd('doc_cat')">+ 분류 추가</button>
       </div>
-      <div class="ts"><table class="dt" style="font-size:12px">
+      <div class="ts"><table class="dt" style="font-size:13px">
         <thead><tr><th>코드</th><th>명칭</th><th>사용 문서</th><th>관리</th></tr></thead>
         <tbody id="codeCatBody"></tbody>
       </table></div>
@@ -13118,7 +13132,7 @@ async settings(){
         <div class="ct">📁 표준분류 관리</div>
         <button class="btn bpri bsm" onclick="Pages._docStdAdd()">+ 추가</button>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">문서 등록/검색에 사용되는 표준분류입니다. ISO 표준, 개별, 기타를 관리합니다.</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px">문서 등록/검색에 사용되는 표준분류입니다. ISO 표준, 개별, 기타를 관리합니다.</div>
       <div style="overflow-x:auto"><table class="ctbl" style="width:100%">
         <thead><tr><th style="width:100px">코드</th><th>명칭</th><th style="width:120px">사용 문서 수</th><th style="width:80px">관리</th></tr></thead>
         <tbody id="docStdBody"></tbody>
@@ -13141,8 +13155,8 @@ _renderDocStd:function(){
   el.innerHTML=types.map(function(s,i){
     var usedCnt=countMap[s.code]||0;
     return'<tr>'+
-      '<td><code style="font-size:12px;background:var(--bg2);padding:2px 6px;border-radius:4px">'+H.e(s.code)+'</code></td>'+
-      '<td><input class="fc" style="padding:4px 8px;font-size:13px;width:180px" value="'+H.e(s.label)+'" onchange="Pages._docStdEdit('+i+',this.value)"></td>'+
+      '<td><code style="font-size:13px;background:var(--bg2);padding:2px 6px;border-radius:4px">'+H.e(s.code)+'</code></td>'+
+      '<td><input class="fc" style="padding:4px 8px;font-size:14px;width:180px" value="'+H.e(s.label)+'" onchange="Pages._docStdEdit('+i+',this.value)"></td>'+
       '<td style="text-align:center">'+
         (usedCnt>0
           ? '<span style="color:#1a5fa8;font-weight:700;cursor:pointer" onclick="window._docStd=\''+H.e(s.code)+'\';Nav.go(\'docs\')" title="문서 목록 필터">'+usedCnt+'건 →</span>'
@@ -13159,7 +13173,7 @@ _docStdAdd:function(){
       '<div class="fgroup">' +
         '<label class="fl"><b style="color:#e11d48">코드 *</b></label>' +
         '<input class="fc" id="stdAddCode" placeholder="예: iatf16949 (영문/숫자/언더바)">' +
-        '<div style="font-size:12px;color:var(--muted);margin-top:3px">문서 등록 시 식별자로 사용됩니다.</div>' +
+        '<div style="font-size:13px;color:var(--muted);margin-top:3px">문서 등록 시 식별자로 사용됩니다.</div>' +
       '</div>' +
       '<div class="fgroup">' +
         '<label class="fl"><b style="color:#e11d48">표시명 *</b></label>' +
@@ -13261,18 +13275,18 @@ async _renderAiDash(){
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
     <div class="card">
-      <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)">📈 일일 무료 한도 사용률</div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px">
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text)">📈 일일 무료 한도 사용률</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px">
         <span>오늘 ${todayCalls}회 사용</span>
         <span>한도 ${dailyLimit.toLocaleString()}회/일</span>
       </div>
       <div style="background:#e5e7eb;border-radius:999px;height:12px;margin-bottom:8px">
         <div style="background:${pct>=90?'#ef4444':pct>=70?'#f59e0b':'#22c55e'};width:${pct}%;height:100%;border-radius:999px;transition:width .3s"></div>
       </div>
-      <div style="font-size:12px;color:${pct>=90?'#ef4444':'var(--muted)'}">
+      <div style="font-size:13px;color:${pct>=90?'#ef4444':'var(--muted)'}">
         ${pct>=90?'⚠️ 한도 초과 임박':'✅ 여유 있음'} (${pct}% 사용)
       </div>
-      <div style="margin-top:10px;font-size:12px;color:var(--muted);padding:8px;background:var(--bg2);border-radius:6px">
+      <div style="margin-top:10px;font-size:13px;color:var(--muted);padding:8px;background:var(--bg2);border-radius:6px">
         💡 Groq 무료 티어 (llama-3.3-70b)<br>
         · 일 1,000회 / 분당 30회<br>
         · 신용카드 불필요<br>
@@ -13280,11 +13294,11 @@ async _renderAiDash(){
       </div>
     </div>
     <div class="card">
-      <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)">🏷️ 기능별 사용 현황</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text)">🏷️ 기능별 사용 현황</div>
       ${Object.keys(modeMap).length===0
         ?'<div class="es" style="padding:20px"><div style="color:var(--muted)">아직 AI를 사용하지 않았습니다.</div></div>'
         :Object.entries(modeMap).sort((a,b)=>b[1]-a[1]).map(([m,cnt])=>`
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px">
             <div style="width:90px;color:var(--text)">${modeLabels[m]||m}</div>
             <div style="flex:1;background:#e5e7eb;border-radius:999px;height:8px">
               <div style="background:#7c3aed;width:${Math.round(cnt/(u.totalCalls||1)*100)}%;height:100%;border-radius:999px"></div>
@@ -13296,12 +13310,12 @@ async _renderAiDash(){
 
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <div style="font-size:13px;font-weight:700;color:var(--text)">📋 최근 AI 호출 이력 (최대 100건)</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text)">📋 최근 AI 호출 이력 (최대 100건)</div>
       <button class="btn berr bsm" onclick="if(confirm('사용량 기록을 초기화하시겠습니까?')){GeminiAI.clearUsage();Pages._renderAiDash();}">🗑️ 초기화</button>
     </div>
     ${logs.length===0
       ?'<div class="es" style="padding:24px"><div style="color:var(--muted)">이력 없음</div></div>'
-      :`<div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:12px">
+      :`<div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:13px">
         <thead><tr>
           <th style="width:140px">시간</th>
           <th style="width:90px">기능</th>
@@ -14081,25 +14095,25 @@ async _renderSbDash(){
 
   /* 연결 상태 */
   h+='<div class="card" style="margin-bottom:14px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between">';
-  h+='<div style="font-size:13px;font-weight:600">🔌 Supabase 연결 상태</div>';
-  h+='<span style="font-size:12px;font-weight:700;color:'+(connected?'#22c55e':'#ef4444')+'">● '+(connected?'연결됨':'연결 안됨')+'</span>';
+  h+='<div style="font-size:14px;font-weight:600">🔌 Supabase 연결 상태</div>';
+  h+='<span style="font-size:13px;font-weight:700;color:'+(connected?'#22c55e':'#ef4444')+'">● '+(connected?'연결됨':'연결 안됨')+'</span>';
   h+='</div>';
 
   /* [v2.174] 실제값 직접 입력 패널 — Supabase 대시보드 Usage 화면 값 입력 */
   const _su=JSON.parse(localStorage.getItem('qms_sb_usage')||'{}');
   h+='<div class="card" style="margin-bottom:14px;padding:14px 16px">';
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">';
-  h+='<div style="font-size:13px;font-weight:700;color:var(--text)">📊 실제 사용량 입력</div>';
-  h+='<a href="https://supabase.com/dashboard/project/phxlsnghgvowrxdlcsph/settings/billing" target="_blank" style="font-size:12px;color:#3b82f6">Supabase 대시보드 →</a>';
+  h+='<div style="font-size:14px;font-weight:700;color:var(--text)">📊 실제 사용량 입력</div>';
+  h+='<a href="https://supabase.com/dashboard/project/phxlsnghgvowrxdlcsph/settings/billing" target="_blank" style="font-size:13px;color:#3b82f6">Supabase 대시보드 →</a>';
   h+='</div>';
-  h+='<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Supabase → Settings → Usage 화면의 실제 값을 MB 단위로 입력하세요. (예: 0.044 GB = 44 MB)</div>';
+  h+='<div style="font-size:13px;color:var(--muted);margin-bottom:10px">Supabase → Settings → Usage 화면의 실제 값을 MB 단위로 입력하세요. (예: 0.044 GB = 44 MB)</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
-  h+='<div><label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">🗄️ Database (MB)</label>';
-  h+='<input id="sbInputDb" type="number" step="0.1" class="fc" style="font-size:12px" placeholder="예) 44" value="'+(_su.dbSizeMB||'')+'"></div>';
-  h+='<div><label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">💾 Storage (MB)</label>';
-  h+='<input id="sbInputSt" type="number" step="0.1" class="fc" style="font-size:12px" placeholder="예) 104" value="'+(_su.storageMB||'')+'"></div>';
-  h+='<div><label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">📡 Egress (MB)</label>';
-  h+='<input id="sbInputEg" type="number" step="0.1" class="fc" style="font-size:12px" placeholder="예) 617" value="'+(_su.egressMB||'')+'"></div>';
+  h+='<div><label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">🗄️ Database (MB)</label>';
+  h+='<input id="sbInputDb" type="number" step="0.1" class="fc" style="font-size:13px" placeholder="예) 44" value="'+(_su.dbSizeMB||'')+'"></div>';
+  h+='<div><label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">💾 Storage (MB)</label>';
+  h+='<input id="sbInputSt" type="number" step="0.1" class="fc" style="font-size:13px" placeholder="예) 104" value="'+(_su.storageMB||'')+'"></div>';
+  h+='<div><label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">📡 Egress (MB)</label>';
+  h+='<input id="sbInputEg" type="number" step="0.1" class="fc" style="font-size:13px" placeholder="예) 617" value="'+(_su.egressMB||'')+'"></div>';
   h+='</div>';
   h+='<div style="margin-top:8px;display:flex;gap:6px">';
   h+='<button class="btn bpri bsm" onclick="(function(){';
@@ -14120,13 +14134,13 @@ async _renderSbDash(){
     const pct=Math.min(100,rawPct);
     const overPct=rawPct>100;
     h+='<div class="card" style="padding:12px 10px;text-align:center;background:'+k.bg+'">';
-    h+='<div style="font-size:12px;font-weight:700;color:'+k.color+';margin-bottom:6px">'+k.label+'</div>';
+    h+='<div style="font-size:13px;font-weight:700;color:'+k.color+';margin-bottom:6px">'+k.label+'</div>';
     h+='<div style="position:relative;height:80px;margin:0 auto 6px">';
     h+='<canvas id="'+canvasIds[i]+'" style="max-width:80px;max-height:80px"></canvas>';
-    h+='<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:700;color:'+k.color+'">'+(rawPct>100?'⚠️ '+rawPct+'%':pct+'%')+'</div>';
+    h+='<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:700;color:'+k.color+'">'+(rawPct>100?'⚠️ '+rawPct+'%':pct+'%')+'</div>';
     h+='</div>';
-    h+='<div style="font-size:12px;color:#64748b">'+k.icon+' '+k.used.toLocaleString()+k.unit+'</div>';
-    h+='<div style="font-size:12px;color:#94a3b8;margin-top:2px">'+(k.link?'<a href="'+k.link+'" target="_blank" style="color:inherit;text-decoration:underline">'+k.desc+'</a>':k.desc)+'</div>';
+    h+='<div style="font-size:13px;color:#64748b">'+k.icon+' '+k.used.toLocaleString()+k.unit+'</div>';
+    h+='<div style="font-size:13px;color:#94a3b8;margin-top:2px">'+(k.link?'<a href="'+k.link+'" target="_blank" style="color:inherit;text-decoration:underline">'+k.desc+'</a>':k.desc)+'</div>';
     h+='</div>';
   });
   h+='</div>';
@@ -14134,8 +14148,8 @@ async _renderSbDash(){
   /* 테이블 현황 */
   h+='<div class="card" style="margin-bottom:14px">';
   h+='<div class="ch"><div class="ct">📋 테이블별 데이터 현황</div>';
-  h+='<span style="font-size:12px;color:var(--tm)">총 '+totalRows.toLocaleString()+'행</span></div>';
-  h+='<table style="width:100%;border-collapse:collapse;font-size:12px">';
+  h+='<span style="font-size:13px;color:var(--tm)">총 '+totalRows.toLocaleString()+'행</span></div>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:13px">';
   h+='<thead><tr style="background:var(--bg2)">';
   h+='<th style="padding:6px 10px;text-align:left">테이블 (모듈)</th>';
   h+='<th style="padding:6px 10px;text-align:right">행 수</th>';
@@ -14145,16 +14159,16 @@ async _renderSbDash(){
   /* [v2.80] 트리 구조 렌더 */
   let colorIdx=0;
   treeGroups.forEach(g=>{
-    h+='<tr style="background:var(--bg2)"><td colspan="4" style="padding:6px 10px;font-size:12px;font-weight:700;color:var(--pri)">📁 '+H.e(g.group)+'</td></tr>';
+    h+='<tr style="background:var(--bg2)"><td colspan="4" style="padding:6px 10px;font-size:13px;font-weight:700;color:var(--pri)">📁 '+H.e(g.group)+'</td></tr>';
     g.items.forEach(item=>{
       const t=item.t,cnt=counts[t]||0,pct=totalRows>0?Math.min(100,Math.round((cnt/totalRows)*100)):0;
       const col=COLORS[colorIdx++%COLORS.length];
       h+='<tr>';
-      h+='<td style="padding:4px 10px 4px 22px;font-size:12px">└ '+H.e(item.l)+' <span style="font-family:monospace;font-size:12px;color:#94a3b8">('+t+')</span></td>';
+      h+='<td style="padding:4px 10px 4px 22px;font-size:13px">└ '+H.e(item.l)+' <span style="font-family:monospace;font-size:13px;color:#94a3b8">('+t+')</span></td>';
       h+='<td style="padding:4px 10px;text-align:right;font-weight:700">'+cnt.toLocaleString()+'</td>';
       h+='<td style="padding:4px 14px"><div style="height:5px;background:var(--bd);border-radius:3px"><div style="height:5px;background:'+col+';border-radius:3px;width:'+pct+'%"></div></div></td>';
-      if(errors[t]) h+='<td style="padding:4px 10px;text-align:center" title="'+errors[t]+'"><span style="color:#ef4444;font-size:12px">❌ 오류</span></td>';
-      else h+='<td style="padding:4px 10px;text-align:center"><span style="color:#22c55e;font-size:12px">✅ 정상</span></td>';
+      if(errors[t]) h+='<td style="padding:4px 10px;text-align:center" title="'+errors[t]+'"><span style="color:#ef4444;font-size:13px">❌ 오류</span></td>';
+      else h+='<td style="padding:4px 10px;text-align:center"><span style="color:#22c55e;font-size:13px">✅ 정상</span></td>';
       h+='</tr>';
     });
   });;
@@ -14164,14 +14178,14 @@ async _renderSbDash(){
   h+='<div class="card" style="margin-bottom:14px">';
   h+='<div class="ch"><div class="ct">🗑️ 휴지통 (삭제된 데이터 복구)</div>';
   h+='<button class="btn bsm bout" onclick="Pages._renderTrash()">🔄 목록 보기</button></div>';
-  h+='<div id="trashContainer" style="padding:8px 16px;font-size:12px;color:var(--tm)">';
+  h+='<div id="trashContainer" style="padding:8px 16px;font-size:13px;color:var(--tm)">';
   h+='<div style="text-align:center;padding:16px;color:var(--tl)">"목록 보기"를 클릭하면 삭제된 데이터를 확인하고 복구할 수 있습니다.</div>';
   h+='</div></div>';
 
   /* keepalive */
   h+='<div class="card">';
   h+='<div class="ch"><div class="ct">🛡️ 비활성 방지 (keepalive)</div></div>';
-  h+='<div style="padding:10px 14px;font-size:12px;color:var(--tm)">';
+  h+='<div style="padding:10px 14px;font-size:13px;color:var(--tm)">';
   h+='Supabase 무료 플랜은 7일 미접속 시 일시정지됩니다.<br>';
   h+='<button class="btn bpri bsm" style="margin-top:8px" onclick="Pages._sbKeepAlive()">🔄 지금 keepalive 전송</button>';
   h+='</div></div>';
@@ -14248,10 +14262,10 @@ async _renderTrash(){
   for(const r of results){
     if(!r.rows||!r.rows.length) continue;
     h+='<div style="margin-bottom:12px;border:1px solid var(--bd);border-radius:6px;overflow:hidden">';
-    h+='<div style="background:var(--bg2);padding:7px 14px;font-size:12px;font-weight:700">';
+    h+='<div style="background:var(--bg2);padding:7px 14px;font-size:13px;font-weight:700">';
     h+=H.e(r.label);
-    h+=' <span style="background:#94a3b8;color:#fff;font-size:12px;padding:1px 8px;border-radius:10px">'+r.rows.length+'건</span></div>';
-    h+='<table style="width:100%;border-collapse:collapse;font-size:12px"><thead>';
+    h+=' <span style="background:#94a3b8;color:#fff;font-size:13px;padding:1px 8px;border-radius:10px">'+r.rows.length+'건</span></div>';
+    h+='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead>';
     h+='<tr style="background:#f8fafc">';
     h+='<th style="padding:5px 10px;text-align:left">식별자</th>';
     h+='<th style="padding:5px 10px;text-align:left">삭제일</th>';
@@ -14264,7 +14278,7 @@ async _renderTrash(){
       h+='<td style="padding:5px 10px;font-weight:600">'+H.e(SB.stripDel(String(key)))+'</td>'; /* [v2.253] 삭제 표식 제거 */
       h+='<td style="padding:5px 10px;color:#94a3b8">'+delAt+'</td>';
       h+='<td style="padding:5px 10px;text-align:center">';
-      h+='<button class="btn bsm bgrn" style="font-size:12px;padding:2px 10px"';
+      h+='<button class="btn bsm bgrn" style="font-size:13px;padding:2px 10px"';
       h+=' data-tbl="'+H.e(r.tbl)+'" data-id="'+row.id+'"';
       h+=' onclick="Pages._restoreItem(this.dataset.tbl,+this.dataset.id)">↩ 복구</button>';
       h+='</td></tr>';
@@ -14353,7 +14367,7 @@ async eq_mgmt(){
     '</div>'+
     '<div class="ph" style="margin-top:14px"><div>'+
       '<div class="ptit">🏭 설비 등록 관리</div>'+
-      '<div style="font-size:12px;color:var(--muted)">설비 기본정보 · 사양 · 관리대장 일괄 업로드</div>'+
+      '<div style="font-size:13px;color:var(--muted)">설비 기본정보 · 사양 · 관리대장 일괄 업로드</div>'+
     '</div><div class="pac">'+
       /* [v2.65] Excel 일괄 업로드 버튼 */
       '<label class="btn bout bsm" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px">'+
@@ -14502,12 +14516,12 @@ _eqBulkUpload:async function(inp){
       Modal.confirm({
         title:'📥 설비 일괄 등록 확인',
         msg:'<div style="text-align:center">'+
-            '<div style="font-size:14px;margin-bottom:8px">총 <b>'+rows.length+'건</b> 파싱 완료</div>'+
-            '<div style="display:flex;justify-content:center;gap:20px;font-size:13px">'+
+            '<div style="font-size:15px;margin-bottom:8px">총 <b>'+rows.length+'건</b> 파싱 완료</div>'+
+            '<div style="display:flex;justify-content:center;gap:20px;font-size:14px">'+
               '<span>🆕 신규: <b style="color:#059669">'+news.length+'건</b></span>'+
               '<span>⚠️ 중복(eq_no): <b style="color:#d97706">'+dupes.length+'건</b></span>'+
               (errors.length?'<span>❌ 오류: <b style="color:#dc2626">'+errors.length+'건</b></span>':'')+'</div>'+
-            (dupes.length?'<div style="font-size:12px;color:var(--muted);margin-top:6px">중복 설비번호는 건너뜁니다.</div>':'')+
+            (dupes.length?'<div style="font-size:13px;color:var(--muted);margin-top:6px">중복 설비번호는 건너뜁니다.</div>':'')+
           '</div>',
         onOk:async function(){
           var ok=0; var fail=0;
@@ -14597,19 +14611,19 @@ _eqRender:function(rows){
   /* [v2.65] 관리대장 기준 컬럼 순서 */
   Tbl.render({el:'#eqTbl',cols:[
     {key:'eq_no',           label:'설비번호',
-      render:function(v,row){return'<span style="font-family:monospace;font-size:12px;font-weight:700;color:var(--pri);cursor:pointer" onclick="Pages._eqDetail('+row.id+')">'+H.e(v||'-')+'</span>';}},
+      render:function(v,row){return'<span style="font-family:monospace;font-size:13px;font-weight:700;color:var(--pri);cursor:pointer" onclick="Pages._eqDetail('+row.id+')">'+H.e(v||'-')+'</span>';}},
     {key:'type',            label:'유형',  align:'center'},
     {key:'name',            label:'설비명',
       render:function(v,row){
         var img=row.photo_urls&&row.photo_urls[0]?'<img src="'+H.e(row.photo_urls[0])+'" style="width:24px;height:24px;border-radius:3px;object-fit:cover;margin-right:5px;vertical-align:middle">':'';
         return img+'<span style="font-weight:600;cursor:pointer" onclick="Pages._eqDetail('+row.id+')">'+H.e(v||'-')+'</span>';}},
     {key:'model',           label:'모델명'},
-    {key:'serial_no',       label:'S/N',  render:function(v){return v?'<span style="font-size:12px;font-family:monospace">'+H.e(v)+'</span>':'-';}},
+    {key:'serial_no',       label:'S/N',  render:function(v){return v?'<span style="font-size:13px;font-family:monospace">'+H.e(v)+'</span>':'-';}},
     {key:'maker',           label:'제조사'},
-    {key:'manufacture_date',label:'제작일자',  render:function(v){return v?'<span style="font-size:12px">'+H.e(v)+'</span>':'-';}},
-    {key:'install_date',    label:'도입일',  render:function(v){return v?'<span style="font-size:12px">'+H.e(v)+'</span>':'-';}},
+    {key:'manufacture_date',label:'제작일자',  render:function(v){return v?'<span style="font-size:13px">'+H.e(v)+'</span>':'-';}},
+    {key:'install_date',    label:'도입일',  render:function(v){return v?'<span style="font-size:13px">'+H.e(v)+'</span>':'-';}},
     {key:'cost',            label:'취득원가',  align:'right',
-      render:function(v){return v?'<span style="font-size:12px">'+Number(v).toLocaleString()+'</span>':'-';}},
+      render:function(v){return v?'<span style="font-size:13px">'+Number(v).toLocaleString()+'</span>':'-';}},
     {key:'dept',            label:'담당부서',  align:'center'},
     {key:'manager',         label:'담당자(정)',  align:'center'},
     {key:'backup_manager2', label:'관리자(부)',  align:'center'},
@@ -14619,13 +14633,13 @@ _eqRender:function(rows){
     {key:'power_consumption',label:'소비전력',  align:'center'},
     {key:'hydraulic_oil',   label:'사용작동유'},
     {key:'status',          label:'상태',  align:'center',
-      render:function(v){return'<span class="badge '+(stCls[v]||'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
-    {key:'memo',            label:'비고',        render:function(v){return v?'<span style="font-size:12px">'+H.e(v)+'</span>':'-';}},
+      render:function(v){return'<span class="badge '+(stCls[v]||'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
+    {key:'memo',            label:'비고',        render:function(v){return v?'<span style="font-size:13px">'+H.e(v)+'</span>':'-';}},
     {key:'photo_urls',       label:'파일',  w:'52px', align:'center',
       render:function(v,row){
         var urls=(v&&typeof v==='string')?v.split(',').filter(Boolean):(v||[]);
         if(!urls.length) return '<span style="color:var(--tl)">—</span>';
-        return'<button class="btn bxs bsm bblu" onclick="event.stopPropagation();Pages._eqPhotoView(this.dataset.url,this.dataset.no)" data-url="'+H.e(urls[0])+'" data-no="'+H.e(row.eq_no||'')+'" style="font-size:12px">📎 '+urls.length+'</button>';
+        return'<button class="btn bxs bsm bblu" onclick="event.stopPropagation();Pages._eqPhotoView(this.dataset.url,this.dataset.no)" data-url="'+H.e(urls[0])+'" data-no="'+H.e(row.eq_no||'')+'" style="font-size:13px">📎 '+urls.length+'</button>';
       }},
   ],
   data:rows,
@@ -14655,7 +14669,7 @@ _eqDetail:async function(id){
       photos.map(function(url,i){
         return'<img src="'+H.e(url)+'" style="width:80px;height:80px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid var(--brd)" onclick="Pages._eqPhotoView('+JSON.stringify(photos)+','+i+')">';
       }).join('')+'</div>'
-    :'<div style="padding:16px;background:var(--bg2);border-radius:6px;text-align:center;color:var(--muted);margin-bottom:14px;font-size:12px">📷 등록된 사진 없음</div>';
+    :'<div style="padding:16px;background:var(--bg2);border-radius:6px;text-align:center;color:var(--muted);margin-bottom:14px;font-size:13px">📷 등록된 사진 없음</div>';
 
   Modal.open({title:'🏭 설비 상세 — '+H.e(row.name||''),size:'mlg',body:
     gallery+
@@ -14707,7 +14721,7 @@ _eqForm:async function(editId){
     /* 설비번호 */
     '<div class="fgroup"><label class="fl">설비번호</label>'+
       '<input class="fc" id="efNo" placeholder="직접 입력 (비우면 EQ-YYYY-NNN 자동생성)" value="'+H.e(row?row.eq_no||'':'')+'">'+
-      '<div style="font-size:12px;color:var(--muted);margin-top:3px">📌 비워두면 자동 생성됩니다.</div>'+
+      '<div style="font-size:13px;color:var(--muted);margin-top:3px">📌 비워두면 자동 생성됩니다.</div>'+
     '</div>'+
     /* 유형 + 상태 */
     '<div class="fgroup"><label class="fl req">유형</label>'+
@@ -14756,11 +14770,11 @@ _eqForm:async function(editId){
       '</select></div>'+
     '<div class="fgroup ff"><label class="fl">설비 사진</label>'+
       '<div style="display:flex;align-items:center;gap:8px">'+
-        '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px dashed var(--brd);border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--muted)">'+
+        '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px dashed var(--brd);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--muted)">'+
           '📁 사진 선택 (최대 5장)'+
           '<input type="file" id="efPhoto" multiple accept="image/*" style="display:none" onchange="Pages._eqPhotoPreview(this)">'+
         '</label>'+
-        '<span id="efPhotoName" style="font-size:12px;color:var(--muted)">선택된 파일 없음</span>'+
+        '<span id="efPhotoName" style="font-size:13px;color:var(--muted)">선택된 파일 없음</span>'+
       '</div></div>'+
     '<div class="fgroup ff"><label class="fl">비고</label>'+
       '<textarea class="fc" id="efMemo" rows="2" placeholder="특이사항">'+H.e(row?row.memo||'':'')+'</textarea></div>'+
@@ -14833,7 +14847,7 @@ async eq_pm(){
   if(!eqs.length){
     w.innerHTML='<div style="text-align:center;margin-top:60px;color:var(--tm)">'+
       '<div style="font-size:48px;margin-bottom:12px">🏭</div>'+
-      '<div style="font-size:15px;font-weight:600;margin-bottom:6px">등록된 설비가 없습니다</div>'+
+      '<div style="font-size:16px;font-weight:600;margin-bottom:6px">등록된 설비가 없습니다</div>'+
       '<button class="btn bpri" style="margin-top:16px" onclick="Nav.go(\'eq_mgmt\')">→ 설비 등록하러 가기</button></div>';
     return;
   }
@@ -14873,7 +14887,7 @@ async eq_pm(){
     '</div>'+
     '<div class="ph" style="margin-top:14px"><div>'+
       '<div class="ptit">📋 예방정비(PM) 점검표</div>'+
-      '<div style="font-size:12px;color:var(--muted)">설비별 점검 현황 · 일일·주간·월간·반기·연간</div>'+
+      '<div style="font-size:13px;color:var(--muted)">설비별 점검 현황 · 일일·주간·월간·반기·연간</div>'+
     '</div><div class="pac">'+
       '<button class="btn bout bsm btn-f3" onclick="Pages._emsSearch()" title="설비 검색 (F3)">🔎 F3</button>'+
       '<button class="btn bpri bsm" onclick="Pages._pmPrint()">🖨️ 점검표 출력</button>'+
@@ -14903,7 +14917,7 @@ _pmEqRender:function(eqs){
 
   Tbl.render({el:'#pmEqTbl',cols:[
     {key:'eq_no',  label:'설비번호',
-      render:function(v){return'<span style="font-family:monospace;font-size:12px;font-weight:700;color:var(--pri)">'+H.e(v||'-')+'</span>';}},
+      render:function(v){return'<span style="font-family:monospace;font-size:13px;font-weight:700;color:var(--pri)">'+H.e(v||'-')+'</span>';}},
     {key:'name',   label:'설비명',   render:function(v,row){
       return'<span style="font-weight:600;cursor:pointer" onclick="Pages._pmEqDetail('+row.id+')">'+H.e(v||'-')+'</span>';}},
     {key:'model_name', label:'모델명',    w:'90px',
@@ -14913,16 +14927,16 @@ _pmEqRender:function(eqs){
     {key:'dept',   label:'담당부서'},
     {key:'status', label:'설비상태', align:'center',
       render:function(v){var c={정상:'bgrn',수리중:'bred',점검중:'bamb'};
-        return'<span class="badge '+(c[v]||'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
+        return'<span class="badge '+(c[v]||'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
     /* 주기별 최근 점검 상태 */
     ...CYCLES.map(function(cy){return{
       key:'id', label:cy, align:'center',
       render:function(v,row){
         var pm=(eqPmMap[row.id]||{})[cy];
-        if(!pm) return'<span style="color:var(--muted);font-size:12px">-</span>';
+        if(!pm) return'<span style="color:var(--muted);font-size:13px">-</span>';
         var cls={완료:'#059669',예정:'#d97706',미완료:'#dc2626'}[pm.status]||'#888';
         var mark={완료:'✅',예정:'📅',미완료:'🚨'}[pm.status]||'';
-        return'<span title="'+H.e(pm.check_date||'')+'" style="font-size:13px;cursor:pointer" onclick="Pages._pmLogDetail('+pm.id+')">'+mark+'</span>';
+        return'<span title="'+H.e(pm.check_date||'')+'" style="font-size:14px;cursor:pointer" onclick="Pages._pmLogDetail('+pm.id+')">'+mark+'</span>';
       }
     };}),
     {key:'next_pm_date', label:'다음PM일',
@@ -14930,7 +14944,7 @@ _pmEqRender:function(eqs){
         if(!v) return'-';
         var d=Math.ceil((new Date(v)-new Date())/86400000);
         var cls=d<0?'color:#dc2626;font-weight:700':d<=7?'color:#d97706;font-weight:600':'color:var(--muted)';
-        return'<span style="font-size:12px;'+cls+'">'+H.e(v)+(d<=0?' (D'+d+')':d<=7?' (D-'+d+')':'')+'</span>';}},
+        return'<span style="font-size:13px;'+cls+'">'+H.e(v)+(d<=0?' (D'+d+')':d<=7?' (D-'+d+')':'')+'</span>';}},
   ],
   data:eqs,
   onRow:function(row){if(row)Pages._pmEqDetail(row.id);}
@@ -14947,20 +14961,20 @@ _pmEqDetail:function(eqId){
 
   var rows=eqLogs.map(function(l,i){
     return'<tr style="border-bottom:1px solid var(--brd);background:'+(i%2?'var(--bg2)':'var(--sur)')+'">'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(l.check_date||'-')+'</td>'+
-      '<td style="padding:6px 8px;text-align:center"><span class="badge '+(stCls[l.cycle]||'bgry')+'" style="font-size:12px">'+H.e(l.cycle||'-')+'</span></td>'+
-      '<td style="padding:6px 8px;text-align:center"><span class="badge '+(stCls[l.status]||'bgry')+'" style="font-size:12px">'+H.e(l.status||'-')+'</span></td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(l.checker||'-')+'</td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(l.note||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(l.check_date||'-')+'</td>'+
+      '<td style="padding:6px 8px;text-align:center"><span class="badge '+(stCls[l.cycle]||'bgry')+'" style="font-size:13px">'+H.e(l.cycle||'-')+'</span></td>'+
+      '<td style="padding:6px 8px;text-align:center"><span class="badge '+(stCls[l.status]||'bgry')+'" style="font-size:13px">'+H.e(l.status||'-')+'</span></td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(l.checker||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(l.note||'-')+'</td>'+
       '<td style="padding:6px 8px;text-align:center"><button class="btn bxs bout" onclick="Pages._pmDetailEdit('+l.id+')">✏️</button></td>'+
     '</tr>';
   }).join('');
 
   Modal.open({title:'📋 '+H.e(eq.name||'')+'  PM 이력',size:'mlg',body:
-    '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">'+
+    '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+
       '설비번호: <b>'+H.e(eq.eq_no||'-')+'</b> · 담당부서: '+H.e(eq.dept||'-')+' · 담당자: '+H.e(eq.manager||'-')+
     '</div>'+
-    '<table style="width:100%;border-collapse:collapse;font-size:12px">'+
+    '<table style="width:100%;border-collapse:collapse;font-size:13px">'+
     '<thead><tr style="background:var(--bg2)">'+
       '<th style="padding:7px 8px">점검일자</th><th style="padding:7px 8px">주기</th>'+
       '<th style="padding:7px 8px">상태</th><th style="padding:7px 8px">점검자</th>'+
@@ -15037,12 +15051,12 @@ _pmForm:function(editRow, preEqId){
     return items.map(function(item,i){
       var saved=savedResults[i]||'';
       return'<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--brd)">'+
-        '<span style="font-size:12px;min-width:20px;color:var(--muted)">'+(i+1)+'</span>'+
-        '<span style="flex:1;font-size:12px">'+H.e(item)+'</span>'+
+        '<span style="font-size:13px;min-width:20px;color:var(--muted)">'+(i+1)+'</span>'+
+        '<span style="flex:1;font-size:13px">'+H.e(item)+'</span>'+
         ['○','△','X'].map(function(mark){
           var ck=saved===mark?'checked':'';
           var col=mark==='○'?'#059669':mark==='X'?'#dc2626':'#d97706';
-          return'<label style="display:flex;align-items:center;gap:3px;cursor:pointer;font-size:13px;font-weight:700;color:'+col+'">'+
+          return'<label style="display:flex;align-items:center;gap:3px;cursor:pointer;font-size:14px;font-weight:700;color:'+col+'">'+
             '<input type="radio" name="pm_item_'+i+'" value="'+mark+'" '+ck+
             ' style="accent-color:'+col+'"> '+mark+'</label>';
         }).join('')+
@@ -15072,14 +15086,14 @@ _pmForm:function(editRow, preEqId){
         ['완료','예정','미완료'].map(function(s){return'<option value="'+s+'"'+(editRow&&editRow.status===s?' selected':s==='완료'?' selected':'')+'>'+s+'</option>';}).join('')+
       '</select></div>'+
     /* 항목별 체크박스 */
-    '<div class="fgroup ff"><label class="fl">점검 항목 <span style="font-size:12px;color:var(--muted)">(○정상 △점검요 X고장)</span></label>'+
+    '<div class="fgroup ff"><label class="fl">점검 항목 <span style="font-size:13px;color:var(--muted)">(○정상 △점검요 X고장)</span></label>'+
       '<div style="margin:4px 0 6px;display:flex;gap:6px;align-items:center">'+
         '<button type="button" class="btn bsm" style="background:#059669;color:#fff;border-color:#059669" '+
           'onclick="(function(){'+
             'document.querySelectorAll(\'#pmItemsArea input[type=radio]\').forEach(function(r){if(r.value===\'○\')r.checked=true;});'+
             'Toast.show(\'전체 정상(○) 일괄 적용\',\'ok\');'+
           '})()">✅ 전체 정상(○) 일괄 적용</button>'+
-        '<span style="font-size:12px;color:var(--tm)">개별 수정은 항목에서 직접 선택</span>'+
+        '<span style="font-size:13px;color:var(--tm)">개별 수정은 항목에서 직접 선택</span>'+
       '</div>'+
       '<div id="pmItemsArea" style="border:1px solid var(--brd);border-radius:var(--r);padding:10px;max-height:260px;overflow-y:auto">'+
         buildItems(defCycle)+
@@ -15112,11 +15126,11 @@ _pmFormItems:function(){
   if(!el) return;
   el.innerHTML=items.map(function(item,i){
     return'<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--brd)">'+
-      '<span style="font-size:12px;min-width:20px;color:var(--muted)">'+(i+1)+'</span>'+
-      '<span style="flex:1;font-size:12px">'+H.e(item)+'</span>'+
+      '<span style="font-size:13px;min-width:20px;color:var(--muted)">'+(i+1)+'</span>'+
+      '<span style="flex:1;font-size:13px">'+H.e(item)+'</span>'+
       ['○','△','X'].map(function(mark){
         var col=mark==='○'?'#059669':mark==='X'?'#dc2626':'#d97706';
-        return'<label style="display:flex;align-items:center;gap:3px;cursor:pointer;font-size:13px;font-weight:700;color:'+col+'">'+
+        return'<label style="display:flex;align-items:center;gap:3px;cursor:pointer;font-size:14px;font-weight:700;color:'+col+'">'+
           '<input type="radio" name="pm_item_'+i+'" value="'+mark+'" style="accent-color:'+col+'"> '+mark+'</label>';
       }).join('')+
     '</div>';
@@ -15180,7 +15194,7 @@ _pmDetail:function(row){
     var mk=results[i]||'-';
     return'<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--brd)">'+
       '<span style="min-width:20px;color:var(--muted)">'+(i+1)+'</span>'+
-      '<span style="flex:1;font-size:12px">'+H.e(item)+'</span>'+
+      '<span style="flex:1;font-size:13px">'+H.e(item)+'</span>'+
       '<span style="font-weight:700;color:'+(markColor[mk]||'#888')+'">'+mk+'</span>'+
     '</div>';
   }).join('');
@@ -15242,8 +15256,8 @@ async eq_as(){
     (repeatAlerts.length?
       '<div style="background:#fef3c7;border:1px solid #fde68a;border-radius:var(--r);padding:10px 14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:10px">'+
         '<span style="font-size:18px">⚠️</span>'+
-        '<div><div style="font-size:13px;font-weight:600;color:#92400e">반복 고장 감지 — '+repeatAlerts.length+'건</div>'+
-        '<div style="font-size:12px;color:#92400e;margin-top:3px">'+
+        '<div><div style="font-size:14px;font-weight:600;color:#92400e">반복 고장 감지 — '+repeatAlerts.length+'건</div>'+
+        '<div style="font-size:13px;color:#92400e;margin-top:3px">'+
           repeatAlerts.map(function(a){return'<span style="margin-right:10px">🏭 '+H.e(a.name)+' · '+H.e(a.ftype)+' · <b>'+a.cnt+'회</b></span>';}).join('')+
         '</div></div></div>':'') +
     '<div class="stat-dash">'+
@@ -15258,7 +15272,7 @@ async eq_as(){
     '</div>'+
     '<div class="ph" style="margin-top:14px"><div>'+
       '<div class="ptit">🔧 고장/AS 관리</div>'+
-      '<div style="font-size:12px;color:var(--muted)">직접입력 · NC연동 · PM발견 — 접수→처리→완료 워크플로우</div>'+
+      '<div style="font-size:13px;color:var(--muted)">직접입력 · NC연동 · PM발견 — 접수→처리→완료 워크플로우</div>'+
     '</div><div class="pac">'+
       '<button class="btn bpri btn-f2" onclick="Pages._asForm()">+ AS 접수 <span class="kbd">F2</span></button>'+
     '</div></div>'+
@@ -15313,15 +15327,15 @@ _asRender:function(rows){
   Tbl.render({el:'#asTbl',cols:[
     {key:'eq_id',     label:'설비명',  render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return'<span style="font-weight:600">'+H.e(eq.name||'-')+'</span>';}},
     /* [v2.65] 설비번호 컬럼 */
-    {key:'eq_id', label:'설비번호', render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:12px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
+    {key:'eq_id', label:'설비번호', render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:13px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
     {key:'fault_type',label:'고장유형',align:'center'},
-    {key:'symptom',   label:'증상',    render:function(v){return'<span style="font-size:12px">'+H.e(v||'-')+'</span>';}},
-    {key:'urgency',   label:'긴급도',align:'center',render:function(v){return'<span class="badge '+(urgCls[v]||'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
-    {key:'status',    label:'상태',align:'center',render:function(v){return'<span class="badge '+(stCls[v]||'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
-    {key:'type',    label:'접수경로',align:'center',render:function(v){return'<span class="badge '+(srcCls[v]||'bgry')+'" style="font-size:12px">'+H.e(v||'직접입력')+'</span>';}},
+    {key:'symptom',   label:'증상',    render:function(v){return'<span style="font-size:13px">'+H.e(v||'-')+'</span>';}},
+    {key:'urgency',   label:'긴급도',align:'center',render:function(v){return'<span class="badge '+(urgCls[v]||'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
+    {key:'status',    label:'상태',align:'center',render:function(v){return'<span class="badge '+(stCls[v]||'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
+    {key:'type',    label:'접수경로',align:'center',render:function(v){return'<span class="badge '+(srcCls[v]||'bgry')+'" style="font-size:13px">'+H.e(v||'직접입력')+'</span>';}},
     {key:'assignee',  label:'담당기술자',align:'center'},
-    {key:'cost',      label:'AS비용',align:'right',render:function(v){return v?'<span style="font-size:12px">'+Number(v).toLocaleString()+'원</span>':'-';}},
-    {key:'created_at',label:'접수일',render:function(v){return v?'<span style="font-size:12px">'+new Date(v).toLocaleDateString('ko-KR')+'</span>':'-';}},
+    {key:'cost',      label:'AS비용',align:'right',render:function(v){return v?'<span style="font-size:13px">'+Number(v).toLocaleString()+'원</span>':'-';}},
+    {key:'created_at',label:'접수일',render:function(v){return v?'<span style="font-size:13px">'+new Date(v).toLocaleDateString('ko-KR')+'</span>':'-';}},
   ],data:rows,
   onDel:async function(ids){
     Modal.confirm({title:'AS 이력 삭제',msg:ids.length+'건 삭제합니까?',danger:true,
@@ -15409,7 +15423,7 @@ _asDetail:function(row){
     /* AS 내용 */
     '<div class="fgroup"><label class="fl">고장 유형</label><div class="fc-readonly">'+H.e(row.fault_type||'-')+'</div></div>'+
     '<div class="fgroup"><label class="fl">긴급도</label><div class="fc-readonly">'+H.e(row.urgency||'-')+'</div></div>'+
-    '<div class="fgroup"><label class="fl">상태</label><div class="fc-readonly"><span class="badge '+(stCls[row.status]||'bgry')+'" style="font-size:12px">'+H.e(row.status||'-')+'</span></div></div>'+
+    '<div class="fgroup"><label class="fl">상태</label><div class="fc-readonly"><span class="badge '+(stCls[row.status]||'bgry')+'" style="font-size:13px">'+H.e(row.status||'-')+'</span></div></div>'+
     '<div class="fgroup"><label class="fl">접수경로</label><div class="fc-readonly">'+H.e(srcLbl[row.source]||row.source||'-')+'</div></div>'+
     '<div class="fgroup"><label class="fl">담당 기술자</label><div class="fc-readonly">'+H.e(row.assignee||'-')+'</div></div>'+
     '<div class="fgroup"><label class="fl">AS 비용</label><div class="fc-readonly">'+(row.cost?Number(row.cost).toLocaleString()+'원':'-')+'</div></div>'+
@@ -15429,7 +15443,7 @@ async eq_cost(){
   w.innerHTML=
     '<div class="ph"><div>'+
       '<div class="ptit">💰 유지보수 비용 관리</div>'+
-      '<div style="font-size:12px;color:var(--muted)">AS비용·부품비·인건비·예산 대비 실적</div>'+
+      '<div style="font-size:13px;color:var(--muted)">AS비용·부품비·인건비·예산 대비 실적</div>'+
     '</div><div class="pac">'+
       '<button class="btn bpri btn-f2" onclick="Pages._costForm()">+ 비용 등록</button>'+
     '</div></div>'+
@@ -15449,7 +15463,7 @@ async eq_cost(){
       '</select>'+
     '</div>'+
     '<div id="costTbl"></div>'+
-    '<div id="costSummary" style="margin-top:16px;padding:14px;background:var(--bg2);border-radius:8px;font-size:13px"></div>';
+    '<div id="costSummary" style="margin-top:16px;padding:14px;background:var(--bg2);border-radius:8px;font-size:14px"></div>';
   await Pages._costLoad();
 },
 _costLoad:async function(){
@@ -15472,8 +15486,8 @@ _costLoad:async function(){
     {key:'date',      label:'날짜'},
     {key:'eq_id',     label:'설비명',   render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return H.e(eq.name||'-');}},
     /* [v2.65] 설비번호 컬럼 */
-    {key:'eq_id', label:'설비번호', render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:12px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
-    {key:'cost_type', label:'비용유형',align:'center',render:function(v){return'<span class="badge '+(typCls[v]||'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
+    {key:'eq_id', label:'설비번호', render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:13px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
+    {key:'cost_type', label:'비용유형',align:'center',render:function(v){return'<span class="badge '+(typCls[v]||'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
     {key:'amount',    label:'금액(원)',align:'right',render:function(v){return'<b>'+Number(v||0).toLocaleString()+'</b>';}},
     {key:'vendor',    label:'업체/공급사'},
     {key:'note',      label:'비고',     render:function(v){return H.e(v||'-');}},
@@ -15491,7 +15505,7 @@ _costLoad:async function(){
     '<span>🔵 부품비: <b>'+total.parts.toLocaleString()+'원</b></span>'+
     '<span>🟢 인건비: <b>'+total.labor.toLocaleString()+'원</b></span>'+
     '<span>🟣 예방정비: <b>'+total.pm.toLocaleString()+'원</b></span>'+
-    '<span style="font-size:14px;font-weight:700;color:var(--pri)">📊 합계: '+totalAll.toLocaleString()+'원</span>'+
+    '<span style="font-size:15px;font-weight:700;color:var(--pri)">📊 합계: '+totalAll.toLocaleString()+'원</span>'+
     '</div>';
 },
 _costForm:function(){
@@ -15500,7 +15514,7 @@ _costForm:function(){
     '<div class="fg2">'+
     '<div class="fgroup"><label class="fl req">설비</label>'+
       '<select class="fc" id="cfEq" onchange="Pages._costFormEqInfo(this)">'+eqs.map(function(e){return'<option value="'+e.id+'">'+H.e(e.eq_no?'['+e.eq_no+'] ':'')+H.e(e.name)+'</option>';}).join('')+'</select></div>'+
-    '<div id="cfEqInfo" style="font-size:12px;color:var(--muted);background:var(--bg2);border-radius:6px;padding:6px 10px;margin:-4px 0 8px"></div>'+
+    '<div id="cfEqInfo" style="font-size:13px;color:var(--muted);background:var(--bg2);border-radius:6px;padding:6px 10px;margin:-4px 0 8px"></div>'+
     '<div class="fgroup"><label class="fl req">비용 유형</label>'+
       '<select class="fc" id="cfType">'+['AS수리비','부품비','인건비','예방정비비','기타'].map(function(t){return'<option>'+t+'</option>';}).join('')+'</select></div>'+
     '<div class="fgroup"><label class="fl req">금액(원)</label><input type="number" class="fc" id="cfAmt" min="0" placeholder="0"></div>'+
@@ -15581,8 +15595,8 @@ _costNoFilter:function(v){
   Tbl.render({el:'#costTbl',cols:[
     {key:'date',label:'날짜',w:'90px'},
     {key:'eq_id',label:'설비명',render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return H.e(eq.name||'-');}},
-    {key:'eq_id',label:'설비번호',w:'110px',render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:12px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
-    {key:'cost_type',label:'비용유형',w:'90px',align:'center',render:function(v){return'<span class="badge '+(typCls[v]||'bgry')+'" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
+    {key:'eq_id',label:'설비번호',w:'110px',render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:13px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
+    {key:'cost_type',label:'비용유형',w:'90px',align:'center',render:function(v){return'<span class="badge '+(typCls[v]||'bgry')+'" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
     {key:'amount',label:'금액(원)',w:'100px',align:'right',render:function(v){return'<b>'+Number(v||0).toLocaleString()+'</b>';}},
     {key:'vendor',label:'업체/공급사',w:'100px'},
     {key:'note',label:'비고',render:function(v){return H.e(v||'-');}},
@@ -15604,7 +15618,7 @@ async eq_manual(){
   w.innerHTML=
     '<div class="ph"><div>'+
       '<div class="ptit">📖 설비 매뉴얼</div>'+
-      '<div style="font-size:12px;color:var(--muted)">매뉴얼 파일 등록 · 버전관리 · 검색</div>'+
+      '<div style="font-size:13px;color:var(--muted)">매뉴얼 파일 등록 · 버전관리 · 검색</div>'+
     '</div><div class="pac">'+
       '<button class="btn bpri btn-f2" onclick="Pages._manualForm()">+ 매뉴얼 등록</button>'+
     '</div></div>'+
@@ -15644,7 +15658,7 @@ _manualRender:function(rows){
   Tbl.render({el:'#manTbl',cols:[
     {key:'eq_id',    label:'설비명', render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return H.e(eq.name||'-');}},
     /* [v2.65] 설비번호 컬럼 */
-    {key:'eq_id', label:'설비번호', render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:12px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
+    {key:'eq_id', label:'설비번호', render:function(v){var eq=(eqs||[]).find(function(e){return e.id===v;})||{};return eq.eq_no?'<span style="font-size:13px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
     {key:'title',    label:'매뉴얼 제목', render:function(v,row){
       return row.file_url
         ?'<a href="'+H.e(row.file_url)+'" target="_blank" style="color:var(--pri);font-weight:600">📎 '+H.e(v||'-')+'</a>'
@@ -15668,11 +15682,11 @@ _manualForm:function(){
     '<div class="fgroup"><label class="fl req">제목</label><input class="fc" id="mfTitle" placeholder="매뉴얼 제목"></div>'+
     '<div class="fgroup"><label class="fl">버전</label><input class="fc" id="mfVer" value="v1.0" placeholder="v1.0"></div>'+
     '<div class="fgroup ff"><label class="fl">파일</label>'+
-      '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px dashed var(--brd);border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--muted)">'+
+      '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px dashed var(--brd);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--muted)">'+
         '📁 파일 선택 (PDF/Word/이미지)'+
         '<input type="file" id="mfFile" style="display:none" accept=".pdf,.doc,.docx,.jpg,.png" onchange="document.getElementById(\'mfFileName\').textContent=this.files[0]?this.files[0].name:\'없음\'">'+
       '</label>'+
-      '<span id="mfFileName" style="font-size:12px;color:var(--muted);margin-left:8px">없음</span>'+
+      '<span id="mfFileName" style="font-size:13px;color:var(--muted);margin-left:8px">없음</span>'+
     '</div>'+
     '<div class="fgroup ff"><label class="fl">비고</label><textarea class="fc" id="mfNote" rows="2"></textarea></div>'+
     '</div>',
@@ -15704,9 +15718,9 @@ async eq_machine_card(){
   w.innerHTML=
     '<div class="ph"><div>'+
       '<div class="ptit">🪪 마이머신카드</div>'+
-      '<div style="font-size:12px;color:var(--muted)">설비별 현장 부착 카드 — QR코드 포함 PDF 출력</div>'+
+      '<div style="font-size:13px;color:var(--muted)">설비별 현장 부착 카드 — QR코드 포함 PDF 출력</div>'+
     '</div><div class="pac">'+
-      '<span id="cardSelCount" style="font-size:12px;color:var(--pri);font-weight:600;margin-right:8px"></span>'+'<button class="btn bout bsm" onclick="window._cardSelected=new Set();Pages._cardRender(window._cardEqs||[]);var el=document.getElementById(\'cardSelCount\');if(el)el.textContent=\'\'">선택해제</button>'+'<button class="btn bpri bsm" onclick="Pages._cardPrintAll()">🖨️ 선택 일괄출력</button>'+
+      '<span id="cardSelCount" style="font-size:13px;color:var(--pri);font-weight:600;margin-right:8px"></span>'+'<button class="btn bout bsm" onclick="window._cardSelected=new Set();Pages._cardRender(window._cardEqs||[]);var el=document.getElementById(\'cardSelCount\');if(el)el.textContent=\'\'">선택해제</button>'+'<button class="btn bpri bsm" onclick="Pages._cardPrintAll()">🖨️ 선택 일괄출력</button>'+
     '</div></div>'+
     '<div class="tbar">'+
       '<div class="sw2"><input type="text" id="cardKw" placeholder="설비명, 부서 검색..." oninput="Pages._cardKw(this.value)"></div>'+
@@ -15750,24 +15764,24 @@ _cardRender:function(eqs){
     return'<div id="card-'+e.id+'" onclick="Pages._cardToggle('+e.id+')" style="background:var(--sur);border:'+(sel?'2px solid var(--pri)':'1px solid var(--brd)')+';border-radius:10px;padding:14px;box-shadow:var(--sh);cursor:pointer;position:relative">'+
       /* [v2.65 fix] 좌상단 체크박스 */
       '<div style="position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:4px;border:2px solid '+(sel?'var(--pri)':'var(--brd)')+';background:'+(sel?'var(--pri)':'var(--sur)')+';display:flex;align-items:center;justify-content:center;z-index:1">'+
-        (sel?'<span style="color:#fff;font-size:12px;font-weight:700">✓</span>':'')+
+        (sel?'<span style="color:#fff;font-size:13px;font-weight:700">✓</span>':'')+
       '</div>'+
       /* 카드 헤더 */
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">'+
         '<div>'+
-          '<div style="font-size:12px;color:var(--muted);font-family:monospace;font-weight:700">'+H.e(e.eq_no||'EQ-???')+'</div>'+
-          '<div style="font-size:14px;font-weight:700;margin-top:2px">'+H.e(e.name||'설비명')+'</div>'+
-          '<div style="font-size:12px;color:var(--muted)">'+H.e(e.model||'-')+'</div>'+
-          '<div style="font-size:12px;color:var(--muted)">'+H.e(e.dept||'-')+'</div>'+
+          '<div style="font-size:13px;color:var(--muted);font-family:monospace;font-weight:700">'+H.e(e.eq_no||'EQ-???')+'</div>'+
+          '<div style="font-size:15px;font-weight:700;margin-top:2px">'+H.e(e.name||'설비명')+'</div>'+
+          '<div style="font-size:13px;color:var(--muted)">'+H.e(e.model||'-')+'</div>'+
+          '<div style="font-size:13px;color:var(--muted)">'+H.e(e.dept||'-')+'</div>'+
         '</div>'+
-        '<span style="font-size:12px;font-weight:700;background:'+(stCls[e.status]||'#64748b')+'20;color:'+(stCls[e.status]||'#64748b')+';padding:2px 8px;border-radius:999px;border:1px solid '+(stCls[e.status]||'#64748b')+'40">'+H.e(e.status||'-')+'</span>'+
+        '<span style="font-size:13px;font-weight:700;background:'+(stCls[e.status]||'#64748b')+'20;color:'+(stCls[e.status]||'#64748b')+';padding:2px 8px;border-radius:999px;border:1px solid '+(stCls[e.status]||'#64748b')+'40">'+H.e(e.status||'-')+'</span>'+
       '</div>'+
       /* 설비 사진 */
       (e.photo_urls&&e.photo_urls[0]
         ?'<img src="'+H.e(e.photo_urls[0])+'" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:10px">'
         :'<div style="height:60px;background:var(--bg2);border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:24px">🏭</div>')+
       /* 정보 */
-      '<div style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px;margin-bottom:10px">'+
+      '<div style="font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px;margin-bottom:10px">'+
         '<span>📅 도입일: '+H.e(e.install_date||'-')+'</span>'+
         '<span>👤 담당자: '+H.e(e.manager||'-')+'</span>'+
         '<span>🏷️ 제조사: '+H.e(e.maker||'-')+(e.model?' / '+H.e(e.model):'')+'</span>'+
@@ -15956,7 +15970,7 @@ async eq_dashboard(){
   w.innerHTML=
     '<div class="ph"><div>'+
       '<div class="ptit">📊 OEE/KPI 대시보드</div>'+
-      '<div style="font-size:12px;color:var(--muted)">설비 종합 효율 · 유지보수 KPI</div>'+
+      '<div style="font-size:13px;color:var(--muted)">설비 종합 효율 · 유지보수 KPI</div>'+
     '</div><div class="pac">'+
       '<button class="btn bpri bsm" onclick="Pages._oeeForm()">+ OEE 입력 (일보)</button>'+
     '</div></div>'+
@@ -15975,9 +15989,9 @@ async eq_dashboard(){
 
     /* OEE 입력 및 현황 */
     '<div style="margin-top:20px">'+
-      '<div style="font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px">'+
+      '<div style="font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px">'+
         '📈 OEE 현황'+
-        '<span style="font-size:12px;font-weight:400;color:var(--muted);background:var(--bg2);padding:2px 8px;border-radius:4px">'+
+        '<span style="font-size:13px;font-weight:400;color:var(--muted);background:var(--bg2);padding:2px 8px;border-radius:4px">'+
           'A방안: 수동입력 | 추후 B방안(검사연동)으로 자동화 예정'+
         '</span>'+
       '</div>'+
@@ -15986,14 +16000,14 @@ async eq_dashboard(){
 
     /* AS 발생 현황 */
     '<div style="margin-top:20px">'+
-      '<div style="font-size:13px;font-weight:700;margin-bottom:10px">🔧 AS 접수 현황 (전체)</div>'+
+      '<div style="font-size:14px;font-weight:700;margin-bottom:10px">🔧 AS 접수 현황 (전체)</div>'+
       '<div style="display:flex;gap:16px;flex-wrap:wrap">'+
         ['접수','처리중','부품대기','완료'].map(function(st){
           var cnt=asRows.filter(function(r){return r.status===st;}).length;
           var cls={접수:'#dc2626',처리중:'#1d4ed8',부품대기:'#d97706',완료:'#059669'};
           return'<div style="background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:12px 20px;text-align:center;min-width:80px">'+
             '<div style="font-size:22px;font-weight:700;color:'+(cls[st]||'#64748b')+'">'+cnt+'</div>'+
-            '<div style="font-size:12px;color:var(--muted)">'+st+'</div></div>';
+            '<div style="font-size:13px;color:var(--muted)">'+st+'</div></div>';
         }).join('')+
       '</div>'+
     '</div>';
@@ -16010,7 +16024,7 @@ _oeeLoad:async function(){
     {key:'date',         label:'일자',      w:'90px'},
     {key:'eq_id',        label:'설비명',    render:function(v){var e=(eqs||[]).find(function(x){return x.id===v;})||{};return H.e(e.name||'-');}},
     /* [v2.65] 설비번호 컬럼 */
-    {key:'eq_id', label:'설비번호', w:'110px', render:function(v){var eq=(eqs||[]).find(function(x){return x.id===v;})||{};return eq.eq_no?'<span style="font-size:12px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
+    {key:'eq_id', label:'설비번호', w:'110px', render:function(v){var eq=(eqs||[]).find(function(x){return x.id===v;})||{};return eq.eq_no?'<span style="font-size:13px;font-family:monospace;color:var(--pri);font-weight:600">'+H.e(eq.eq_no)+'</span>':'-';}},
     {key:'plan_time',    label:'계획가동(h)',w:'90px',align:'center'},
     {key:'actual_time',  label:'실가동(h)', w:'90px',align:'center'},
     {key:'plan_qty',     label:'계획수량',  w:'80px',align:'right'},
@@ -16041,7 +16055,7 @@ _oeeForm:function(){
          Q(양품률) = SB.getInspByEq(eq_id, date)에서 자동 계산
          불량수 입력 불필요 → 검사 데이터 자동 반영
     ── */
-    '<div style="background:var(--bg2);border-radius:6px;padding:10px;font-size:12px;color:var(--muted);margin-bottom:14px">'+
+    '<div style="background:var(--bg2);border-radius:6px;padding:10px;font-size:13px;color:var(--muted);margin-bottom:14px">'+
       '💡 <b>OEE 계산:</b> 가동률 × 성능률 × 양품률 (자동 계산)<br>'+
       '현재: 수동 입력 방식 | 추후: 검사데이터 자동 연동 예정'+
     '</div>'+
@@ -16055,10 +16069,10 @@ _oeeForm:function(){
     '<div class="fgroup"><label class="fl req">실 생산량</label><input type="number" class="fc" id="oefActualQty" min="0" placeholder="95" oninput="Pages._oeePreview()"></div>'+
     '<div class="fgroup"><label class="fl req">불량 수량</label>'+
       '<input type="number" class="fc" id="oefDefect" min="0" placeholder="2" oninput="Pages._oeePreview()">'+
-      '<div style="font-size:12px;color:var(--muted);margin-top:3px">📌 B방안 적용 시 검사 데이터에서 자동 입력됩니다.</div></div>'+
+      '<div style="font-size:13px;color:var(--muted);margin-top:3px">📌 B방안 적용 시 검사 데이터에서 자동 입력됩니다.</div></div>'+
     '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px;margin-top:8px">'+
-      '<div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:4px">📊 OEE 미리보기</div>'+
-      '<div id="oeePreview" style="font-size:13px;color:var(--darkGray)">값을 입력하면 자동 계산됩니다.</div>'+
+      '<div style="font-size:13px;font-weight:700;color:#1d4ed8;margin-bottom:4px">📊 OEE 미리보기</div>'+
+      '<div id="oeePreview" style="font-size:14px;color:var(--darkGray)">값을 입력하면 자동 계산됩니다.</div>'+
     '</div>'+
     '</div>',
     foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'+
@@ -16131,8 +16145,8 @@ async eq_dept(){
     deptGridHTML=
       '<div style="margin-top:40px;text-align:center;color:var(--tm)">'+
         '<div style="font-size:48px;margin-bottom:12px">🏭</div>'+
-        '<div style="font-size:15px;font-weight:600;margin-bottom:6px">등록된 설비가 없습니다</div>'+
-        '<div style="font-size:13px">설비 등록 관리에서 설비를 먼저 등록해 주세요.</div>'+
+        '<div style="font-size:16px;font-weight:600;margin-bottom:6px">등록된 설비가 없습니다</div>'+
+        '<div style="font-size:14px">설비 등록 관리에서 설비를 먼저 등록해 주세요.</div>'+
         '<button class="btn bpri" style="margin-top:16px" onclick="Nav.go(\'eq_mgmt\')">→ 설비 등록하러 가기</button>'+
       '</div>';
   } else {
@@ -16142,14 +16156,14 @@ async eq_dept(){
         var rate=d.total?Math.round(d.active/d.total*100):0;
         var cls=rate>=90?'#059669':rate>=70?'#d97706':'#dc2626';
         return'<div style="background:var(--sur);border:1px solid var(--brd);border-radius:10px;padding:14px;box-shadow:var(--sh)">'+
-          '<div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--pri)">🏢 '+H.e(d.dept)+'</div>'+
+          '<div style="font-size:16px;font-weight:700;margin-bottom:10px;color:var(--pri)">🏢 '+H.e(d.dept)+'</div>'+
           '<div style="display:flex;gap:12px;margin-bottom:10px">'+
-            '<div style="text-align:center"><div style="font-size:20px;font-weight:700">'+d.total+'</div><div style="font-size:12px;color:var(--tm)">전체</div></div>'+
-            '<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#059669">'+d.active+'</div><div style="font-size:12px;color:var(--tm)">정상</div></div>'+
-            '<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#dc2626">'+d.repair+'</div><div style="font-size:12px;color:var(--tm)">수리중</div></div>'+
-            '<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#d97706">'+d.old+'</div><div style="font-size:12px;color:var(--tm)">10년↑</div></div>'+
+            '<div style="text-align:center"><div style="font-size:20px;font-weight:700">'+d.total+'</div><div style="font-size:13px;color:var(--tm)">전체</div></div>'+
+            '<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#059669">'+d.active+'</div><div style="font-size:13px;color:var(--tm)">정상</div></div>'+
+            '<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#dc2626">'+d.repair+'</div><div style="font-size:13px;color:var(--tm)">수리중</div></div>'+
+            '<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#d97706">'+d.old+'</div><div style="font-size:13px;color:var(--tm)">10년↑</div></div>'+
           '</div>'+
-          '<div style="font-size:12px;color:var(--tm);margin-bottom:4px">가동률 '+rate+'%</div>'+
+          '<div style="font-size:13px;color:var(--tm);margin-bottom:4px">가동률 '+rate+'%</div>'+
           '<div style="background:var(--bg2);border-radius:999px;height:6px;overflow:hidden">'+
             '<div style="background:'+cls+';width:'+rate+'%;height:100%;transition:width .3s"></div>'+
           '</div>'+
@@ -16162,7 +16176,7 @@ async eq_dept(){
   w.innerHTML=
     '<div class="ph"><div>'+
       '<div class="ptit">🗂️ 부서별 설비 보유현황</div>'+
-      '<div style="font-size:12px;color:var(--muted)">부서별 보유 대수 · 가동현황 · 노후화 현황</div>'+
+      '<div style="font-size:13px;color:var(--muted)">부서별 보유 대수 · 가동현황 · 노후화 현황</div>'+
     '</div><div class="pac">'+
       '<button class="btn bout bsm" onclick="Pages._deptExcel()">📥 엑셀 다운로드</button>'+
     '</div></div>'+
@@ -16172,14 +16186,14 @@ async eq_dept(){
 _deptDetail:function(dept){
   var eqs=(window._eqRows||[]).filter(function(e){return e.dept===dept;});
   Modal.open({title:'🏢 '+dept+' — 설비 목록',size:'mlg',body:
-    '<table style="width:100%;border-collapse:collapse;font-size:12px">'+
+    '<table style="width:100%;border-collapse:collapse;font-size:13px">'+
     '<thead><tr style="background:var(--bg2)"><th style="padding:8px;text-align:left">설비번호</th><th style="padding:8px;text-align:left">설비명</th><th style="padding:8px;text-align:center">상태</th><th style="padding:8px;text-align:center">도입일</th><th style="padding:8px;text-align:center">담당자</th></tr></thead>'+
     '<tbody>'+eqs.map(function(e,i){
       return'<tr style="border-bottom:1px solid var(--brd);background:'+(i%2?'var(--bg2)':'var(--sur)')+'">'+
-        '<td style="padding:7px;font-family:monospace;font-size:12px;color:var(--pri)">'+H.e(e.eq_no||'-')+'</td>'+
+        '<td style="padding:7px;font-family:monospace;font-size:13px;color:var(--pri)">'+H.e(e.eq_no||'-')+'</td>'+
         '<td style="padding:7px;font-weight:600">'+H.e(e.name||'-')+'</td>'+
-        '<td style="padding:7px;text-align:center"><span class="badge '+(e.status==='정상'?'bgrn':e.status==='수리중'?'bred':'bamb')+'" style="font-size:12px">'+H.e(e.status||'-')+'</span></td>'+
-        '<td style="padding:7px;text-align:center;font-size:12px">'+H.e(e.install_date||'-')+'</td>'+
+        '<td style="padding:7px;text-align:center"><span class="badge '+(e.status==='정상'?'bgrn':e.status==='수리중'?'bred':'bamb')+'" style="font-size:13px">'+H.e(e.status||'-')+'</span></td>'+
+        '<td style="padding:7px;text-align:center;font-size:13px">'+H.e(e.install_date||'-')+'</td>'+
         '<td style="padding:7px;text-align:center">'+H.e(e.manager||'-')+'</td>'+
       '</tr>';
     }).join('')+'</tbody></table>',
@@ -16568,11 +16582,11 @@ _emsSearch:function(){
   if(!eqs.length){Toast.show('설비 목록을 먼저 불러오세요.','warn');return;}
   var rows=eqs.map(function(e,i){
     return'<tr style="cursor:pointer;border-bottom:1px solid var(--brd)" onclick="Pages._emsSearchPick('+e.id+')">'+
-      '<td style="padding:6px 8px;font-family:monospace;font-size:12px;color:var(--pri)">'+H.e(e.eq_no||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-family:monospace;font-size:13px;color:var(--pri)">'+H.e(e.eq_no||'-')+'</td>'+
       '<td style="padding:6px 8px;font-weight:600">'+H.e(e.name||'-')+'</td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(e.type||'-')+'</td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(e.dept||'-')+'</td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(e.status||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(e.type||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(e.dept||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(e.status||'-')+'</td>'+
     '</tr>';
   }).join('');
   Modal.open({title:'🔎 설비 검색 (F3)',size:'mlg',body:
@@ -16581,7 +16595,7 @@ _emsSearch:function(){
     '</div>'+
     '<div style="max-height:360px;overflow-y:auto">'+
       '<table style="width:100%;border-collapse:collapse">'+
-        '<thead><tr style="background:var(--bg2);font-size:12px">'+
+        '<thead><tr style="background:var(--bg2);font-size:13px">'+
           '<th style="padding:5px 8px;text-align:left">설비번호</th>'+
           '<th style="padding:5px 8px;text-align:left">설비명</th>'+
           '<th style="padding:5px 8px;text-align:left">유형</th>'+
@@ -16607,11 +16621,11 @@ _emsSearchFilter:function(kw){
   if(!el) return;
   el.innerHTML=filtered.map(function(e){
     return'<tr style="cursor:pointer;border-bottom:1px solid var(--brd)" onclick="Pages._emsSearchPick('+e.id+')">'+
-      '<td style="padding:6px 8px;font-family:monospace;font-size:12px;color:var(--pri)">'+H.e(e.eq_no||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-family:monospace;font-size:13px;color:var(--pri)">'+H.e(e.eq_no||'-')+'</td>'+
       '<td style="padding:6px 8px;font-weight:600">'+H.e(e.name||'-')+'</td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(e.type||'-')+'</td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(e.dept||'-')+'</td>'+
-      '<td style="padding:6px 8px;font-size:12px">'+H.e(e.status||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(e.type||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(e.dept||'-')+'</td>'+
+      '<td style="padding:6px 8px;font-size:13px">'+H.e(e.status||'-')+'</td>'+
     '</tr>';
   }).join('');
 },
@@ -16637,7 +16651,7 @@ _docBulkDelete:async function(){
     title:'문서 삭제',
     body:'<div><b>'+ids.length+'개</b> 문서를 삭제합니다.'+
          (hasActive?'<br><span style="color:#e11d48">활성 문서가 포함되어 있습니다!</span>':'')+
-         '<div style="font-size:12px;color:#64748b;margin-top:8px">연결된 버전 이력도 함께 삭제됩니다.</div></div>',
+         '<div style="font-size:13px;color:#64748b;margin-top:8px">연결된 버전 이력도 함께 삭제됩니다.</div></div>',
     danger:true,
     onOk:async function(){
       for(var i=0;i<ids.length;i++) await SB.deleteDocMaster(ids[i]);
@@ -16674,9 +16688,9 @@ _renderCodeMgmt:async function(){
     var k=e[0],v=e[1],cnt=rows.filter(function(r){return r.doc_type===k;}).length;
     var id=dtIds[k]||null;
     return '<tr>'+
-      '<td style="font-family:monospace;font-size:13px;color:var(--pri)">'+H.e(k)+'</td>'+
-      '<td style="font-size:13px">'+H.e(v)+'</td>'+
-      '<td style="font-size:13px;text-align:center">'+(cnt?'<span class="badge bblu" style="font-size:12px">'+cnt+'건</span>':'<span style="color:var(--tl)">0건</span>')+'</td>'+
+      '<td style="font-family:monospace;font-size:14px;color:var(--pri)">'+H.e(k)+'</td>'+
+      '<td style="font-size:14px">'+H.e(v)+'</td>'+
+      '<td style="font-size:14px;text-align:center">'+(cnt?'<span class="badge bblu" style="font-size:13px">'+cnt+'건</span>':'<span style="color:var(--tl)">0건</span>')+'</td>'+
       '<td>'+
         '<button class="btn bxs bout bsm" style="margin-right:4px" onclick="Pages._codeEdit(\'doc_type\',\''+H.e(k)+'\',\''+H.e(v)+'\')"  >수정</button>'+
         '<button class="btn bxs berr bsm" data-k="'+H.e(k)+'" data-v="'+H.e(v)+'" data-c="'+cnt+'" data-kind="doc_type" data-id="'+(id||'')+'"'+
@@ -16689,9 +16703,9 @@ _renderCodeMgmt:async function(){
     var k=e[0],v=e[1],cnt=rows.filter(function(r){return r.category===k;}).length;
     var id=dcIds[k]||null;
     return '<tr>'+
-      '<td style="font-family:monospace;font-size:13px;color:var(--pri)">'+H.e(k)+'</td>'+
-      '<td style="font-size:13px">'+H.e(v)+'</td>'+
-      '<td style="font-size:13px;text-align:center">'+(cnt?'<span class="badge bgrn" style="font-size:12px">'+cnt+'건</span>':'<span style="color:var(--tl)">0건</span>')+'</td>'+
+      '<td style="font-family:monospace;font-size:14px;color:var(--pri)">'+H.e(k)+'</td>'+
+      '<td style="font-size:14px">'+H.e(v)+'</td>'+
+      '<td style="font-size:14px;text-align:center">'+(cnt?'<span class="badge bgrn" style="font-size:13px">'+cnt+'건</span>':'<span style="color:var(--tl)">0건</span>')+'</td>'+
       '<td>'+
         '<button class="btn bxs bout bsm" style="margin-right:4px" onclick="Pages._codeEdit(\'doc_cat\',\''+H.e(k)+'\',\''+H.e(v)+'\')"  >수정</button>'+
         '<button class="btn bxs berr bsm" data-k="'+H.e(k)+'" data-v="'+H.e(v)+'" data-c="'+cnt+'" data-kind="doc_cat" data-id="'+(id||'')+'"'+
@@ -16762,7 +16776,7 @@ _codeDelete:function(kind,key,label,cnt,dbId){
       title:'문서 유형 삭제',
       body:'<div><b>'+H.e(label)+'</b> 유형을 삭제합니다.<br>'+
            '<span style="color:#e11d48"><b>'+cnt+'개</b> 문서가 이 유형을 사용 중입니다.</span><br>'+
-           '<div style="font-size:12px;margin-top:8px;color:#64748b">삭제 시 해당 문서의 유형이 <b>기타(other)</b>로 변경됩니다.</div></div>',
+           '<div style="font-size:13px;margin-top:8px;color:#64748b">삭제 시 해당 문서의 유형이 <b>기타(other)</b>로 변경됩니다.</div></div>',
       danger:true,
       onOk:async function(){
         /* [v2.65] 연결 문서 → 기타로 일괄 변경 */
@@ -16819,7 +16833,7 @@ async _equipCalDetail(id){
     ['사용무_사유',row.inactive_reason||'-'],['부속장비',row.accessories||'-'],
     ['특이사항',row.note||'-'],
   ];
-  var basicHtml='<table style="width:100%;font-size:13px;border-collapse:collapse">'+
+  var basicHtml='<table style="width:100%;font-size:14px;border-collapse:collapse">'+
     basicRows.map(function(r){
       return '<tr><td style="color:#64748b;padding:5px 8px;width:110px;border-bottom:1px solid #f1f5f9">'+r[0]+'</td>'+
              '<td style="padding:5px 8px;border-bottom:1px solid #f1f5f9;font-weight:500">'+H.e(String(r[1]||'-'))+'</td></tr>';
@@ -16861,23 +16875,23 @@ _repairRenderList(){
   if(!el||!row)return;
   var rows=list.map(function(r){
     return '<tr>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.request_date||'-')+'</td>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.dept||'-')+'</td>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.reason||'-')+'</td>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.content||'-')+'</td>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.agency||'-')+'</td>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.complete_date||'-')+'</td>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.checker||'-')+'</td>'+
-      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:12px">'+H.e(r.result||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.request_date||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.dept||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.reason||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.content||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.agency||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.complete_date||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.checker||'-')+'</td>'+
+      '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;font-size:13px">'+H.e(r.result||'-')+'</td>'+
       '<td style="padding:4px 6px;border-bottom:1px solid #f1f5f9;text-align:center">'+
-        '<button class="btn bxs berr" style="font-size:12px;padding:1px 6px" onclick="Pages._repairDel('+r.id+')">🗑️</button></td>'+
+        '<button class="btn bxs berr" style="font-size:13px;padding:1px 6px" onclick="Pages._repairDel('+r.id+')">🗑️</button></td>'+
     '</tr>';
   }).join('');
   el.innerHTML=
     '<div style="margin-bottom:8px;text-align:right">'+
       '<button class="btn bpri bsm" onclick="Pages._repairFormToggle()">+ 수리이력 등록</button></div>'+
     '<div id="repairFormArea"></div>'+
-    '<table style="width:100%;font-size:12px;border-collapse:collapse">'+
+    '<table style="width:100%;font-size:13px;border-collapse:collapse">'+
     '<thead><tr style="background:var(--bg2)">'+
       ['수리요청일자','의뢰부서','의뢰사유','수리내역','수리기관','완료일자','확인자','결과',''].map(function(h){
         return '<th style="padding:4px 6px;text-align:left;font-weight:600">'+h+'</th>';
@@ -17206,15 +17220,15 @@ _equipMsaHistoryCard(row){
     window._stdFileRemoveOnly=false;
     var existHtml=row.file_url?
       '<div class="fo-exist" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:var(--bg2);border-radius:var(--r)">'+
-      '<span style="font-size:12px">📎 '+H.e(row.file_name||'현재 파일')+'</span>'+
+      '<span style="font-size:13px">📎 '+H.e(row.file_name||'현재 파일')+'</span>'+
       '<a href="'+H.e(row.file_url)+'" target="_blank" class="btn bxs bblu bsm">보기</a>'+
       '<button type="button" class="btn bxs berr bsm" onclick="window._stdFileRemoveOnly=true;this.closest(\".fo-exist\").remove()">🗑️ 삭제</button>'+
       '</div>':
-      '<p style="font-size:12px;color:var(--tm);margin-bottom:12px">첨부 파일 없음</p>';
+      '<p style="font-size:13px;color:var(--tm);margin-bottom:12px">첨부 파일 없음</p>';
     Modal.open({
       title:'📎 파일 첨부/변경 — '+H.e(row.item_code||''),size:'msm',
       body:'<div style="padding:8px 0">'+existHtml+
-        '<label style="font-size:13px;font-weight:500;display:block;margin-bottom:6px">새 파일 선택</label>'+
+        '<label style="font-size:14px;font-weight:500;display:block;margin-bottom:6px">새 파일 선택</label>'+
         '<input type="file" id="stdFileOnly" class="fc" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.zip"></div>',
       foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'+
            '<button class="btn bpri" onclick="Pages._stdFileSave('+JSON.stringify(row)+')" >저장</button>'
@@ -17244,14 +17258,14 @@ _equipMsaHistoryCard(row){
     var delBtn='<button type="button" class="btn bxs berr bsm" onclick="window._stdFileRemoveOnly=true;document.getElementById(\'stdFOExist\').remove()">🗑️ 삭제</button>';
     var existHtml=row.file_url?
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:var(--bg2);border-radius:var(--r)" id="stdFOExist">'+
-      '<span style="font-size:12px">📎 '+H.e(row.file_name||'현재 파일')+'</span>'+
+      '<span style="font-size:13px">📎 '+H.e(row.file_name||'현재 파일')+'</span>'+
       '<a href="'+H.e(row.file_url)+'" target="_blank" class="btn bxs bblu bsm">보기</a>'+
       delBtn+'</div>':
-      '<p style="font-size:12px;color:var(--tm);margin-bottom:12px">첨부 파일 없음</p>';
+      '<p style="font-size:13px;color:var(--tm);margin-bottom:12px">첨부 파일 없음</p>';
     Modal.open({
       title:'📎 파일 첨부/변경 — '+H.e(row.item_code||''),size:'msm',
       body:'<div style="padding:8px 0">'+existHtml+
-        '<label style="font-size:13px;font-weight:500;display:block;margin-bottom:6px">새 파일 선택</label>'+
+        '<label style="font-size:14px;font-weight:500;display:block;margin-bottom:6px">새 파일 선택</label>'+
         '<input type="file" id="stdFileOnly" class="fc" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.zip"></div>',
       foot:'<button class="btn bout" onclick="Modal.close()">취소</button>'+
            '<button class="btn bpri" onclick="Pages._stdFileSave('+JSON.stringify(row)+')" >저장</button>'
@@ -17549,11 +17563,11 @@ Object.assign(Pages,{
             ?'<a href="'+H.e(row.file_url)+'" target="_blank" class="btn bxs bblu bsm">📎 현재 파일 보기</a>'+
              '<button class="btn bxs bred bsm" onclick="Pages._equipCalFileDelete()">🗑️ 삭제</button>'
             :'')+
-          '<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--bd);border-radius:6px;cursor:pointer;font-size:12px;color:var(--tm)">'+
+          '<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--bd);border-radius:6px;cursor:pointer;font-size:13px;color:var(--tm)">'+
             '📁 파일 선택'+
             '<input type="file" id="ecFile" accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png" style="display:none">'+
           '</label>'+
-          '<span id="ecFileName" style="font-size:12px;color:var(--tm)"></span>'+
+          '<span id="ecFileName" style="font-size:13px;color:var(--tm)"></span>'+
         '</div></div>'+
       '</div>',
     });
@@ -17662,19 +17676,19 @@ _stdRender(){
       {key:'item_code',  label:'품목코드', w:'100px'},
       {key:'item_name',  label:'품목명',   w:'130px'},
       {key:'insp_type',  label:'검사유형', w:'70px',
-        render:function(v){return '<span class="badge bblu" style="font-size:12px">'+H.e(v||'-')+'</span>';}},
+        render:function(v){return '<span class="badge bblu" style="font-size:13px">'+H.e(v||'-')+'</span>';}},
       {key:'insp_items', label:'검사항목(수)', w:'90px',
         render:function(v){try{var a=JSON.parse(v||'[]');return'<b>'+a.length+'</b>개 항목';}catch(e){return '-';}}},
       {key:'aql',        label:'AQL',       w:'55px'},
       {key:'insp_level', label:'검사수준',  w:'70px',
-        render:function(v){return v?'<span class="badge" style="background:#F1EFE8;color:#444441;font-size:12px">'+H.e(v)+'</span>':'-';}},
+        render:function(v){return v?'<span class="badge" style="background:#F1EFE8;color:#444441;font-size:13px">'+H.e(v)+'</span>':'-';}},
       {key:'sample_size',label:'샘플',      w:'55px'},
       {key:'rev',        label:'개정',      w:'50px'},
       {key:'rev_date',   label:'개정일',    w:'90px'},
       {key:'effective_date',label:'적용일', w:'90px'},
       {key:'created_by', label:'작성자',    w:'70px'},
       {key:'file_url',   label:'파일',      w:'55px',
-        render:function(v){return v?'<button class="btn bxs bblu" style="font-size:12px;padding:2px 6px" onclick="event.stopPropagation();window.open(\''+H.e(v)+'\',\'_blank\')">📎</button>':'<span style="color:var(--tl);font-size:12px">-</span>';}}
+        render:function(v){return v?'<button class="btn bxs bblu" style="font-size:13px;padding:2px 6px" onclick="event.stopPropagation();window.open(\''+H.e(v)+'\',\'_blank\')">📎</button>':'<span style="color:var(--tl);font-size:13px">-</span>';}}
     ],
     data:filtered,
     onRow:function(row){Pages._stdDetail(row);},
@@ -17694,7 +17708,7 @@ _stdForm(editRow){
   try{items=JSON.parse(r.insp_items||'[]');}catch(e){}
   if(!items.length) items=[{item:'',method:'',spec:'',unit:'',usl:'',lsl:'',freq:''}];
   var makeRow=function(it,idx){
-    return '<tr><td style="text-align:center;color:var(--tm);font-size:12px">'+(idx+1)+'</td>'+
+    return '<tr><td style="text-align:center;color:var(--tm);font-size:13px">'+(idx+1)+'</td>'+
     '<td><input class="fc std-item" placeholder="외관" value="'+H.e(it.item||'')+'"></td>'+
     '<td><input class="fc std-method" placeholder="육안" value="'+H.e(it.method||'')+'"></td>'+
     '<td><input class="fc std-spec" placeholder="기준" value="'+H.e(it.spec||'')+'"></td>'+
@@ -17702,7 +17716,7 @@ _stdForm(editRow){
     '<td><input class="fc std-usl" style="width:56px" value="'+H.e(it.usl||'')+'"></td>'+
     '<td><input class="fc std-lsl" style="width:56px" value="'+H.e(it.lsl||'')+'"></td>'+
     '<td><input class="fc std-freq" style="width:56px" placeholder="전수" value="'+H.e(it.freq||'')+'"></td>'+
-    '<td style="text-align:center"><button type="button" class="btn bxs berr bsm" style="padding:1px 6px;font-size:12px" onclick="this.closest(\'tr\').remove()">✕</button></td></tr>';
+    '<td style="text-align:center"><button type="button" class="btn bxs berr bsm" style="padding:1px 6px;font-size:13px" onclick="this.closest(\'tr\').remove()">✕</button></td></tr>';
   };
   var fileHtml=(editRow&&r.file_url)?
     '<div id="stdExistFile" style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
@@ -17734,9 +17748,9 @@ _stdForm(editRow){
     '<div class="fgroup"><label class="fl">개정일</label><input class="fc" id="stdRevDate" type="date" value="'+H.e(r.rev_date||'')+'"></div>'+
     '<div class="fgroup"><label class="fl">적용일</label><input class="fc" id="stdEffDate" type="date" value="'+H.e(r.effective_date||'')+'"></div>'+
     '<div class="fgroup ff"><label class="fl">파일 첨부</label><div>'+fileHtml+
-    '<input type="file" id="stdFile" class="fc" style="font-size:12px" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.zip"></div></div></div>'+
+    '<input type="file" id="stdFile" class="fc" style="font-size:13px" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.zip"></div></div></div>'+
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
-    '<div style="font-size:13px;font-weight:700">검사 항목</div>'+
+    '<div style="font-size:14px;font-weight:700">검사 항목</div>'+
     '<button type="button" class="btn bpri bsm" onclick="Pages._stdAddRow()">+ 항목 추가</button></div>'+
     '<div style="overflow-x:auto"><table class="ctbl"><thead><tr>'+
     '<th>No</th><th>항목명 *</th><th>측정방법</th><th>규격/기준</th><th>단위</th><th>USL</th><th>LSL</th><th>빈도</th><th></th>'+
@@ -17751,7 +17765,7 @@ _stdAddRow(){
   if(!tbody) return;
   var idx=tbody.rows.length+1;
   var tr=document.createElement('tr');
-  tr.innerHTML='<td style="text-align:center;color:var(--tm);font-size:12px">'+idx+'</td>'+
+  tr.innerHTML='<td style="text-align:center;color:var(--tm);font-size:13px">'+idx+'</td>'+
     '<td><input class="fc std-item" placeholder="외관"></td>'+
     '<td><input class="fc std-method" placeholder="육안"></td>'+
     '<td><input class="fc std-spec"></td>'+
@@ -17759,7 +17773,7 @@ _stdAddRow(){
     '<td><input class="fc std-usl" style="width:56px"></td>'+
     '<td><input class="fc std-lsl" style="width:56px"></td>'+
     '<td><input class="fc std-freq" style="width:56px" placeholder="전수"></td>'+
-    '<td style="text-align:center"><button type="button" class="btn bxs berr bsm" style="padding:1px 6px;font-size:12px" onclick="this.closest(\'tr\').remove()">✕</button></td>';
+    '<td style="text-align:center"><button type="button" class="btn bxs berr bsm" style="padding:1px 6px;font-size:13px" onclick="this.closest(\'tr\').remove()">✕</button></td>';
   tbody.appendChild(tr);
 },
 
@@ -17822,8 +17836,8 @@ _stdDetail(row){
     '<div class="fgroup"><label class="fl">개정 / 개정일</label><div class="fc-ro">'+(row.rev||'-')+' / '+(row.rev_date||'-')+'</div></div>'+
     '<div class="fgroup"><label class="fl">적용일</label><div class="fc-ro">'+(row.effective_date||'-')+'</div></div>'+
     '<div class="fgroup"><label class="fl">작성자</label><div class="fc-ro">'+(row.created_by||'-')+'</div></div>'+
-    '<div class="fgroup ff"><label class="fl">첨부파일</label>'+(row.file_url?'<div style="display:flex;align-items:center;gap:8px"><a href="'+H.e(row.file_url)+'" target="_blank" class="btn bxs bblu bsm">📎 '+H.e(row.file_name||'파일 보기')+'</a></div>':'<span style="color:var(--tm);font-size:12px">없음</span>')+'</div>'+
-    '</div><div style="font-size:13px;font-weight:700;margin-bottom:8px">검사 항목 ('+items.length+'개)</div>'+
+    '<div class="fgroup ff"><label class="fl">첨부파일</label>'+(row.file_url?'<div style="display:flex;align-items:center;gap:8px"><a href="'+H.e(row.file_url)+'" target="_blank" class="btn bxs bblu bsm">📎 '+H.e(row.file_name||'파일 보기')+'</a></div>':'<span style="color:var(--tm);font-size:13px">없음</span>')+'</div>'+
+    '</div><div style="font-size:14px;font-weight:700;margin-bottom:8px">검사 항목 ('+items.length+'개)</div>'+
     '<div style="overflow-x:auto"><table class="ctbl"><thead><tr>'+
     '<th>No</th><th>항목명</th><th>측정방법</th><th>규격/기준</th><th>단위</th><th>USL</th><th>LSL</th><th>빈도</th>'+
     '</tr></thead><tbody>'+itemRows+'</tbody></table></div>',
@@ -17843,7 +17857,7 @@ _inspStdFilePreview(url, itemCode){
   Modal.open({
     title:`📎 첨부파일 — ${H.e(itemCode||'')}`,
     size:'mlg',
-    foot:`<a href="${H.e(url)}" download target="_blank" class="btn bout bsm" style="font-size:12px">⬇ 다운로드</a>
+    foot:`<a href="${H.e(url)}" download target="_blank" class="btn bout bsm" style="font-size:13px">⬇ 다운로드</a>
           <button class="btn bout" onclick="Modal.close()">닫기</button>`,
     body:isImage
       ? `<div style="text-align:center;padding:10px">
@@ -17855,7 +17869,7 @@ _inspStdFilePreview(url, itemCode){
          </div>`
       : `<div style="text-align:center;padding:40px">
            <div style="font-size:40px;margin-bottom:12px">📄</div>
-           <div style="font-size:14px;margin-bottom:16px">${H.e(url.split('/').pop()||'파일')}</div>
+           <div style="font-size:15px;margin-bottom:16px">${H.e(url.split('/').pop()||'파일')}</div>
            <a href="${H.e(url)}" download target="_blank" class="btn bpri">⬇ 다운로드</a>
          </div>`,
   });
@@ -17916,18 +17930,18 @@ async lot_trace(){
     <div class="card" style="margin-bottom:14px;padding:16px 20px">
       <div style="display:flex;gap:10px;align-items:flex-end">
         <div style="flex:1">
-          <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:4px">LOT 번호 / 품목코드 입력</label>
+          <label style="font-size:13px;font-weight:600;color:var(--tm);display:block;margin-bottom:4px">LOT 번호 / 품목코드 입력</label>
           <input class="fc" id="lotInput" placeholder="LOT-20260601-001 또는 품목코드 입력..."
-            onkeydown="if(event.key==='Enter')Pages._lotSearch()" style="font-size:14px">
+            onkeydown="if(event.key==='Enter')Pages._lotSearch()" style="font-size:15px">
         </div>
-        <button class="btn bpri" style="height:40px;padding:0 20px;font-size:14px"
+        <button class="btn bpri" style="height:40px;padding:0 20px;font-size:15px"
           onclick="Pages._lotSearch()">🔍 추적 조회</button>
         <button class="btn bout bsm" onclick="SearchPop.open('lot_trace')">🔎 F3</button>
         <button class="btn bout bsm" onclick="document.getElementById('lotInput').value='';document.getElementById('lotResult').innerHTML='<div style=text-align:center;padding:40px;color:var(--tl)>LOT번호를 입력하고 조회하세요.</div>'">초기화</button>
       </div>
     </div>
     <div id="lotResult">
-      <div style="text-align:center;padding:40px;color:var(--tl);font-size:13px">
+      <div style="text-align:center;padding:40px;color:var(--tl);font-size:14px">
         LOT번호 또는 품목코드를 입력하고 <strong>조회</strong>하세요.
       </div>
     </div>`;
@@ -17969,7 +17983,7 @@ async _lotSearch(){
     el.innerHTML='<div style="text-align:center;padding:40px;color:var(--tm)">'
       +'<div style="font-size:32px;margin-bottom:12px">🔍</div>'
       +'<div style="font-weight:700;margin-bottom:6px">조회 결과 없음</div>'
-      +'<div style="font-size:13px;color:var(--tl)">"'+H.e(q)+'" 에 해당하는 검사/부적합/계측기 이력이 없습니다.</div>'
+      +'<div style="font-size:14px;color:var(--tl)">"'+H.e(q)+'" 에 해당하는 검사/부적합/계측기 이력이 없습니다.</div>'
       +'</div>';
     return;
   }
@@ -18029,7 +18043,7 @@ async _lotSearch(){
   h+='</div>';
 
   /* 검색 결과 제목 */
-  h+='<div style="font-size:13px;font-weight:700;color:var(--tx);margin-bottom:12px">'
+  h+='<div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:12px">'
     +'🔗 "'+H.e(q)+'" 추적 결과 — 총 '+events.length+'건</div>';
 
   /* 타임라인 */
@@ -18046,15 +18060,15 @@ async _lotSearch(){
     h+='<div class="card" style="padding:12px 16px;border-left:3px solid '+ev.color+';background:'+ev.bg+'">';
     /* 헤더 */
     h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">';
-    h+='<span style="font-size:14px">'+ev.icon+'</span>';
-    h+='<span style="font-size:13px;font-weight:700;color:'+ev.color+'">'+H.e(ev.title)+'</span>';
-    if(ev.date) h+='<span style="font-size:12px;color:var(--tm);margin-left:auto">'+H.e(ev.date)+'</span>';
-    if(ev.status==='pass') h+='<span class="badge bgrn" style="font-size:12px">합격</span>';
-    if(ev.status==='fail') h+='<span class="badge bred" style="font-size:12px">불합격</span>';
+    h+='<span style="font-size:15px">'+ev.icon+'</span>';
+    h+='<span style="font-size:14px;font-weight:700;color:'+ev.color+'">'+H.e(ev.title)+'</span>';
+    if(ev.date) h+='<span style="font-size:13px;color:var(--tm);margin-left:auto">'+H.e(ev.date)+'</span>';
+    if(ev.status==='pass') h+='<span class="badge bgrn" style="font-size:13px">합격</span>';
+    if(ev.status==='fail') h+='<span class="badge bred" style="font-size:13px">불합격</span>';
     h+='</div>';
     /* 내용 */
-    h+='<div style="font-size:12px;color:#374151;margin-bottom:4px">'+ev.desc+'</div>';
-    h+='<div style="font-size:12px;color:var(--tm)">'+ev.sub+'</div>';
+    h+='<div style="font-size:13px;color:#374151;margin-bottom:4px">'+ev.desc+'</div>';
+    h+='<div style="font-size:13px;color:var(--tm)">'+ev.sub+'</div>';
     h+='</div></div>';
   });
 
@@ -18075,7 +18089,7 @@ _inspStdDetail(row){
       <div class="ir"><div class="il">검사수준</div><div class="iv">${H.e(row.sample_level)}</div></div>
       <div class="ir"><div class="il">개정번호/일</div><div class="iv">Rev.${H.e(row.rev)} / ${row.updated}</div></div></div>
     </div>
-    <div style="font-size:13px;font-weight:700;margin-bottom:9px">📌 검사 항목 (${row.criteria.length}개)</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:9px">📌 검사 항목 (${row.criteria.length}개)</div>
     <div class="xl-result"><table><thead><tr><th>No</th><th>검사항목</th><th>측정방법</th><th>규격/기준</th><th>단위</th><th>USL</th><th>LSL</th><th>검사빈도</th></tr></thead>
     <tbody>${row.criteria.map(c=>`<tr><td style="text-align:center">${c.no}</td><td><strong>${H.e(c.item)}</strong></td><td>${H.e(c.method)}</td><td>${H.e(c.spec)}</td><td style="text-align:center">${H.e(c.unit)}</td><td style="text-align:center;color:var(--err)">${H.e(c.usl)}</td><td style="text-align:center;color:var(--acc)">${H.e(c.lsl)}</td><td style="text-align:center">${H.e(c.freq)}</td></tr>`).join('')}</tbody></table></div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button><button class="btn bpri" onclick="Toast.show('수정 기능 — 추가 개발 예정','info')">수정</button>`});
@@ -18094,7 +18108,7 @@ _buildStdRows(row){
       '<td><input class="fc" value="'+H.e(it.usl||'')+'"></td>'+
       '<td><input class="fc" value="'+H.e(it.lsl||'')+'"></td>'+
       '<td><input class="fc" placeholder="전수" value="'+H.e(it.freq||'')+'"></td>'+
-      '<td><button type="button" onclick="this.closest(\'tr\').remove()" style="color:var(--err);font-size:14px;cursor:pointer">✕</button></td>'+
+      '<td><button type="button" onclick="this.closest(\'tr\').remove()" style="color:var(--err);font-size:15px;cursor:pointer">✕</button></td>'+
     '</tr>';
   }).join('');
 },
@@ -18108,8 +18122,8 @@ _certDetail(row){
   Modal.open({title:`📜 검사 성적서 — ${row.cert_no}`,size:'mxl',
     body:`<div style="border:2px solid var(--pri);border-radius:var(--rl);overflow:hidden">
       <div style="background:var(--pri);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center">
-        <div><div style="font-size:18px;font-weight:800">검사 성적서 (COA)</div><div style="font-size:12px;opacity:.8">QMS 품질경영시스템</div></div>
-        <div style="text-align:right;font-size:13px"><div style="font-weight:700">${H.e(row.cert_no)}</div><div style="opacity:.8">${row.issued}</div></div>
+        <div><div style="font-size:18px;font-weight:800">검사 성적서 (COA)</div><div style="font-size:13px;opacity:.8">QMS 품질경영시스템</div></div>
+        <div style="text-align:right;font-size:14px"><div style="font-weight:700">${H.e(row.cert_no)}</div><div style="opacity:.8">${row.issued}</div></div>
       </div>
       <div style="padding:16px 20px">
         <div class="g2" style="margin-bottom:14px">
@@ -18121,10 +18135,10 @@ _certDetail(row){
           <div class="ir"><div class="il">검사자/승인</div><div class="iv">${H.e(row.inspector)} / ${H.e(row.approver)}</div></div></div>
         </div>
         <div class="xl-result"><table><thead><tr><th>검사항목</th><th>규격/기준</th><th>측정값</th><th>판정</th></tr></thead>
-        <tbody>${row.results.map(r=>`<tr class="${r.judge==='합격'?'row-ok':'row-dup'}"><td><strong>${H.e(r.item)}</strong></td><td>${H.e(r.spec)}</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.measured)}</td><td><span class="badge ${r.judge==='합격'?'bgrn':'bred'}">${H.e(r.judge)}</span></td></tr>`).join('')}</tbody></table></div>
+        <tbody>${row.results.map(r=>`<tr class="${r.judge==='합격'?'row-ok':'row-dup'}"><td><strong>${H.e(r.item)}</strong></td><td>${H.e(r.spec)}</td><td style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(r.measured)}</td><td><span class="badge ${r.judge==='합격'?'bgrn':'bred'}">${H.e(r.judge)}</span></td></tr>`).join('')}</tbody></table></div>
         <div style="margin-top:14px;padding:12px 16px;border-radius:var(--r);background:${row.final==='합격'?'#f0fdf4':'#fff1f2'};border:2px solid ${row.final==='합격'?'#86efac':'#fca5a5'};display:flex;align-items:center;justify-content:space-between">
           <div style="font-size:16px;font-weight:800;color:${row.final==='합격'?'var(--ok)':'var(--err)'}">최종 판정: ${row.final==='합격'?'✅ 합격':'❌ 불합격'}</div>
-          <div style="font-size:12px;color:var(--tm)">발행일: ${row.issued}</div>
+          <div style="font-size:13px;color:var(--tm)">발행일: ${row.issued}</div>
         </div>
       </div></div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button><button class="btn bout" onclick="window.print()">🖨️ 인쇄</button><button class="btn bpri" onclick="Toast.show('PDF 저장—백엔드 연동 후','info')">📥 PDF 저장</button>`});
@@ -18136,8 +18150,8 @@ _lotDetail(row){
     <div class="ir"><div class="il">공급업체</div><div class="iv">${H.e(row.vendor)}</div></div>
     <div class="ir"><div class="il">수량/잔여</div><div class="iv">${H.n(row.recv_qty)}EA / 잔여 ${H.n(row.remain_qty)}EA</div></div>
     <div class="ir"><div class="il">검사결과</div><div class="iv"><span class="badge ${row.insp_result==='합격'?'bgrn':'bred'}">${H.e(row.insp_result)}</span></div></div>
-    <div class="ir"><div class="il">Hold</div><div class="iv">${row.hold?`<span class="badge bred">Hold 중</span> <span style="font-size:12px;color:var(--tm)">${H.e(row.hold_reason||'')}</span>`:`<span class="badge bgrn">정상</span>`}</div></div>
-    ${row.used_in.length?`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;margin-bottom:9px">📦 사용처 (${row.used_in.length}건)</div><div class="xl-result"><table><thead><tr><th>LOT</th><th>품목</th><th>수량</th><th>처리일</th></tr></thead><tbody>${row.used_in.map(u=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(u.wip_lot)}</td><td>${H.e(u.item)}</td><td style="text-align:right">${H.n(u.qty)}EA</td><td>${u.date}</td></tr>`).join('')}</tbody></table></div></div>`:`<div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:var(--r);text-align:center;color:var(--tm)">사용 이력 없음</div>`}`,
+    <div class="ir"><div class="il">Hold</div><div class="iv">${row.hold?`<span class="badge bred">Hold 중</span> <span style="font-size:13px;color:var(--tm)">${H.e(row.hold_reason||'')}</span>`:`<span class="badge bgrn">정상</span>`}</div></div>
+    ${row.used_in.length?`<div style="margin-top:14px"><div style="font-size:14px;font-weight:700;margin-bottom:9px">📦 사용처 (${row.used_in.length}건)</div><div class="xl-result"><table><thead><tr><th>LOT</th><th>품목</th><th>수량</th><th>처리일</th></tr></thead><tbody>${row.used_in.map(u=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(u.wip_lot)}</td><td>${H.e(u.item)}</td><td style="text-align:right">${H.n(u.qty)}EA</td><td>${u.date}</td></tr>`).join('')}</tbody></table></div></div>`:`<div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:var(--r);text-align:center;color:var(--tm)">사용 이력 없음</div>`}`,
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button>${row.hold?`<button class="btn bok" onclick="Toast.show('Hold 해제(더미)','ok')">Hold 해제</button>`:''}`});
 },
 _reinspDetail(row){
@@ -18229,7 +18243,7 @@ _sqmEvalRefresh(){
     el:'#evalTbl',
     cols:[
       /* [v2.116/v2.119] 컬럼 너비 — 거래처명은 동적, 나머지는 표시값 글자수 기준 고정폭 */
-      {key:'eval_no',     label:'등록번호', w:'120px', render:v=>v?`<span style="font-family:monospace;font-size:12px;color:#3b82c4;font-weight:700">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+      {key:'eval_no',     label:'등록번호', w:'120px', render:v=>v?`<span style="font-family:monospace;font-size:13px;color:#3b82c4;font-weight:700">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
       {key:'vendor_name', label:'거래처명', req:true, w:vnWidth},
       {key:'period',      label:'평가기간', w:'90px'},
       {key:'quality',     label:'품질(40%)',w:'78px',align:'center',
@@ -18239,9 +18253,9 @@ _sqmEvalRefresh(){
       {key:'price',       label:'가격(20%)',w:'78px',align:'center'},
       {key:'response',    label:'대응(10%)',w:'78px',align:'center'},
       {key:'total',       label:'종합점수', w:'82px',align:'center',
-        render:v=>`<span style="font-weight:800;font-size:14px;color:${v>=90?'#059669':v>=70?'#d97706':'#dc2626'}">${v||'-'}</span>`},
+        render:v=>`<span style="font-weight:800;font-size:15px;color:${v>=90?'#059669':v>=70?'#d97706':'#dc2626'}">${v||'-'}</span>`},
       {key:'grade',       label:'등급',     w:'58px',align:'center',
-        render:v=>{const c={A:'bgrn',B:'bblu',C:'bamb',D:'bred'};return`<span class="badge ${c[v]||'bgry'}" style="font-size:12px;font-weight:800">${v||'-'}</span>`;}},
+        render:v=>{const c={A:'bgrn',B:'bblu',C:'bamb',D:'bred'};return`<span class="badge ${c[v]||'bgry'}" style="font-size:13px;font-weight:800">${v||'-'}</span>`;}},
       {key:'ppm',         label:'PPM',      w:'68px',align:'right',
         render:v=>`<span style="font-weight:700;color:${v>1000?'#dc2626':v>500?'#d97706':'#059669'}">${H.n(v)||'-'}</span>`},
       {key:'complaint',   label:'클레임',   w:'62px',align:'center',
@@ -18251,12 +18265,12 @@ _sqmEvalRefresh(){
       {key:'writer',      label:'작성자',   w:'70px'},
       {key:'audit_id',    label:'등록방식', w:'82px',align:'center',
         render:v=>v
-          ?`<span class="badge bblu" style="font-size:12px">🔗 심사연계</span>`
-          :`<span class="badge bgry" style="font-size:12px">📝 직접등록</span>`},
+          ?`<span class="badge bblu" style="font-size:13px">🔗 심사연계</span>`
+          :`<span class="badge bgry" style="font-size:13px">📝 직접등록</span>`},
       {key:'file_url',    label:'파일',     w:'64px',align:'center',
-        render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" class="btn bxs bblu" style="font-size:12px;padding:1px 7px;text-decoration:none">📎 보기</a>`:'<span style="color:var(--tl);font-size:12px">-</span>'},
+        render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" class="btn bxs bblu" style="font-size:13px;padding:1px 7px;text-decoration:none">📎 보기</a>`:'<span style="color:var(--tl);font-size:13px">-</span>'},
       {key:'_mail',       label:'메일',     w:'58px',align:'center',
-        render:(v,row)=>`<button class="btn bxs" style="font-size:12px;padding:1px 7px;background:#475569;color:#fff" onclick="event.stopPropagation();Pages._evalSendMail(${row.id})">📧 통보</button>`},
+        render:(v,row)=>`<button class="btn bxs" style="font-size:13px;padding:1px 7px;background:#475569;color:#fff" onclick="event.stopPropagation();Pages._evalSendMail(${row.id})">📧 통보</button>`},
     ],
     data:filtered,
     onRow:row=>Pages._sqmEvalDetail(row),
@@ -18270,7 +18284,7 @@ _sqmEvalRefresh(){
         Pages._sqmEvalRefresh();
       };
       Modal.confirm({title:'🗑️ 평가 삭제',
-        msg:`<div style="text-align:center"><div style="font-size:28px">⚠️</div><div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 평가를 삭제합니다.</div></div>`,
+        msg:`<div style="text-align:center"><div style="font-size:28px">⚠️</div><div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 평가를 삭제합니다.</div></div>`,
         danger:true,onOk:_doDelete});
     }
   });
@@ -18281,12 +18295,12 @@ _sqmEvalDetail(row){
   Modal.open({title:`⭐ 업체 평가 상세 — ${row.vendor_name}`,size:'mlg',
     body:`<div style="text-align:center;margin-bottom:18px">
       <div style="display:inline-block;background:${gc[row.grade]||'#475569'};color:#fff;border-radius:50%;width:68px;height:68px;line-height:68px;font-size:28px;font-weight:900">${row.grade}</div>
-      <div style="font-size:12px;margin-top:7px;color:var(--tm)">${gl[row.grade]||''}</div>
+      <div style="font-size:13px;margin-top:7px;color:var(--tm)">${gl[row.grade]||''}</div>
       <div style="font-size:22px;font-weight:800;color:${row.total>=90?'var(--ok)':row.total>=70?'var(--warn)':'var(--err)'}">${row.total}점</div>
     </div>
     <div class="g2" style="margin-bottom:14px">
       ${[['품질(40%)',row.quality,'var(--ok)'],['납기(30%)',row.delivery,'#3b82f6'],['가격(20%)',row.price,'#8b5cf6'],['대응(10%)',row.response,'#f59e0b']].map(([lbl,val,color])=>`
-      <div style="padding:12px;background:var(--bg);border-radius:var(--r)"><div style="font-size:12px;color:var(--tm);margin-bottom:5px">${lbl}</div>
+      <div style="padding:12px;background:var(--bg);border-radius:var(--r)"><div style="font-size:13px;color:var(--tm);margin-bottom:5px">${lbl}</div>
       <div style="background:#e5e7eb;border-radius:999px;height:8px;margin-bottom:4px"><div style="background:${color};width:${val}%;height:100%;border-radius:999px"></div></div>
       <div style="font-size:17px;font-weight:700;color:${color}">${val}점</div></div>`).join('')}
     </div>
@@ -18407,8 +18421,8 @@ _sqmEvalForm(row=null){
         <textarea class="fc" id="evNote" rows="2">${H.e(isEdit?row.note||'':'')}</textarea>
       </div>
       <div class="fgroup" style="grid-column:1/-1"><label class="fl">첨부파일</label>
-        <input class="fc" type="file" id="evFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:12px">
-        ${isEdit&&row.file_url?'<div style="margin-top:5px;font-size:12px"><a href="'+H.e(row.file_url)+'" target="_blank" style="color:#2563eb">📎 현재 파일 보기</a></div>':''}
+        <input class="fc" type="file" id="evFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:13px">
+        ${isEdit&&row.file_url?'<div style="margin-top:5px;font-size:13px"><a href="'+H.e(row.file_url)+'" target="_blank" style="color:#2563eb">📎 현재 파일 보기</a></div>':''}
       </div>
     </div>`,
   });
@@ -18574,10 +18588,10 @@ _auditRefresh(){
     },
     cols:[
       {key:'status',      label:'상태',     w:'80px', align:'center',
-        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='진행중'?'bblu':v==='보류'?'bred':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='완료'?'bgrn':v==='진행중'?'bblu':v==='보류'?'bred':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'vendor_name', label:'거래처명',  req:true, w:vnWidth},
       {key:'audit_type',  label:'심사유형',  w:'90px', align:'center',
-        render:v=>`<span class="badge ${v==='정기'?'bblu':v==='수시'?'bamb':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='정기'?'bblu':v==='수시'?'bamb':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'plan_date',   label:'계획일',   w:'90px', req:true},
       {key:'actual_date', label:'실시일',   w:'90px', render:v=>v||'-'},
       {key:'auditor',     label:'심사자',   w:'80px'},
@@ -18586,9 +18600,9 @@ _auditRefresh(){
       {key:'findings',    label:'지적사항', w:fdWidth},
       {key:'next_date',   label:'차기심사',  w:'90px', render:v=>v||'-'},
       {key:'file_url',    label:'파일',     w:'64px', align:'center',
-        render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" class="btn bxs bblu" style="font-size:12px;padding:1px 7px;text-decoration:none">📎 보기</a>`:'<span style="color:var(--tl);font-size:12px">-</span>'},
+        render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" class="btn bxs bblu" style="font-size:13px;padding:1px 7px;text-decoration:none">📎 보기</a>`:'<span style="color:var(--tl);font-size:13px">-</span>'},
       {key:'_mail',       label:'메일',     w:'58px', align:'center',
-        render:(v,row)=>`<button class="btn bxs" style="font-size:12px;padding:1px 7px;background:#475569;color:#fff" onclick="event.stopPropagation();Pages._auditSendMail(${row.id})">📧 통보</button>`},
+        render:(v,row)=>`<button class="btn bxs" style="font-size:13px;padding:1px 7px;background:#475569;color:#fff" onclick="event.stopPropagation();Pages._auditSendMail(${row.id})">📧 통보</button>`},
     ],
     data:filtered,
     onRow:row=>Pages._sqmAuditDetail(row),
@@ -18602,7 +18616,7 @@ _auditRefresh(){
         Pages._auditRefresh();
       };
       Modal.confirm({title:'🗑️ 심사 삭제',
-        msg:`<div style="text-align:center"><div style="font-size:28px">⚠️</div><div style="font-size:14px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 심사를 삭제합니다.</div></div>`,
+        msg:`<div style="text-align:center"><div style="font-size:28px">⚠️</div><div style="font-size:15px;font-weight:700;margin:6px 0">선택한 <b style="color:#dc2626">${ids.length}건</b>의 심사를 삭제합니다.</div></div>`,
         danger:true,onOk:_doDelete});
     }
   });
@@ -18618,22 +18632,22 @@ _auditKanban(){
   cols.forEach(st=>{
     const items=(DB.vendor_audits||[]).filter(a=>a.status===st);
     h+=`<div style="background:var(--bg2);border-radius:8px;padding:0;border-top:3px solid ${CC[st]}">`;
-    h+=`<div style="padding:10px 14px;font-size:13px;font-weight:700;color:${CC[st]}">${st} <span style="background:${CC[st]};color:#fff;border-radius:20px;padding:1px 8px;font-size:12px">${items.length}</span></div>`;
+    h+=`<div style="padding:10px 14px;font-size:14px;font-weight:700;color:${CC[st]}">${st} <span style="background:${CC[st]};color:#fff;border-radius:20px;padding:1px 8px;font-size:13px">${items.length}</span></div>`;
     h+='<div style="padding:4px 8px 8px">';
     items.forEach(a=>{
       h+=`<div class="card" style="padding:10px 12px;margin-bottom:8px;cursor:pointer;border-left:3px solid ${CC[st]}"
         onclick="Pages._sqmAuditDetail(${JSON.stringify(a).replace(/</g,'\u003c').replace(/"/g,'&quot;')})">`;
-      h+=`<div style="font-size:12px;font-weight:700;margin-bottom:4px">${H.e(a.vendor_name||'-')}</div>`;
-      h+=`<div style="font-size:12px;color:var(--tm)">${H.e(a.audit_type||'-')} | ${H.e(a.plan_date||'-')}</div>`;
-      if(a.score!=null) h+=`<div style="font-size:12px;margin-top:3px">점수: <b>${a.score}</b></div>`;
+      h+=`<div style="font-size:13px;font-weight:700;margin-bottom:4px">${H.e(a.vendor_name||'-')}</div>`;
+      h+=`<div style="font-size:13px;color:var(--tm)">${H.e(a.audit_type||'-')} | ${H.e(a.plan_date||'-')}</div>`;
+      if(a.score!=null) h+=`<div style="font-size:13px;margin-top:3px">점수: <b>${a.score}</b></div>`;
       h+=`<div style="display:flex;gap:4px;margin-top:6px">
-        <button style="font-size:12px;padding:2px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:4px;cursor:pointer"
+        <button style="font-size:13px;padding:2px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:4px;cursor:pointer"
           onclick="event.stopPropagation();Pages._sqmAuditForm(${JSON.stringify(a).replace(/</g,'\u003c').replace(/"/g,'&quot;')})">✏️</button>
-        <button style="font-size:12px;padding:2px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:4px;cursor:pointer"
+        <button style="font-size:13px;padding:2px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:4px;cursor:pointer"
           onclick="event.stopPropagation();Pages._auditStatusChange(${a.id})">→ 다음단계</button>
       </div></div>`;
     });
-    if(!items.length) h+='<div style="text-align:center;padding:20px;font-size:12px;color:var(--tl)">없음</div>';
+    if(!items.length) h+='<div style="text-align:center;padding:20px;font-size:13px;color:var(--tl)">없음</div>';
     h+='</div></div>';
   });
   h+='</div>';
@@ -18747,7 +18761,7 @@ _sqmAuditPickForEval(){
     const d=a.actual_date||a.plan_date||'-';
     return `<tr style="cursor:pointer" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background=''"
       onclick="Modal.close();Pages._sqmAuditToEval(${a.id})">
-      <td style="padding:9px 12px;font-family:monospace;font-size:12px;color:#3b82c4;font-weight:700">${H.e(a.vendor_name||'-')}</td>
+      <td style="padding:9px 12px;font-family:monospace;font-size:13px;color:#3b82c4;font-weight:700">${H.e(a.vendor_name||'-')}</td>
       <td style="padding:9px 12px">${H.e(a.audit_type||'-')}</td>
       <td style="padding:9px 12px;text-align:center">${H.e(d)}</td>
       <td style="padding:9px 12px;text-align:center;font-weight:700;color:${(a.score||0)>=80?'var(--ok)':(a.score||0)>=60?'#d97706':'var(--err)'}">
@@ -18756,11 +18770,11 @@ _sqmAuditPickForEval(){
     </tr>`;
   }).join('');
   Modal.open({title:'⭐ 업체평가 등록 — 심사 결과 선택',size:'mlg',
-    body:`<div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding:8px 12px;background:var(--bg2);border-radius:8px">
+    body:`<div style="font-size:14px;color:var(--muted);margin-bottom:12px;padding:8px 12px;background:var(--bg2);border-radius:8px">
         📋 완료된 심사를 선택하면 거래처·심사점수가 자동으로 채워집니다.
       </div>
       ${rows.length
-        ?`<table style="width:100%;border-collapse:collapse;font-size:13px">
+        ?`<table style="width:100%;border-collapse:collapse;font-size:14px">
           <thead><tr style="background:var(--bg2)">
             <th style="padding:9px 12px;text-align:left;font-weight:700;color:var(--muted)">거래처</th>
             <th style="padding:9px 12px;text-align:left;font-weight:700;color:var(--muted)">심사유형</th>
@@ -18771,7 +18785,7 @@ _sqmAuditPickForEval(){
         :`<div style="text-align:center;padding:40px;color:var(--muted)">
           <div style="font-size:32px;margin-bottom:8px">📋</div>
           <div>완료된 심사가 없습니다.</div>
-          <div style="font-size:12px;margin-top:4px">심사계획 → 실사 완료 후 평가를 등록하거나, 아래 버튼으로 직접 등록하세요.</div>
+          <div style="font-size:13px;margin-top:4px">심사계획 → 실사 완료 후 평가를 등록하거나, 아래 버튼으로 직접 등록하세요.</div>
         </div>`}`,
     foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
       <button class="btn bout" onclick="Modal.close();Pages._sqmEvalForm()">📝 심사 연계 없이 직접 등록</button>`,
@@ -18840,8 +18854,8 @@ _sqmAuditForm(row=null){
       <div class="fgroup" style="grid-column:1/-1"><label class="fl">시정조치 요청</label>
         <textarea class="fc" id="auCorrective" rows="2">${H.e(isEdit?row.corrective_req||'':'')}</textarea></div>
       <div class="fgroup" style="grid-column:1/-1"><label class="fl">첨부파일</label>
-        <input class="fc" type="file" id="auFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:12px">
-        ${isEdit&&row.file_url?'<div style="margin-top:5px;font-size:12px"><a href="'+H.e(row.file_url)+'" target="_blank" style="color:#2563eb">📎 현재 파일 보기</a></div>':''}
+        <input class="fc" type="file" id="auFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:13px">
+        ${isEdit&&row.file_url?'<div style="margin-top:5px;font-size:13px"><a href="'+H.e(row.file_url)+'" target="_blank" style="color:#2563eb">📎 현재 파일 보기</a></div>':''}
       </div>
     </div>`,
   });
@@ -19058,7 +19072,7 @@ async sqm_dash(){
       <div class="sd-card"><div class="sd-icon" style="background:#fee2e2;color:#dc2626">⚠️</div>
         <div><div class="sd-val">${cnt.D||0}</div><div class="sd-lbl">부적격 업체</div></div></div>
       <div class="sd-card" style="cursor:pointer" onclick="Nav.go('sqm_audit')">
-        <span style="position:absolute;top:6px;right:8px;font-size:12px;color:#2563eb;font-weight:700">↗</span>
+        <span style="position:absolute;top:6px;right:8px;font-size:13px;color:#2563eb;font-weight:700">↗</span>
         <div class="sd-icon" style="background:#eff6ff;color:#2563eb">📅</div>
         <div><div class="sd-val">${auPlan+auIng}</div><div class="sd-lbl">진행중 심사</div></div></div>
     </div>
@@ -19072,7 +19086,7 @@ async sqm_dash(){
             const n=cnt[g]||0;
             const pct=ev.length>0?Math.round(n/ev.length*100):0;
             return`<div style="margin-bottom:10px">
-              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
                 <span style="font-weight:700;color:${GC[g]}">${g}등급 — ${GL[g]}</span>
                 <span style="color:var(--tm)">${n}개 (${pct}%)</span>
               </div>
@@ -19090,7 +19104,7 @@ async sqm_dash(){
             const CC2={계획:'#2563eb',진행중:'#d97706',완료:'#059669',보류:'#dc2626'};
             const pct=au.length>0?Math.round(n/au.length*100):0;
             return`<div style="margin-bottom:10px">
-              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
                 <span style="font-weight:700;color:${CC2[st]}">${st}</span>
                 <span style="color:var(--tm)">${n}건 (${pct}%)</span>
               </div>
@@ -19107,7 +19121,7 @@ async sqm_dash(){
       <div class="ch"><div class="ct">📋 업체별 최근 평가</div>
         <button class="btn bout bsm" onclick="Nav.go('sqm_eval')">전체보기 ↗</button>
       </div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
         <thead><tr style="background:var(--bg2)">
           <th style="padding:8px;text-align:left;font-weight:700">거래처</th>
           <th style="padding:8px;text-align:center;font-weight:700">등급</th>
@@ -19119,7 +19133,7 @@ async sqm_dash(){
         <tbody>${ev.slice(0,10).map((e,i)=>`
           <tr style="border-bottom:1px solid var(--bd);background:${i%2===0?'#fff':'var(--bg2)'}">
             <td style="padding:7px 8px;font-weight:600">${H.e(e.vendor_name||'-')}</td>
-            <td style="padding:7px 8px;text-align:center"><span class="badge ${e.grade==='A'?'bgrn':e.grade==='B'?'bblu':e.grade==='C'?'bamb':'bred'}" style="font-size:12px">${e.grade||'-'}</span></td>
+            <td style="padding:7px 8px;text-align:center"><span class="badge ${e.grade==='A'?'bgrn':e.grade==='B'?'bblu':e.grade==='C'?'bamb':'bred'}" style="font-size:13px">${e.grade||'-'}</span></td>
             <td style="padding:7px 8px;text-align:center;font-weight:700;color:${(e.total||0)>=90?'#059669':(e.total||0)>=70?'#d97706':'#dc2626'}">${e.total||'-'}</td>
             <td style="padding:7px 8px;text-align:center">${H.n(e.ppm)||'0'}</td>
             <td style="padding:7px 8px;text-align:center;${(e.complaint||0)>0?'color:#dc2626;font-weight:700':''}">${e.complaint||'0'}</td>
@@ -19171,14 +19185,14 @@ async sqm_plan(){
 
     <!-- 예정 심사 알림 -->
     ${upcoming.length?`<div class="card" style="margin-bottom:14px;border:1.5px solid #fde68a;background:#fefce8;padding:14px 18px">
-      <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:10px">📅 예정된 심사 (${upcoming.length}건)</div>
+      <div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:10px">📅 예정된 심사 (${upcoming.length}건)</div>
       ${upcoming.map(a=>{
         const dDay=Math.ceil((new Date(a.plan_date)-new Date())/(1000*60*60*24));
-        return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:12px">
+        return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px">
           <span class="badge ${dDay<=3?'bred':dDay<=7?'bamb':'bblu'}" style="min-width:50px;text-align:center">D-${dDay}</span>
           <span style="font-weight:600">${H.e(a.vendor_name)}</span>
           <span style="color:var(--tm)">${H.e(a.audit_type)} | ${H.e(a.plan_date)}</span>
-          <button style="margin-left:auto;font-size:12px;padding:2px 8px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer"
+          <button style="margin-left:auto;font-size:13px;padding:2px 8px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer"
             onclick="Pages._auditSendMail(${a.id})">📧 통보</button>
         </div>`;
       }).join('')}
@@ -19211,17 +19225,17 @@ _sqmPlanRefresh(){
     cols.forEach(stKey=>{
       const items=au.filter(a=>a.status===stKey);
       h+=`<div style="background:var(--bg2);border-radius:8px;border-top:3px solid ${CC[stKey]}">`;
-      h+=`<div style="padding:10px 14px;font-size:13px;font-weight:700;color:${CC[stKey]}">${stKey} <span style="background:${CC[stKey]};color:#fff;border-radius:20px;padding:1px 8px;font-size:12px">${items.length}</span></div>`;
+      h+=`<div style="padding:10px 14px;font-size:14px;font-weight:700;color:${CC[stKey]}">${stKey} <span style="background:${CC[stKey]};color:#fff;border-radius:20px;padding:1px 8px;font-size:13px">${items.length}</span></div>`;
       h+='<div style="padding:4px 8px 8px">';
       items.forEach(a=>{
         h+=`<div class="card" style="padding:10px 12px;margin-bottom:8px;cursor:pointer"
           onclick="Pages._sqmAuditDetail(${JSON.stringify(a).replace(/</g,'\\u003c').replace(/"/g,'&quot;')})">
-          <div style="font-size:12px;font-weight:700">${H.e(a.vendor_name||'-')}</div>
-          <div style="font-size:12px;color:var(--tm);margin-top:3px">${H.e(a.audit_type||'-')} | ${H.e(a.plan_date||'-')}</div>
-          ${a.score!=null?`<div style="font-size:12px;margin-top:3px">점수: <b>${a.score}</b></div>`:''}
+          <div style="font-size:13px;font-weight:700">${H.e(a.vendor_name||'-')}</div>
+          <div style="font-size:13px;color:var(--tm);margin-top:3px">${H.e(a.audit_type||'-')} | ${H.e(a.plan_date||'-')}</div>
+          ${a.score!=null?`<div style="font-size:13px;margin-top:3px">점수: <b>${a.score}</b></div>`:''}
         </div>`;
       });
-      if(!items.length) h+='<div style="text-align:center;padding:16px;font-size:12px;color:var(--tl)">없음</div>';
+      if(!items.length) h+='<div style="text-align:center;padding:16px;font-size:13px;color:var(--tl)">없음</div>';
       h+='</div></div>';
     });
     h+='</div>';
@@ -19314,14 +19328,14 @@ _delivRefresh(){
     cols:[
       {key:'insp_date',   label:'검사일',   w:'90px', req:true},
       {key:'type',        label:'검사구분', w:'80px', align:'center',
-        render:v=>`<span class="badge bblu" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge bblu" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'vendor',      label:'거래처명', w:vnWidth},
       {key:'item_code',   label:'품목코드', w:'100px'},
       {key:'item_name',   label:'품목명',   w:'130px'},
       {key:'lot_no',      label:'LOT번호',  w:'120px'},
       {key:'qty',         label:'수량',     w:'70px', align:'right'},
       {key:'result',      label:'판정',     w:'80px',
-        render:v=>`<span class="badge ${v==='합격'?'bgrn':'bred'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='합격'?'bgrn':'bred'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'inspector',   label:'검사원',   w:'72px'},
       {key:'cert_no',     label:'성적서',   w:'110px'},
     ],
@@ -19346,12 +19360,12 @@ _delivRefresh(){
           </div>
         </div>
         ${vendorNc.length?`<div class="card" style="padding:14px">
-          <div style="font-size:13px;font-weight:700;color:#dc2626;margin-bottom:10px">⚠️ 관련 부적합 (${vendorNc.length}건)</div>
-          ${vendorNc.map(n=>`<div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--bd)">
-            <span class="badge bred" style="font-size:12px;margin-right:6px">${H.e(n.type||'-')}</span>
+          <div style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:10px">⚠️ 관련 부적합 (${vendorNc.length}건)</div>
+          ${vendorNc.map(n=>`<div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--bd)">
+            <span class="badge bred" style="font-size:13px;margin-right:6px">${H.e(n.type||'-')}</span>
             ${H.e(n.no||'-')} — ${H.e(n.desc||'-')} (${H.e(n.status||'-')})
           </div>`).join('')}
-        </div>`:'<div style="font-size:12px;color:var(--tm);padding:10px">관련 부적합 없음</div>'}`,
+        </div>`:'<div style="font-size:13px;color:var(--tm);padding:10px">관련 부적합 없음</div>'}`,
       });
     }
   });
@@ -19375,7 +19389,7 @@ async spc_items(){
       el:'#spcItemTbl',
       cols:[
         {key:'item_code', label:'품목코드', w:'90px',
-          render:v=>v?`<span style="font-family:monospace;font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+          render:v=>v?`<span style="font-family:monospace;font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
         {key:'char_title',label:'측정 제목',  w:'120px',  /* [v2.208] 측정 제목 */
           render:v=>v?`<span style="font-weight:700;color:var(--pri)">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
         {key:'item_name', label:'품목명', w:'*',
@@ -19383,19 +19397,19 @@ async spc_items(){
         {key:'process',   label:'공정',   w:'90px'},
         {key:'char_name', label:'관리특성', w:'90px'},
         {key:'spec_upper',label:'USL', w:'66px', align:'right',
-          render:v=>`<span style="font-family:monospace;color:#dc2626;font-size:12px">${v??'-'}</span>`},
+          render:v=>`<span style="font-family:monospace;color:#dc2626;font-size:13px">${v??'-'}</span>`},
         {key:'spec_lower',label:'LSL', w:'66px', align:'right',
-          render:v=>`<span style="font-family:monospace;color:#2563eb;font-size:12px">${v??'-'}</span>`},
+          render:v=>`<span style="font-family:monospace;color:#2563eb;font-size:13px">${v??'-'}</span>`},
         {key:'target',    label:'Target', w:'60px', align:'right',
-          render:v=>v!=null?`<span style="font-family:monospace;font-size:12px">${v}</span>`:'<span style="color:var(--tl)">-</span>'},
+          render:v=>v!=null?`<span style="font-family:monospace;font-size:13px">${v}</span>`:'<span style="color:var(--tl)">-</span>'},
         {key:'subgroup_size',label:'n', w:'36px', align:'center'},
         {key:'unit',      label:'단위', w:'44px', align:'center'},
         /* [v2.161] 등록일 컬럼 추가 */
         {key:'created_at',label:'등록일', w:'88px', align:'center',
-          render:v=>v?`<span style="font-size:12px;color:var(--muted)">${(v||'').slice(0,10)}</span>`:'<span style="color:var(--tl)">-</span>'},
+          render:v=>v?`<span style="font-size:13px;color:var(--muted)">${(v||'').slice(0,10)}</span>`:'<span style="color:var(--tl)">-</span>'},
         /* [v2.161] 작성자 컬럼 추가 */
         {key:'created_by',label:'작성자', w:'72px', align:'center',
-          render:v=>v?`<span style="font-size:12px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
+          render:v=>v?`<span style="font-size:13px">${H.e(v)}</span>`:'<span style="color:var(--tl)">-</span>'},
         {key:'id', label:'관리도', w:'56px', align:'center',
           render:v=>`<button class="btn bxs bblu bsm" title="관리도로 이동"
             onclick="event.stopPropagation();Nav.go('spc_chart');
@@ -19489,31 +19503,31 @@ async spc_items(){
     border-radius:10px;padding:16px 20px;margin-bottom:12px">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end">
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">등록일(시작)</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">등록일(시작)</label>
         <input type="date" class="fc" id="spiFrom" oninput="applyFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">등록일(종료)</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">등록일(종료)</label>
         <input type="date" class="fc" id="spiTo" oninput="applyFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">작성자</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">작성자</label>
         <input class="fc" id="spiAuthor" placeholder="이름 검색" oninput="applyFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목코드</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목코드</label>
         <input class="fc" id="spiSCode" placeholder="코드 검색" oninput="applyFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목명</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">품목명</label>
         <input class="fc" id="spiSName" placeholder="품목명 검색" oninput="applyFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">공정</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">공정</label>
         <input class="fc" id="spiSProc" placeholder="공정 검색" oninput="applyFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">관리특성</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">관리특성</label>
         <input class="fc" id="spiSChar" placeholder="특성 검색" oninput="applyFilter()">
       </div>
       <div style="align-self:end;display:flex;gap:6px">
@@ -19775,7 +19789,7 @@ async _spcChartRender(itemId){
       return `<line x1="${pad}" y1="${yy}" x2="${cW-pad}" y2="${yy}" stroke="${col}" stroke-width="1.5" ${dash?'stroke-dasharray="4"':''}/>`
         +`<text x="${cW-pad+4}" y="${+yy+4}" font-size="9" fill="${col}">${txt}=${y.toFixed(4)}</text>`;
     };
-    return `<div class="card" style="padding:14px 18px"><div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text)">${label}</div>
+    return `<div class="card" style="padding:14px 18px"><div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--text)">${label}</div>
     <svg width="100%" viewBox="0 0 ${cW} ${cH}" style="overflow:visible">
       ${hline(ucl,'#ef4444',true,'UCL')}
       ${hline(cl,'#2563eb',false,'CL')}
@@ -19804,23 +19818,23 @@ async _spcChartRender(itemId){
   </div>
   <div class="card" style="margin-top:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div style="font-size:13px;font-weight:700;color:var(--text)">📋 측정 데이터 목록</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text)">📋 측정 데이터 목록</div>
       <button class="btn bpri bsm" onclick="Pages._spcDataForm(${itemId})">+ 데이터 추가</button>
     </div>
-    <div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:13px">
+    <div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:14px">
       <thead><tr><th style="width:88px">측정일</th><th>측정값 (${item.unit||''})</th>
         <th style="width:60px">평균</th><th style="width:60px">범위</th>
         <th style="width:50px">X판정</th><th style="width:50px">R판정</th>
         <th style="width:60px">메모</th><th style="width:48px">삭제</th></tr></thead>
       <tbody>${groups.map((g,i)=>`<tr>
         <td>${g.date}</td>
-        <td style="font-family:monospace;font-size:12px">${g.vals.join(' / ')}</td>
+        <td style="font-family:monospace;font-size:13px">${g.vals.join(' / ')}</td>
         <td style="text-align:center;font-weight:700;color:${xPass(means[i])?'#16a34a':'#dc2626'}">${means[i].toFixed(4)}</td>
         <td style="text-align:ce(vals2[i]??0).toFixed(4)}</td>
-        <td style="text-align:center"><span class="badge ${xPass(means[i])?'bgrn':'bred'}" style="font-size:12px">${xPass(means[i])?'정상':'이탈'}</span></td>
-        <td style="text-align:center"><span class="badge ${rPass(vals2[i]??0)?'bgrn':'bred'}" style="font-size:12px">${rPass(vals2[i]??0)?'정상':'이탈'}</span></td>
-        <td style="color:var(--muted);font-size:12px">${H.e(g.memo)}</td>
-        <td style="text-align:center"><button class="btn bxs berr" style="font-size:12px"
+        <td style="text-align:center"><span class="badge ${xPass(means[i])?'bgrn':'bred'}" style="font-size:13px">${xPass(means[i])?'정상':'이탈'}</span></td>
+        <td style="text-align:center"><span class="badge ${rPass(vals2[i]??0)?'bgrn':'bred'}" style="font-size:13px">${rPass(vals2[i]??0)?'정상':'이탈'}</span></td>
+        <td style="color:var(--muted);font-size:13px">${H.e(g.memo)}</td>
+        <td style="text-align:center"><button class="btn bxs berr" style="font-size:13px"
           onclick="Pages._spcSubgroupDel(${g.id},${itemId})">✕</button></td>
       </tr>`).join('')}
       </tbody>
@@ -19976,33 +19990,33 @@ async _spcCpkRender(itemId){
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
     <div class="card">
-      <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text)">📊 히스토그램</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text)">📊 히스토그램</div>
       <div style="display:flex;align-items:flex-end;gap:2px;height:120px;padding:0 4px">
         ${hist.map((h,i)=>{
           const binVal=lsl+step*(i+0.5);
           const inSpec=binVal>=lsl&&binVal<=usl;
           return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
             <div style="width:100%;background:${inSpec?'#3b82c6':'#f87171'};height:${Math.round(h/maxH*100)}px;border-radius:2px 2px 0 0;min-height:${h>0?2:0}px"></div>
-            <div style="font-size:12px;color:var(--muted);transform:rotate(-30deg);white-space:nowrap">${binVal.toFixed(2)}</div>
+            <div style="font-size:13px;color:var(--muted);transform:rotate(-30deg);white-space:nowrap">${binVal.toFixed(2)}</div>
           </div>`;
         }).join('')}
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;padding:6px 4px;background:var(--bg2);border-radius:6px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px;padding:6px 4px;background:var(--bg2);border-radius:6px">
         <span style="color:#dc2626;font-weight:700">LSL: ${lsl}</span>
         ${tgt!=null?`<span style="color:#2563eb;font-weight:700">T: ${tgt}</span>`:''}
         <span style="color:#dc2626;font-weight:700">USL: ${usl}</span>
       </div>
-      <div style="margin-top:8px;font-size:12px;color:${outOfSpec?'#dc2626':'#16a34a'}">
+      <div style="margin-top:8px;font-size:13px;color:${outOfSpec?'#dc2626':'#16a34a'}">
         규격 이탈: ${outOfSpec}/${n2}개 (${(outOfSpec/n2*100).toFixed(1)}%)
       </div>
     </div>
     <div class="card">
-      <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)">📋 공정능력 판정 기준</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text)">📋 공정능력 판정 기준</div>
       <div style="padding:14px;background:${col}15;border:2px solid ${col}44;border-radius:8px;text-align:center;margin-bottom:12px">
         <div style="font-size:24px;font-weight:900;color:${col}">${gLbl[grade]}</div>
-        <div style="font-size:13px;color:${col};margin-top:4px">Cpk = ${cpk.toFixed(3)}</div>
+        <div style="font-size:14px;color:${col};margin-top:4px">Cpk = ${cpk.toFixed(3)}</div>
       </div>
-      <table style="width:100%;font-size:12px;border-collapse:collapse">
+      <table style="width:100%;font-size:13px;border-collapse:collapse">
         ${[['1.67 이상','A','우수','#16a34a'],['1.33 ~ 1.67','B','양호','#2563eb'],['1.00 ~ 1.33','C','보통','#d97706'],['1.00 미만','D','개선 필수','#dc2626']]
           .map(([r,g,l,c])=>`<tr style="border-bottom:1px solid var(--brd);background:${g===grade?c+'15':''}">
             <td style="padding:6px 10px">${r}</td>
@@ -20011,7 +20025,7 @@ async _spcCpkRender(itemId){
           </tr>`).join('')}
       </table>
       <!-- [v2.206] 계산 공식 상세 표시 -->
-      <div style="margin-top:12px;padding:10px 12px;background:var(--bg2);border-radius:8px;font-size:12px;line-height:1.9;color:var(--muted)">
+      <div style="margin-top:12px;padding:10px 12px;background:var(--bg2);border-radius:8px;font-size:13px;line-height:1.9;color:var(--muted)">
         <div style="font-weight:700;color:var(--text);margin-bottom:4px">📐 계산 공식</div>
         <div>μ (평균) = <b>${mean.toFixed(4)}</b> ${item.unit||''}</div>
         <div>${stdMethod}</div>
@@ -20093,23 +20107,23 @@ _spcParetoRender(inspData, filters){
   <div id="paretoFilterPanel" style="background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:14px 18px;margin-bottom:12px">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end">
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사일(시작)</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사일(시작)</label>
         <input type="date" class="fc" id="pFrom" value="${from}" onchange="Pages._spcParetoFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사일(종료)</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사일(종료)</label>
         <input type="date" class="fc" id="pTo" value="${to}" onchange="Pages._spcParetoFilter()">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사 유형</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">검사 유형</label>
         <select class="fc" id="pType" onchange="Pages._spcParetoFilter()">${typeOpts}</select>
       </div>
       <div>
-        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">공급사</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">공급사</label>
         <select class="fc" id="pVendor" onchange="Pages._spcParetoFilter()" ${isNc?'disabled style="opacity:0.4"':''}>${vendorOpts}</select>
       </div>
       <div>
-        <label id="pDefectLabel" style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">${isNc?'불량내용 키워드':'불량유형 키워드'}</label>
+        <label id="pDefectLabel" style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">${isNc?'불량내용 키워드':'불량유형 키워드'}</label>
         <input class="fc" id="pDefect" value="${H.e(defect)}" placeholder="예) 치수, 외관..."
           oninput="Pages._spcParetoFilter()">
       </div>
@@ -20213,10 +20227,10 @@ _spcParetoChartRender(inspData, filters){
   /* 안내 박스 갱신 */
   if(noticeEl){
     noticeEl.innerHTML=isNc
-      ?`<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 14px;font-size:12px;color:#856404;margin-bottom:8px">
+      ?`<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 14px;font-size:13px;color:#856404;margin-bottom:8px">
           ⚠️ 부적합관리 모드: <b>품질관리 → 부적합관리</b>의 발생 내용(desc) 기준으로 집계됩니다.
         </div>`
-      :`<div style="background:#e8f4fd;border:1px solid #b3d9f7;border-radius:6px;padding:8px 14px;font-size:12px;color:#1565c0;margin-bottom:8px">
+      :`<div style="background:#e8f4fd;border:1px solid #b3d9f7;border-radius:6px;padding:8px 14px;font-size:13px;color:#1565c0;margin-bottom:8px">
           💡 불량유형은 <b>검사 비고란(note)</b> 기준으로 집계됩니다.
         </div>`;
   }
@@ -20233,26 +20247,26 @@ _spcParetoChartRender(inspData, filters){
     <div class="sd-card"><div class="sd-icon" style="background:#fee2e2;color:#dc2626">⚠️</div>
       <div><div class="sd-val">${total}</div><div class="sd-lbl">${isNc?'총 부적합건수':'총 불량수'}</div></div></div>
     <div class="sd-card"><div class="sd-icon" style="background:#fef3c7;color:#d97706">🏆</div>
-      <div><div class="sd-val" style="font-size:13px;font-weight:700">${rows[0]?.cat||'-'}</div><div class="sd-lbl">1위</div></div></div>
+      <div><div class="sd-val" style="font-size:14px;font-weight:700">${rows[0]?.cat||'-'}</div><div class="sd-lbl">1위</div></div></div>
     <div class="sd-card"><div class="sd-icon" style="background:#e0f2fe;color:#0891b2">📉</div>
       <div><div class="sd-val">${Math.round((rows[0]?.cnt||0)/total*100)}%</div><div class="sd-lbl">1위 점유율</div></div></div>
     <div class="sd-card"><div class="sd-icon" style="background:#f0fdf4;color:#16a34a">📋</div>
       <div><div class="sd-val">${isNc?(window._spcNcData||DB.nc||[]).length:inspData.filter(r=>(r.fail_qty||0)>0).length}</div><div class="sd-lbl">대상 건수</div></div></div>
   </div>
   <div class="card">
-    <div style="font-size:13px;font-weight:700;margin-bottom:16px;color:var(--text)">📊 파레토 차트</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:16px;color:var(--text)">📊 파레토 차트</div>
     <div style="display:flex;align-items:flex-end;gap:3px;height:160px;padding:0 8px;margin-bottom:4px">
       ${rows.map((d,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center">
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px">${d.cnt}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">${d.cnt}</div>
         <div style="width:88%;background:${i<3?'#3b82c6':'#94a3b8'};height:${Math.round(d.cnt/maxN*130)}px;border-radius:3px 3px 0 0;min-height:2px"></div>
         ${d.pct<=80?'<div style="width:88%;height:3px;background:#ef4444;margin-top:1px"></div>':''}
       </div>`).join('')}
     </div>
     <div style="display:flex;padding:0 8px;border-top:1px solid var(--brd)">
-      ${rows.map(d=>`<div style="flex:1;text-align:center;font-size:12px;color:var(--muted);padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${H.e(d.cat)}">${H.e(d.cat)}</div>`).join('')}
+      ${rows.map(d=>`<div style="flex:1;text-align:center;font-size:13px;color:var(--muted);padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${H.e(d.cat)}">${H.e(d.cat)}</div>`).join('')}
     </div>
     <div style="margin-top:14px">
-      ${rows.map(d=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:13px">
+      ${rows.map(d=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:14px">
         <div style="width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">${H.e(d.cat)}</div>
         <div style="flex:1;background:#e5e7eb;border-radius:999px;height:10px">
           <div style="background:${d.pct<=80?'#ef4444':'#94a3b8'};width:${Math.round(d.cnt/maxN*100)}%;height:100%;border-radius:999px"></div>
@@ -20262,7 +20276,7 @@ _spcParetoChartRender(inspData, filters){
         <div style="width:56px;text-align:right;font-weight:700;color:${d.pct<=80?'#ef4444':'#94a3b8'}">누적${d.pct}%</div>
       </div>`).join('')}
     </div>
-    <div style="margin-top:12px;padding:10px 14px;background:#eff6ff;border-radius:8px;font-size:12px;color:#1d4ed8">
+    <div style="margin-top:12px;padding:10px 14px;background:#eff6ff;border-radius:8px;font-size:13px;color:#1d4ed8">
       💡 상위 ${rows.filter(d=>d.pct<=80).length}개 유형이 전체의 ${rows.filter(d=>d.pct<=80).slice(-1)[0]?.pct||100}%를 차지합니다.
       ${isNc?'&nbsp; <a style="color:#7c3aed;cursor:pointer;text-decoration:underline" onclick="Nav.go(\'nc\')">→ 부적합관리 바로가기</a>':''}
     </div>
@@ -20286,7 +20300,7 @@ _spcItemForm(row=null){
       <!-- [v2.156] 품목코드: 실시간 필터링 datalist(30개) + SearchPop 버튼 -->
       <datalist id="spiCodeList"></datalist>
       <div class="fgroup">
-        <label class="fl">품목코드 <span style="font-size:12px;color:var(--muted)">(없으면 품목명 직접 입력)</span></label>
+        <label class="fl">품목코드 <span style="font-size:13px;color:var(--muted)">(없으면 품목명 직접 입력)</span></label>
         <div style="display:flex;gap:6px">
           <input class="fc" id="spiCode" value="${g('item_code')}" placeholder="코드 입력 또는 검색..."
             list="spiCodeList" autocomplete="off"
@@ -20295,16 +20309,16 @@ _spcItemForm(row=null){
             title="전체 품목에서 검색"
             onclick="Pages._spcSearchItem()">🔍 검색</button>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:4px">🔍 코드 입력 시 자동완성 · 검색 버튼으로 전체 품목 조회 가능</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px">🔍 코드 입력 시 자동완성 · 검색 버튼으로 전체 품목 조회 가능</div>
       </div>
       <div class="fgroup">
-        <label class="fl">품목명 <span style="font-size:12px;color:var(--muted)">(코드 선택 시 자동입력)</span></label>
+        <label class="fl">품목명 <span style="font-size:13px;color:var(--muted)">(코드 선택 시 자동입력)</span></label>
         <input class="fc" id="spiName" value="${g('item_name')}" placeholder="코드 선택 시 자동입력 또는 직접 입력">
       </div>
       <div class="fgroup">
         <label class="fl req"><b style="color:#e11d48">측정 제목 *</b></label>
         <input class="fc" id="spiTitle" value="${g('char_title')}" placeholder="예) 두께 치수 측정, 인장강도 측정">
-        <div style="font-size:12px;color:var(--muted);margin-top:3px">관리도 구별을 위한 제목 — 목록 및 차트 상단에 표시됩니다.</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">관리도 구별을 위한 제목 — 목록 및 차트 상단에 표시됩니다.</div>
       </div>
       <div class="fgroup">
         <label class="fl req"><b style="color:#e11d48">공정 *</b></label>
@@ -20340,7 +20354,7 @@ _spcItemForm(row=null){
             ${[11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].map(n=>`<option value="${n}" ${(row?.subgroup_size||5)==n?'selected':''}>${n}개 — X-bar/S</option>`).join('')}
           </optgroup>
         </select>
-        <div id="spiNHint" style="font-size:12px;color:var(--muted);margin-top:3px">
+        <div id="spiNHint" style="font-size:13px;color:var(--muted);margin-top:3px">
           ${(()=>{const n=row?.subgroup_size||5;return n===1?'I-MR: 개별값 관리도 — 시료 1개/측정 1회씩 기록':n<=10?`X-bar/R: 관리도 (A2=${Pages._spcConst?.[n]?.A2??'?'}, D4=${Pages._spcConst?.[n]?.D4??'?'})`:`X-bar/S: 표준편차 관리도 (A3=${Pages._spcConst?.[n]?.A3??'?'}, B4=${Pages._spcConst?.[n]?.B4??'?'})`})()}
         </div>
       </div>
@@ -20350,7 +20364,7 @@ _spcItemForm(row=null){
           <!-- [v2.206] 한 시료를 여러 번 측정 → 평균을 측정값으로 사용 -->
           ${[1,2,3,4,5].map(r=>`<option value="${r}" ${(row?.repeat_count||1)==r?'selected':''}>${r}회${r>1?' (평균값 저장)':' (단순 측정)'}</option>`).join('')}
         </select>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px">
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">
           반복 측정 &gt; 1회: 동일 시료를 여러 번 측정하여 평균을 관리도에 사용 (측정 재현성 개선)
         </div>
       </div>
@@ -20457,7 +20471,7 @@ async _spcItemList(){
     size:'mlg',
     foot:'<button class="btn bout" onclick="Modal.close()">닫기</button>'
         +'<button class="btn bpri" onclick="Modal.close();Pages._spcItemForm()">+ 항목 등록</button>',
-    body:`<div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:13px">
+    body:`<div style="overflow-x:auto"><table class="dt" style="width:100%;font-size:14px">
       <thead><tr><th>품목명</th><th>공정</th><th>관리특성</th><th style="width:70px">USL</th><th style="width:70px">LSL</th>
         <th style="width:50px">n</th><th style="width:40px">단위</th><th style="width:80px">관리</th></tr></thead>
       <tbody>${items.map(it=>`<tr>
@@ -20499,8 +20513,8 @@ _spcDataForm(itemId){
   const chartType=n===1?'I-MR (개별값)':n<=10?'X-bar/R 관리도':'X-bar/S 관리도';
 
   /* [v2.208] 스타일 상수 — 사용 전에 선언 (thS를 thCols보다 먼저) */
-  const thS='padding:6px 8px;background:var(--bg2);font-size:12px;font-weight:700;text-align:center;border:1px solid var(--brd);white-space:nowrap';
-  const tdLab='padding:4px 8px;background:var(--bg2);font-size:12px;font-weight:600;border:1px solid var(--brd);white-space:nowrap;min-width:60px';
+  const thS='padding:6px 8px;background:var(--bg2);font-size:13px;font-weight:700;text-align:center;border:1px solid var(--brd);white-space:nowrap';
+  const tdLab='padding:4px 8px;background:var(--bg2);font-size:13px;font-weight:600;border:1px solid var(--brd);white-space:nowrap;min-width:60px';
   const tdInp='padding:3px 4px;border:1px solid var(--brd)';
 
   /* 표 헤더 (시료 컬럼) */
@@ -20516,18 +20530,18 @@ _spcDataForm(itemId){
       <td style="${tdLab}"><b style="color:#e11d48">측정값 *</b></td>
       <td style="${tdInp}"><input class="fc" type="number" step="any" id="spcV0_0"
         placeholder="${item.target??''}"
-        style="width:100%;text-align:center;font-family:monospace;font-size:13px"></td>
+        style="width:100%;text-align:center;font-family:monospace;font-size:14px"></td>
     </tr>`;
   } else {
     for(let r=0;r<repeat;r++){
       const isLast=r===repeat-1;
       tbodyRows+=`<tr ${isLast&&repeat>1?`style="border-bottom:2px solid var(--brd)"`:''}>
-        <td style="${tdLab}">측정 ${r+1}회${r===0?` <span style="color:#e11d48;font-size:12px">*</span>`:''}
+        <td style="${tdLab}">측정 ${r+1}회${r===0?` <span style="color:#e11d48;font-size:13px">*</span>`:''}
         </td>
         ${Array.from({length:n},(_,s)=>`<td style="padding:3px 4px">
           <input class="fc" type="number" step="any" id="spcV${s}_${r}"
             placeholder="${item.target??''}"
-            style="width:100%;min-width:52px;text-align:center;font-family:monospace;font-size:12px;padding:4px 6px"
+            style="width:100%;min-width:52px;text-align:center;font-family:monospace;font-size:13px;padding:4px 6px"
             ${repeat>1?`oninput="Pages._spcDataRepeatAvg(${s},${repeat})"`:''}>
         </td>`).join('')}
       </tr>`;
@@ -20539,7 +20553,7 @@ _spcDataForm(itemId){
         ${Array.from({length:n},(_,s)=>`<td style="padding:3px 4px">
           <input class="fc" type="number" step="any" id="spcVavg${s}"
             style="width:100%;min-width:52px;text-align:center;font-family:monospace;
-            font-size:12px;font-weight:700;color:#059669;
+            font-size:13px;font-weight:700;color:#059669;
             background:rgba(5,150,105,0.08);padding:4px 6px" readonly
             placeholder="자동">
         </td>`).join('')}
@@ -20555,10 +20569,10 @@ _spcDataForm(itemId){
     body:`<div style="padding:4px 0">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
         <div style="display:flex;align-items:center;gap:8px">
-          <label style="font-size:12px;font-weight:600;color:var(--muted)"><b style="color:#e11d48">측정일 *</b></label>
+          <label style="font-size:13px;font-weight:600;color:var(--muted)"><b style="color:#e11d48">측정일 *</b></label>
           <input class="fc" type="date" id="spcDate" value="${H.today()}" style="width:150px">
         </div>
-        <div style="font-size:12px;color:var(--muted);padding:6px 10px;background:var(--bg2);border-radius:6px;line-height:1.6">
+        <div style="font-size:13px;color:var(--muted);padding:6px 10px;background:var(--bg2);border-radius:6px;line-height:1.6">
           <b>${chartType}</b> &nbsp;|&nbsp;
           시료 n=<b>${n}</b> &nbsp;|&nbsp;
           ${repeat>1?`반복 <b>${repeat}</b>회 → 평균 사용 &nbsp;|&nbsp;`:''}
@@ -20580,7 +20594,7 @@ _spcDataForm(itemId){
         </table>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <label style="font-size:12px;font-weight:600;color:var(--muted)">메모</label>
+        <label style="font-size:13px;font-weight:600;color:var(--muted)">메모</label>
         <input class="fc" id="spcMemo" placeholder="특이사항, 작업조건, 작업자 등" style="flex:1;min-width:200px">
       </div>
     </div>`,
@@ -20738,12 +20752,12 @@ _8dRefresh(){
       {key:'owner',      label:'담당자',     w:'80px'},
       {key:'d1_date',    label:'시작일',     w:'90px'},
       {key:'status',     label:'단계',       w:'80px',
-        render:v=>`<span class="badge ${v==='완료'||v==='D8-팀인정'?'bgrn':'bblu'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='완료'||v==='D8-팀인정'?'bgrn':'bblu'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'file_url',   label:'파일',       w:'60px',  /* [v2.394] */
         render:(v,row)=>v
-          ?`<button class="btn bxs bblu" style="font-size:12px;padding:1px 7px"
+          ?`<button class="btn bxs bblu" style="font-size:13px;padding:1px 7px"
               onclick="event.stopPropagation();Pages._reportFilePreview('${H.e(v)}')">📎</button>`
-          :'<span style="color:var(--tl);font-size:12px">-</span>'},
+          :'<span style="color:var(--tl);font-size:13px">-</span>'},
     ],
     data:filtered,
     onRow:row=>Pages._8dDetail(row),
@@ -20800,13 +20814,13 @@ _8dDetail(row){
   ];
   Modal.open({title:`📝 8D Report — ${row.title}`,size:'mxl',
     body:`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;padding:11px 15px;background:var(--bg);border-radius:var(--r)">
-      <span style="font-size:12px;color:var(--tm)">연계: <strong>${H.e(row.ref_nc)}</strong></span>
-      <span style="font-size:12px;color:var(--tm)">담당: <strong>${H.e(row.assignee)}</strong></span>
-      <span style="font-size:12px;color:var(--tm)">개시: <strong>${row.open_date}</strong></span>
+      <span style="font-size:13px;color:var(--tm)">연계: <strong>${H.e(row.ref_nc)}</strong></span>
+      <span style="font-size:13px;color:var(--tm)">담당: <strong>${H.e(row.assignee)}</strong></span>
+      <span style="font-size:13px;color:var(--tm)">개시: <strong>${row.open_date}</strong></span>
       <span class="badge ${row.status==='완료'?'bgrn':'bamb'}">${H.e(row.status)}</span>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
-      ${steps.map(s=>`<div style="border-left:4px solid ${s.color};padding:12px 16px;background:var(--bg);border-radius:0 var(--r) var(--r) 0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="background:${s.color};color:#fff;border-radius:50%;width:25px;height:25px;line-height:25px;text-align:center;font-size:12px;font-weight:800;flex-shrink:0">${s.no}</span><span>${s.icon}</span><strong style="font-size:13px">${s.title}</strong></div><div style="font-size:13px;line-height:1.65;white-space:pre-wrap">${H.e(s.content||'-')}</div></div>`).join('')}
+      ${steps.map(s=>`<div style="border-left:4px solid ${s.color};padding:12px 16px;background:var(--bg);border-radius:0 var(--r) var(--r) 0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="background:${s.color};color:#fff;border-radius:50%;width:25px;height:25px;line-height:25px;text-align:center;font-size:13px;font-weight:800;flex-shrink:0">${s.no}</span><span>${s.icon}</span><strong style="font-size:14px">${s.title}</strong></div><div style="font-size:14px;line-height:1.65;white-space:pre-wrap">${H.e(s.content||'-')}</div></div>`).join('')}
     </div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button>
           <button class="btn bout" onclick="window.print()">🖨️ 인쇄</button>
@@ -20828,8 +20842,8 @@ _8dForm(){
     <div class="fgroup ff"><label class="fl">D8. 종결</label><textarea class="fc" rows="1"></textarea></div>
   <!-- 파일 첨부 [v2.394] -->
   <div class="fgroup ff">
-    <label class="fl">첨부파일 <span style="font-size:12px;color:var(--tm)">(PDF·이미지·문서)</span></label>
-    <input class="fc" type="file" id="8dFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:12px">
+    <label class="fl">첨부파일 <span style="font-size:13px;color:var(--tm)">(PDF·이미지·문서)</span></label>
+    <input class="fc" type="file" id="8dFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="padding:5px;font-size:13px">
   </div>
   </div>`,foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
     <button class="btn bpri btn-f8" onclick="Pages._8dSave()">등록 <span class="kbd">F8</span></button>`});
@@ -20906,11 +20920,11 @@ _dispRefresh(){
       {key:'lot_no',     label:'LOT번호',    w:'100px', render:v=>v||'-'},
       {key:'qty',        label:'수량',       w:'60px', align:'right'},
       {key:'type',       label:'처리유형',   w:'70px',
-        render:v=>`<span class="badge ${v==='반품'?'bred':v==='폐기'?'bamb':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='반품'?'bred':v==='폐기'?'bamb':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
       {key:'proc_date',  label:'처리일',     w:'90px'},
       {key:'handler',    label:'처리자',     w:'70px'},
       {key:'status',     label:'상태',       w:'70px',
-        render:v=>`<span class="badge ${v==='완료'||v==='처리완료'?'bgrn':v==='처리중'?'bblu':'bgry'}" style="font-size:12px">${H.e(v||'-')}</span>`},
+        render:v=>`<span class="badge ${v==='완료'||v==='처리완료'?'bgrn':v==='처리중'?'bblu':'bgry'}" style="font-size:13px">${H.e(v||'-')}</span>`},
     ],
     data:filtered,
     onRow:row=>Pages._disposeDetail(row),
@@ -20952,7 +20966,7 @@ _disposeForm(row=null){
       +'<option value="">선택 안 함 (직접 입력)</option>'
       +(DB.nc||[]).map(function(n){return '<option value="'+H.e(n.no)+'"'+(row?.ref_nc===n.no?' selected':'')+'>'+H.e(n.no)+' — '+H.e(n.item||n.item_name||'')+'</option>';}).join('')
       +'</select></div>'
-      +'<div class="fgroup" style="grid-column:1/-1"><label class="fl req">품목코드 <span style="font-size:12px;color:var(--tm)">직접 입력 또는 검색</span></label>'
+      +'<div class="fgroup" style="grid-column:1/-1"><label class="fl req">품목코드 <span style="font-size:13px;color:var(--tm)">직접 입력 또는 검색</span></label>'
       +'<input class="fc" id="dp_code" list="dpItemList" value="'+H.e(row?.item_code||'')+'" placeholder="코드 또는 품목명으로 검색..."'
       +' oninput="(function(){var v=document.getElementById(\'dp_code\').value.split(\' — \')[0].trim();var it=(DB.items||[]).find(function(x){return(x.item_code||x.code||\'\')===(v);});if(it){document.getElementById(\'dp_name\').value=it.name||it.item_name||\'\';document.getElementById(\'dp_name\').style.color=\'var(--pri)\';}else{document.getElementById(\'dp_name\').style.color=\'\';}})()"'
       +' onblur="(function(){var v=document.getElementById(\'dp_code\').value.split(\' — \')[0].trim();if(!v)return;var it=(DB.items||[]).find(function(x){return(x.item_code||x.code||\'\')===(v);});if(!it&&v)Toast.show(\'미등록 품목코드입니다. 기준정보 > 품목 등록에서 확인하세요.\',\'warn\');})()"></div>'
@@ -20961,7 +20975,7 @@ _disposeForm(row=null){
       +'<input class="fc" id="dp_name" value="'+H.e(row?.item_name||'')+'"></div>'
       +'<div class="fgroup"><label class="fl">귀책처</label>'
       +'<input class="fc" id="dp_resp" value="'+H.e(row?.responsible||'')+'" placeholder="예) ㈜부품공급사"></div>'
-      +'<div class="fgroup"><label class="fl">LOT번호 <span style="font-size:12px;color:var(--tm)">(선택)</span></label>'
+      +'<div class="fgroup"><label class="fl">LOT번호 <span style="font-size:13px;color:var(--tm)">(선택)</span></label>'
       +'<input class="fc" id="dp_lot" value="'+H.e(row?.lot_no||'')+'"></div>'
       +'<div class="fgroup"><label class="fl">수량</label>'
       +'<input class="fc" id="dp_qty" type="number" value="'+(row?.qty||'')+'"></div>'
@@ -21162,33 +21176,33 @@ nc_trend(){
     <div class="card"><div class="ct" style="margin-bottom:13px">📈 월별 부적합 발생 건수</div>
       <div style="display:flex;align-items:flex-end;gap:16px;height:130px;padding:0 8px">
         ${months.map((m,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
-          <div style="font-size:12px;font-weight:700;color:${ncCounts[i]>2?'var(--err)':ncCounts[i]>0?'var(--warn)':'var(--ok)'}">${ncCounts[i]}</div>
+          <div style="font-size:13px;font-weight:700;color:${ncCounts[i]>2?'var(--err)':ncCounts[i]>0?'var(--warn)':'var(--ok)'}">${ncCounts[i]}</div>
           <div style="width:100%;background:${ncCounts[i]>2?'var(--err)':ncCounts[i]>0?'var(--warn)':'#d1fae5'};height:${Math.round(ncCounts[i]/maxNC*100)}px;border-radius:4px 4px 0 0;min-height:4px"></div>
-          <div style="font-size:12px;color:var(--tm)">${m}</div>
+          <div style="font-size:13px;color:var(--tm)">${m}</div>
         </div>`).join('')}
       </div>
     </div>
-    <div class="card"><div class="ct" style="margin-bottom:13px">📉 월별 PPM <span style="font-size:12px;color:var(--tm);font-weight:400">(목표: 1,000 이하)</span></div>
+    <div class="card"><div class="ct" style="margin-bottom:13px">📉 월별 PPM <span style="font-size:13px;color:var(--tm);font-weight:400">(목표: 1,000 이하)</span></div>
       <div style="display:flex;align-items:flex-end;gap:16px;height:130px;padding:0 8px">
         ${months.map((m,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
-          <div style="font-size:12px;font-weight:700;color:${ppmData[i]>2000?'var(--err)':ppmData[i]>1000?'var(--warn)':'var(--ok)'}">${ppmData[i]>0?H.n(ppmData[i]):'-'}</div>
+          <div style="font-size:13px;font-weight:700;color:${ppmData[i]>2000?'var(--err)':ppmData[i]>1000?'var(--warn)':'var(--ok)'}">${ppmData[i]>0?H.n(ppmData[i]):'-'}</div>
           <div style="width:100%;background:${ppmData[i]>2000?'var(--err)':ppmData[i]>1000?'var(--warn)':'var(--ok)'};height:${Math.round(ppmData[i]/maxPPM*100)}px;border-radius:4px 4px 0 0;min-height:${ppmData[i]>0?4:0}px"></div>
-          <div style="font-size:12px;color:var(--tm)">${m}</div>
+          <div style="font-size:13px;color:var(--tm)">${m}</div>
         </div>`).join('')}
       </div>
-      <div style="margin-top:8px;padding:4px 8px;background:#eff6ff;border-radius:var(--r);font-size:12px;color:#1d4ed8">⚠️ 4월 PPM 급등 → 알루미늄 바 치수불량 LOT 영향. 5월 감소세.</div>
+      <div style="margin-top:8px;padding:4px 8px;background:#eff6ff;border-radius:var(--r);font-size:13px;color:#1d4ed8">⚠️ 4월 PPM 급등 → 알루미늄 바 치수불량 LOT 영향. 5월 감소세.</div>
     </div>
   </div>
   <div class="g2">
     <div class="card"><div class="ct" style="margin-bottom:12px">📋 유형별 현황</div>
-      ${Object.entries(ncByType).map(([t,n])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px">
+      ${Object.entries(ncByType).map(([t,n])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px">
         <div style="width:68px;font-weight:500">${t}검사</div>
         <div style="flex:1;background:#e5e7eb;border-radius:999px;height:10px"><div style="background:var(--pri);width:${DB.nc.length?Math.round(n/DB.nc.length*100):0}%;height:100%;border-radius:999px"></div></div>
         <div style="width:28px;text-align:right;font-weight:700">${n}</div><div style="width:38px;text-align:right;color:var(--tm)">${DB.nc.length?Math.round(n/DB.nc.length*100):0}%</div>
       </div>`).join('')}
     </div>
     <div class="card"><div class="ct" style="margin-bottom:12px">⏳ 상태별 현황</div>
-      ${Object.entries(ncByStatus).map(([s,n])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px">
+      ${Object.entries(ncByStatus).map(([s,n])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px">
         <div style="width:48px;font-weight:500">${s}</div>
         <div style="flex:1;background:#e5e7eb;border-radius:999px;height:10px"><div style="background:${s==='완료'?'var(--ok)':s==='처리중'?'var(--warn)':'var(--tm)'};width:${DB.nc.length?Math.round(n/DB.nc.length*100):0}%;height:100%;border-radius:999px"></div></div>
         <div style="width:28px;text-align:right;font-weight:700">${n}</div>

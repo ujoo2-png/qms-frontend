@@ -191,7 +191,7 @@ const Modal={
   },
   confirm({title='확인',msg,onOk,danger=false}){
     this.open({title,size:'msm',
-      body:`<div style="text-align:center;padding:10px 0"><div style="font-size:34px;margin-bottom:10px">${danger?'🗑️':'❓'}</div><p style="font-size:14px">${msg}</p></div>`,
+      body:`<div style="text-align:center;padding:10px 0"><div style="font-size:34px;margin-bottom:10px">${danger?'🗑️':'❓'}</div><p style="font-size:15px">${msg}</p></div>`,
       foot:`<button class="btn bout" onclick="Modal.close()">취소</button><button class="btn ${danger?'berr':'bpri'}" id="cfOk">확인</button>`
     });
     setTimeout(()=>{const b=document.getElementById('cfOk');if(b)b.onclick=()=>{Modal.close();onOk&&onOk()}},0);
@@ -344,7 +344,7 @@ const Auth={
           setTimeout(()=>{
             const msgs=unread.map(n=>'• '+n.username+' 님이 비밀번호 초기화를 요청했습니다. ('+n.time+')').join('<br>');
             Modal.open({title:'🔔 비밀번호 초기화 요청 알림',size:'mmd',
-              body:'<div style="font-size:13px;line-height:2;color:#374151">'+msgs+'<br><br><span style="color:var(--tm);font-size:12px">설정 → 사용자 관리에서 비밀번호를 초기화하세요.</span></div>',
+              body:'<div style="font-size:14px;line-height:2;color:#374151">'+msgs+'<br><br><span style="color:var(--tm);font-size:13px">설정 → 사용자 관리에서 비밀번호를 초기화하세요.</span></div>',
               foot:'<button class="btn bpri" onclick="Modal.close()">확인</button>'});
             noti.forEach(n=>n.read=true);
             localStorage.setItem('qms_admin_noti',JSON.stringify(noti));
@@ -565,7 +565,7 @@ const Auth={
       title:'로그아웃',
       msg:'<div style="text-align:center;padding:8px 0">'+
           '<div style="font-size:24px;margin-bottom:8px">👋</div>'+
-          '<div style="font-size:14px;font-weight:500">로그아웃 하시겠습니까?</div>'+
+          '<div style="font-size:15px;font-weight:500">로그아웃 하시겠습니까?</div>'+
           '</div>',
       onOk:function(){
         try{SB.srvLogout();}catch(e){}   /* [v2.257] 서버 세션 폐기(토큰은 호출 시점에 읽힘) */
@@ -740,12 +740,12 @@ const Auth={
     dlg.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;background:rgba(15,23,42,.45);border-radius:20px';
     dlg.innerHTML='<div style="background:#fff;border-radius:16px;padding:28px 28px 22px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center">'
       +'<div style="font-size:36px;margin-bottom:10px">💬</div>'
-      +'<div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:14px">시스템 관리자 문의</div>'
-      +(fromPwFind?'<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400e;margin-bottom:12px">✅ 비밀번호 초기화 요청이 관리자에게 전달되었습니다.<br>관리자 로그인 시 알림이 표시됩니다.</div>':'')
-      +'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;text-align:left;font-size:13px;line-height:2.2;color:#374151">'
+      +'<div style="font-size:16px;font-weight:700;color:#1e293b;margin-bottom:14px">시스템 관리자 문의</div>'
+      +(fromPwFind?'<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:10px 14px;font-size:13px;color:#92400e;margin-bottom:12px">✅ 비밀번호 초기화 요청이 관리자에게 전달되었습니다.<br>관리자 로그인 시 알림이 표시됩니다.</div>':'')
+      +'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;text-align:left;font-size:14px;line-height:2.2;color:#374151">'
       +'📧 이메일: '+H.e(adminEmail)+'<br>🕐 운영시간: 평일 09:00 ~ 18:00'
       +'</div>'
-      +'<button onclick="document.getElementById(&quot;adminInqDlg&quot;).remove()" style="margin-top:16px;padding:9px 28px;background:var(--pri);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;width:100%">확인</button>'
+      +'<button onclick="document.getElementById(&quot;adminInqDlg&quot;).remove()" style="margin-top:16px;padding:9px 28px;background:var(--pri);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;width:100%">확인</button>'
       +'</div>';
     if(lo) lo.appendChild(dlg);
     else{dlg.style.position='fixed';dlg.style.zIndex='99999';dlg.style.borderRadius='0';document.body.appendChild(dlg);}
@@ -811,7 +811,7 @@ const UI={
     let el=document.getElementById('mnPop');
     if(!el){
       el=document.createElement('div');el.id='mnPop';
-      el.style.cssText='position:fixed;top:64px;right:16px;width:330px;max-width:calc(100vw - 32px);z-index:10050;background:#fff;border:1px solid #bfdbfe;border-left:4px solid #3b82f6;border-radius:10px;box-shadow:0 8px 28px rgba(30,64,175,.18);font-size:12px;overflow:hidden';
+      el.style.cssText='position:fixed;top:64px;right:16px;width:330px;max-width:calc(100vw - 32px);z-index:10050;background:#fff;border:1px solid #bfdbfe;border-left:4px solid #3b82f6;border-radius:10px;box-shadow:0 8px 28px rgba(30,64,175,.18);font-size:13px;overflow:hidden';
       document.body.appendChild(el);
     }
     const items=rows.slice(0,3).map(m=>'<div style="padding:7px 12px;border-top:1px solid #eff6ff;cursor:pointer" onclick="document.getElementById(\'mnPop\').remove();Pages._mentionReplyOpen('+Number(m.id)+')">'
@@ -819,7 +819,7 @@ const UI={
       +'<div style="color:#334155;margin-top:2px">'+H.e((m.text||m.message||'').slice(0,60))+((m.text||'').length>60?'…':'')+'</div></div>').join('');
     el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#eff6ff">'
       +'<b>💬 '+(initial?'읽지 않은 멘션 ':'새 멘션 ')+rows.length+'건</b>'
-      +'<span style="cursor:pointer;color:#64748b;font-size:15px" onclick="document.getElementById(\'mnPop\').remove()">✕</span></div>'
+      +'<span style="cursor:pointer;color:#64748b;font-size:16px" onclick="document.getElementById(\'mnPop\').remove()">✕</span></div>'
       +items
       +'<div style="padding:7px 12px;text-align:right;background:#f8fafc"><button class="btn bsm bpri" onclick="document.getElementById(\'mnPop\').remove();Nav.go(\'mentions\')">멘션함 열기</button></div>';
     if(window._mnPopTimer) clearTimeout(window._mnPopTimer);
@@ -838,9 +838,9 @@ const UI={
     const unreadCnt=myMentions.filter(m=>!m.read).length;
     /* 헤더 배지 업데이트 */
     const mph=document.querySelector('.mph span');
-    if(mph) mph.innerHTML='🔔 멘션 알림'+(unreadCnt?` <span style="background:var(--err);color:#fff;border-radius:10px;padding:1px 6px;font-size:12px">${unreadCnt}</span>`:'');
+    if(mph) mph.innerHTML='🔔 멘션 알림'+(unreadCnt?` <span style="background:var(--err);color:#fff;border-radius:10px;padding:1px 6px;font-size:13px">${unreadCnt}</span>`:'');
     if(!myMentions.length){
-      list.innerHTML='<div style="text-align:center;padding:20px;color:var(--tm);font-size:12px">📭 멘션이 없습니다.</div>';
+      list.innerHTML='<div style="text-align:center;padding:20px;color:var(--tm);font-size:13px">📭 멘션이 없습니다.</div>';
       return;
     }
     const PRIO_COLOR={urgent:'#ef4444',normal:'#3b82f6',low:'#94a3b8'};
@@ -855,10 +855,10 @@ const UI={
         onclick="${mpopClick}">
         <div class="mpf" style="display:flex;align-items:center;gap:6px">
           ${unread?'<span style="width:6px;height:6px;background:#ef4444;border-radius:50%;display:inline-block;flex-shrink:0"></span>':''}
-          <span style="font-size:12px">${tIcon}</span>
+          <span style="font-size:13px">${tIcon}</span>
           <span style="font-weight:600">${H.e(m.from||'?')}</span>
-          <span style="color:var(--tm);font-size:12px">→ ${H.e((m._rcp&&m._rcp.length?m._rcp:[m.to]).slice(0,2).join(', '))}${(m._rcp||[]).length>2?' 외 '+((m._rcp||[]).length-2)+'명':''}</span>
-          <span style="margin-left:auto;font-size:12px;color:${pColor}">${m.priority==='urgent'?'🔴긴급':''}</span>
+          <span style="color:var(--tm);font-size:13px">→ ${H.e((m._rcp&&m._rcp.length?m._rcp:[m.to]).slice(0,2).join(', '))}${(m._rcp||[]).length>2?' 외 '+((m._rcp||[]).length-2)+'명':''}</span>
+          <span style="margin-left:auto;font-size:13px;color:${pColor}">${m.priority==='urgent'?'🔴긴급':''}</span>
         </div>
         <div class="mpt">${H.e((m.text||'').slice(0,50))}${(m.text||'').length>50?'…':''}</div>
         <div class="mpd">${dt}</div>
@@ -901,10 +901,10 @@ const Tbl={
     const from=(page-1)*ps+1, to=Math.min(page*ps,total);
     /* 정렬 화살표 */
     const sortArrow=(key)=>{
-      if(Tbl._sortKey!==key) return '<span style="opacity:.25;font-size:12px;margin-left:3px">↕</span>';
+      if(Tbl._sortKey!==key) return '<span style="opacity:.25;font-size:13px;margin-left:3px">↕</span>';
       return Tbl._sortDir===1
-        ?'<span style="color:var(--pri);font-size:12px;margin-left:3px">↑</span>'
-        :'<span style="color:var(--pri);font-size:12px;margin-left:3px">↓</span>';
+        ?'<span style="color:var(--pri);font-size:13px;margin-left:3px">↑</span>'
+        :'<span style="color:var(--pri);font-size:13px;margin-left:3px">↓</span>';
     };
     /* 헤더 — 클릭 정렬 */
     const ths=`<th class="tc"><input type="checkbox" onchange="Tbl.chkAll(this)"></th><th class="tn">No</th>${cols.map(col=>`<th style="${col.w?`width:${col.w}`:''}${col.align?`;text-align:${col.align}`:''}${col.key?';cursor:pointer;user-select:none':''}" onclick="${col.key?`Tbl._sort('${col.key}')`:''}">` +`<span style="${col.req?'color:#dc2626;font-weight:700':''}">` +col.label+`</span>${col.req?'<span style="color:#dc2626"> *</span>':''}${col.key?sortArrow(col.key):''}</th>`).join('')}`;
@@ -933,7 +933,7 @@ const Tbl={
           ${[10,20,50,100].map(n=>`<option value="${n}"${ps===n?' selected':''}>${n}건</option>`).join('')}
         </select>
         <div class="pb-wrap" style="display:flex;gap:2px">${bs.join('')}</div>
-        <div class="pi" style="flex-shrink:0;font-size:12px;color:var(--tm)">${from}–${to}/${total}건</div>
+        <div class="pi" style="flex-shrink:0;font-size:13px;color:var(--tm)">${from}–${to}/${total}건</div>
       </div>`;
     }
     /* [v2.394] 건수는 pager 안에 포함, 삭제버튼은 하단 별도 */
@@ -997,8 +997,8 @@ const Tbl={
       title:'🗑️ 선택 삭제 확인',
       msg:`<div style="text-align:center">
         <div style="font-size:32px;margin-bottom:8px">⚠️</div>
-        <div style="font-size:15px;font-weight:700;margin-bottom:8px">선택한 <span style="color:#dc2626">${ids.length}건</span>을 삭제합니다.</div>
-        <div style="font-size:12px;color:#64748b">삭제된 데이터는 복구가 어렵습니다.<br>계속 진행하시겠습니까?</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px">선택한 <span style="color:#dc2626">${ids.length}건</span>을 삭제합니다.</div>
+        <div style="font-size:13px;color:#64748b">삭제된 데이터는 복구가 어렵습니다.<br>계속 진행하시겠습니까?</div>
       </div>`,
       danger:true,
       onOk:()=>{if(Tbl._onDelFn)Tbl._onDelFn(ids)}
@@ -1034,7 +1034,7 @@ const Cmt={
     el.innerHTML=`<div class="csec">
       <div class="cst">💬 댓글 (${items.length})</div>
       <div class="clist">${items.length===0
-        ?'<div style="text-align:center;padding:16px;color:var(--tm);font-size:13px">댓글이 없습니다.</div>'
+        ?'<div style="text-align:center;padding:16px;color:var(--tm);font-size:14px">댓글이 없습니다.</div>'
         :items.map(c=>`
         <div class="ci">
           <div class="cm">
@@ -1042,7 +1042,7 @@ const Cmt={
               <div class="cav">${(c.author||c.from_name||'?').charAt(0)}</div>
               <div>
                 <div class="cun">${H.e(c.author||c.from_name||'사용자')}
-                  <span style="color:var(--tm);font-size:12px">${H.e(c.dept||c.from_dept||'')}</span>
+                  <span style="color:var(--tm);font-size:13px">${H.e(c.dept||c.from_dept||'')}</span>
                 </div>
                 <div class="cdt">${H.e(c.time||c.created_at||'')}</div>
               </div>
@@ -1218,11 +1218,11 @@ const FM={
           :`<button class="btn bxs bout" style="opacity:.4" title="Supabase 연결 후 미리보기 가능">👁️</button>`;
         return`<div style="display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--bg);border-radius:var(--r);margin-bottom:6px">
           <div style="flex:1;min-width:0">
-            <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            <div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
               ${canView?'📄':'📎'} ${H.e(f.name)}
-              ${f.isLocal?`<span style="font-size:12px;color:var(--acc);margin-left:6px;font-weight:400">로컬</span>`:''}
+              ${f.isLocal?`<span style="font-size:13px;color:var(--acc);margin-left:6px;font-weight:400">로컬</span>`:''}
             </div>
-            <div style="font-size:12px;color:var(--tm)">${f.size||''} · ${f.date||''}</div>
+            <div style="font-size:13px;color:var(--tm)">${f.size||''} · ${f.date||''}</div>
           </div>
           <div style="display:flex;gap:5px;flex-shrink:0">
             ${previewBtn}
@@ -1244,8 +1244,8 @@ const FM={
         ondrop="event.preventDefault();event.stopPropagation();this.classList.remove('dragover');this.style.borderColor='var(--bd)';this.style.background='';if(event.dataTransfer.files.length)FM.add('${k}',event.dataTransfer.files)">
         <span style="font-size:22px">📁</span>
         <div>
-          <div style="font-size:13px;font-weight:600">파일 선택 또는 드래그</div>
-          <div style="font-size:12px;color:var(--tm)">모든 형식 지원 (최대 50MB)</div>
+          <div style="font-size:14px;font-weight:600">파일 선택 또는 드래그</div>
+          <div style="font-size:13px;color:var(--tm)">모든 형식 지원 (최대 50MB)</div>
         </div>
         <input type="file" multiple style="display:none" onchange="FM.add('${k}',this)">
       </label>`,
@@ -1800,7 +1800,7 @@ const QnA = {
     /* 관리자 액션 버튼 */
     if (isAdmin) {
       actEl.innerHTML =
-        `<select class="fsel" style="font-size:12px;padding:3px 6px" onchange="QnA.updateStatus(${r.id},this.value)">
+        `<select class="fsel" style="font-size:13px;padding:3px 6px" onchange="QnA.updateStatus(${r.id},this.value)">
           <option value="open"        ${r.status==='open'?'selected':''}>접수됨</option>
           <option value="in_progress" ${r.status==='in_progress'?'selected':''}>처리중</option>
           <option value="resolved"    ${r.status==='resolved'?'selected':''}>해결됨</option>
@@ -1817,39 +1817,39 @@ const QnA = {
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <span class="qna-cat-badge qna-cat-${r.category}">${catLabel[r.category]||r.category}</span>
           <span class="qna-status-badge ${stCls[r.status]||'qna-st-open'}">${stLabel[r.status]||r.status}</span>
-          ${r.is_pinned ? '<span style="color:#f59e0b;font-size:12px">📌 고정</span>' : ''}
+          ${r.is_pinned ? '<span style="color:#f59e0b;font-size:13px">📌 고정</span>' : ''}
         </div>
         <div style="font-size:16px;font-weight:700;margin-bottom:6px">${H.e(r.title)}</div>
-        <div style="font-size:12px;color:var(--tm);margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <div style="font-size:13px;color:var(--tm);margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap">
           <span>✍️ ${H.e(r.author)}</span>
           <span>${r.created_at ? new Date(r.created_at).toLocaleDateString('ko-KR') : ''}</span>
           <span>👁️ ${r.view_count||0} 조회</span>
         </div>
-        <div style="font-size:13px;line-height:1.7;white-space:pre-wrap;padding:14px;background:var(--bg2);border-radius:var(--r);margin-bottom:18px">${H.e(r.body||'')}</div>
+        <div style="font-size:14px;line-height:1.7;white-space:pre-wrap;padding:14px;background:var(--bg2);border-radius:var(--r);margin-bottom:18px">${H.e(r.body||'')}</div>
 
         <!-- 답변 목록 -->
-        <div style="font-size:13px;font-weight:600;margin-bottom:10px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:10px">
           💬 답변 ${replies.length}건
         </div>
         <div id="qnaReplies" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
           ${replies.map(rep =>
             `<div style="background:${rep.is_answer?'#f0fdf4':'var(--bg2)'};border:1px solid ${rep.is_answer?'#86efac':'var(--bd)'};border-radius:var(--r);padding:10px 14px">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
-                ${rep.is_answer ? '<span style="font-size:12px;font-weight:700;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:3px">✅ 공식 답변</span>' : ''}
-                <span style="font-size:12px;font-weight:600">${H.e(rep.author)}</span>
-                <span style="font-size:12px;color:var(--tm)">${rep.created_at ? new Date(rep.created_at).toLocaleDateString('ko-KR') : ''}</span>
+                ${rep.is_answer ? '<span style="font-size:13px;font-weight:700;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:3px">✅ 공식 답변</span>' : ''}
+                <span style="font-size:13px;font-weight:600">${H.e(rep.author)}</span>
+                <span style="font-size:13px;color:var(--tm)">${rep.created_at ? new Date(rep.created_at).toLocaleDateString('ko-KR') : ''}</span>
                 ${isAdmin ? `<button class="btn bxs berr" style="margin-left:auto" onclick="QnA.deleteReply(${rep.id},${r.id})">삭제</button>` : ''}
               </div>
-              <div style="font-size:13px;line-height:1.6;white-space:pre-wrap">${H.e(rep.body)}</div>
+              <div style="font-size:14px;line-height:1.6;white-space:pre-wrap">${H.e(rep.body)}</div>
             </div>`
           ).join('')}
-          ${!replies.length ? '<div style="text-align:center;padding:16px;color:var(--tm);font-size:13px">아직 답변이 없습니다.</div>' : ''}
+          ${!replies.length ? '<div style="text-align:center;padding:16px;color:var(--tm);font-size:14px">아직 답변이 없습니다.</div>' : ''}
         </div>
 
         <!-- 답변 작성 -->
         <div style="border-top:1px solid var(--bd);padding-top:14px">
-          <div style="font-size:12px;font-weight:600;margin-bottom:6px">답변 작성</div>
-          <textarea id="qnaReplyText" rows="3" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--bd);border-radius:var(--r);font-size:12px;background:var(--bg);color:var(--tx);resize:vertical" placeholder="답변 내용을 입력하세요..."></textarea>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">답변 작성</div>
+          <textarea id="qnaReplyText" rows="3" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--tx);resize:vertical" placeholder="답변 내용을 입력하세요..."></textarea>
           <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">
             ${isAdmin ? `<button class="btn bgrn bsm" onclick="QnA.submitReply(${r.id},true)">✅ 공식 답변으로 등록</button>` : ''}
             <button class="btn bpri bsm" onclick="QnA.submitReply(${r.id},false)">📝 답변 등록</button>
@@ -2055,7 +2055,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_pr:{title:'공정검사 검색',
       fields:[
         {id:'si_no',   label:'검사번호',type:'text',ph:'INS-'},
@@ -2079,7 +2079,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_pu:{title:'구매검사 검색',
       fields:[
         {id:'si_no',    label:'검사번호',type:'text',  ph:'INS-'},
@@ -2103,7 +2103,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_ou:{title:'외주검사 검색',
       fields:[
         {id:'si_no',    label:'검사번호',type:'text',  ph:'INS-'},
@@ -2127,7 +2127,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_fi:{title:'최종검사 검색',
       fields:[
         {id:'si_no',   label:'검사번호',type:'text',ph:'INS-'},
@@ -2151,7 +2151,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:13px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     nc:{title:'부적합 검색',
       fields:[
         {id:'sn_inout', label:'사내외',  type:'select',opts:['','사내','사외']},
@@ -2446,7 +2446,7 @@ var SearchPop=window.SearchPop={
         return true;
       }),
       row:(r)=>[
-        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='유효성평가'?'bblu':r.status==='대책실시'?'bamb':'bgry'}" style="font-size:12px">${H.e(r.status||'-')}</span>`,
+        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='유효성평가'?'bblu':r.status==='대책실시'?'bamb':'bgry'}" style="font-size:13px">${H.e(r.status||'-')}</span>`,
         H.e(r.no||'-'),H.e(r.src||'-'),H.e(r.nc_no||'-'),H.e(r.title||'-'),H.e(r.assignee||'-'),H.e(r.open||'-'),H.e(r.due||'-')],
     },
 
@@ -2472,7 +2472,7 @@ var SearchPop=window.SearchPop={
         return true;
       }),
       row:(r)=>[
-        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='보고'?'bpur':r.status==='실시중'?'bamb':'bgry'}" style="font-size:12px">${H.e(r.status||'-')}</span>`,
+        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='보고'?'bpur':r.status==='실시중'?'bamb':'bgry'}" style="font-size:13px">${H.e(r.status||'-')}</span>`,
         H.e(r.no||'-'),H.e(r.audit_type||'-'),H.e(r.scope||'-'),H.e(r.auditee_dept||'-'),
         H.e(r.plan_date||'-'),H.e(r.auditor||'-'),H.e(String(r.findings_count||0))],
       onRow:(r)=>Pages._auditDetail(r),
@@ -2506,7 +2506,7 @@ var SearchPop=window.SearchPop={
         return true;
       }),
       row:(r)=>[
-        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='진행중'?'bblu':r.status==='보류'?'bred':'bgry'}" style="font-size:12px">${H.e(r.status||'-')}</span>`,
+        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='진행중'?'bblu':r.status==='보류'?'bred':'bgry'}" style="font-size:13px">${H.e(r.status||'-')}</span>`,
         H.e(r.vendor_name||'-'),H.e(r.audit_type||'-'),H.e(r.plan_date||'-'),
         H.e(r.actual_date||'-'),H.e(r.auditor||'-'),H.e(String(r.score??'-')),H.e(r.next_date||'-')],
     },
@@ -2615,7 +2615,7 @@ var SearchPop=window.SearchPop={
 
     /* 날짜 퀵버튼 */
     const qbtnsHtml=cfg.quickDate?`<div style="display:flex;gap:3px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--bd)">
-      <span style="font-size:12px;color:var(--tm);font-weight:600;margin-right:4px">기간:</span>
+      <span style="font-size:13px;color:var(--tm);font-weight:600;margin-right:4px">기간:</span>
       ${[['week','이번주'],['month','이번달'],['last_month','지난달'],['h1','상반기'],['h2','하반기'],['q1','1분기'],['q2','2분기'],['q3','3분기'],['q4','4분기']].map(([k,l])=>`<button class="btn bxs bout" onclick="(function(){const [f,t]=DateRange.get('${k}');const fe=document.getElementById('si_from'),te=document.getElementById('si_to');if(fe)fe.value=f;if(te)te.value=t;SearchPop.search();})()">${l}</button>`).join('')}
     </div>`:'';
 
@@ -2646,7 +2646,7 @@ var SearchPop=window.SearchPop={
     const data=cfg.get(f);
     const result=document.getElementById('spResult');
     document.getElementById('spInfo').textContent=`검색 결과: 총 ${data.length.toLocaleString()}건`;
-    if(!data.length){result.innerHTML=`<div class="sp-empty"><div class="sp-empty-icon">📭</div><div style="font-weight:600;margin-bottom:4px">검색 결과가 없습니다.</div><div style="font-size:12px">조건을 변경해 보세요.</div></div>`;return}
+    if(!data.length){result.innerHTML=`<div class="sp-empty"><div class="sp-empty-icon">📭</div><div style="font-weight:600;margin-bottom:4px">검색 결과가 없습니다.</div><div style="font-size:13px">조건을 변경해 보세요.</div></div>`;return}
     result.innerHTML=`<table><thead><tr>${cfg.cols.map(c=>`<th>${H.e(c)}</th>`).join('')}</tr></thead><tbody>${data.map((r,i)=>`<tr onclick="SearchPop._rowClick(${i})">${cfg.row(r).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     this._curData=data;
   },
@@ -2899,8 +2899,8 @@ const GeminiAI={
       tableRows.forEach((row,i)=>{
         const cells = row.split('|').map(c=>c.trim()).filter(c=>c && !c.match(/^[-:]+$/));
         if(!cells.length) return;
-        if(i===0) th=`<tr>${cells.map(c=>`<th style="padding:5px 10px;background:var(--bg2);border:1px solid var(--brd);font-size:12px">${c}</th>`).join('')}</tr>`;
-        else if(!row.match(/^\|[\s\-:|]+\|/)) trs+=`<tr>${cells.map(c=>`<td style="padding:5px 10px;border:1px solid var(--brd);font-size:12px">${renderInline(c)}</td>`).join('')}</tr>`;
+        if(i===0) th=`<tr>${cells.map(c=>`<th style="padding:5px 10px;background:var(--bg2);border:1px solid var(--brd);font-size:13px">${c}</th>`).join('')}</tr>`;
+        else if(!row.match(/^\|[\s\-:|]+\|/)) trs+=`<tr>${cells.map(c=>`<td style="padding:5px 10px;border:1px solid var(--brd);font-size:13px">${renderInline(c)}</td>`).join('')}</tr>`;
       });
       html+=`<table style="border-collapse:collapse;width:100%;margin:8px 0">${th}${trs}</table>`;
       tableRows=[];
@@ -2909,37 +2909,37 @@ const GeminiAI={
     const renderInline = t => t
       .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
       .replace(/\*(.+?)\*/g,'<em>$1</em>')
-      .replace(/`(.+?)`/g,'<code style="background:var(--bg2);padding:1px 4px;border-radius:3px;font-size:12px">$1</code>');
+      .replace(/`(.+?)`/g,'<code style="background:var(--bg2);padding:1px 4px;border-radius:3px;font-size:13px">$1</code>');
 
     for(let raw of lines){
       const line = raw.trimEnd();
       if(line.startsWith('|')){
         if(!inTable){inTable=true; flushList();} tableRows.push(line); continue;
       } else if(inTable){ flushTable(); inTable=false; }
-      if(line.startsWith('### ')){flushList();html+=`<h4 style="margin:14px 0 5px;font-size:13px;color:var(--text)">${renderInline(line.slice(4))}</h4>`;continue;}
-      if(line.startsWith('## ')){flushList();html+=`<h3 style="margin:16px 0 6px;font-size:14px;color:var(--text)">${renderInline(line.slice(3))}</h3>`;continue;}
-      if(line.startsWith('# ')){flushList();html+=`<h2 style="margin:18px 0 8px;font-size:15px;color:var(--text)">${renderInline(line.slice(2))}</h2>`;continue;}
+      if(line.startsWith('### ')){flushList();html+=`<h4 style="margin:14px 0 5px;font-size:14px;color:var(--text)">${renderInline(line.slice(4))}</h4>`;continue;}
+      if(line.startsWith('## ')){flushList();html+=`<h3 style="margin:16px 0 6px;font-size:15px;color:var(--text)">${renderInline(line.slice(3))}</h3>`;continue;}
+      if(line.startsWith('# ')){flushList();html+=`<h2 style="margin:18px 0 8px;font-size:16px;color:var(--text)">${renderInline(line.slice(2))}</h2>`;continue;}
       if(line.match(/^[-*_]{3,}$/)){flushList();html+='<hr style="border:none;border-top:1px solid var(--brd);margin:10px 0">';continue;}
       const liMatch = line.match(/^(\s*)[*\-+] (.+)/);
       if(liMatch){
         if(!inList){html+='<ul style="margin:6px 0;padding-left:18px">'; inList=true;}
-        html+=`<li style="margin:3px 0;font-size:13px">${renderInline(liMatch[2])}</li>`; continue;
+        html+=`<li style="margin:3px 0;font-size:14px">${renderInline(liMatch[2])}</li>`; continue;
       }
       const olMatch = line.match(/^\d+\.\s(.+)/);
       if(olMatch){
         if(!inList){html+='<ul style="margin:6px 0;padding-left:18px;list-style:decimal">'; inList=true;}
-        html+=`<li style="margin:3px 0;font-size:13px">${renderInline(olMatch[1])}</li>`; continue;
+        html+=`<li style="margin:3px 0;font-size:14px">${renderInline(olMatch[1])}</li>`; continue;
       }
       if(!line.trim()){flushList();html+='<div style="height:6px"></div>';continue;}
-      if(line.startsWith('> ')){flushList();html+=`<div style="border-left:3px solid #fbbf24;padding:4px 10px;margin:4px 0;color:var(--muted);font-size:12px">${renderInline(line.slice(2))}</div>`;continue;}
+      if(line.startsWith('> ')){flushList();html+=`<div style="border-left:3px solid #fbbf24;padding:4px 10px;margin:4px 0;color:var(--muted);font-size:13px">${renderInline(line.slice(2))}</div>`;continue;}
       flushList();
-      html+=`<div style="font-size:13px;line-height:1.8;margin:2px 0">${renderInline(line)}</div>`;
+      html+=`<div style="font-size:14px;line-height:1.8;margin:2px 0">${renderInline(line)}</div>`;
     }
     flushList();
     if(inTable) flushTable();
 
     const usageTxt = usage
-      ?`<span style="font-size:12px;color:var(--muted);display:flex;gap:12px;align-items:center">
+      ?`<span style="font-size:13px;color:var(--muted);display:flex;gap:12px;align-items:center">
           <span>🤖 ${usage.model||'Groq'}</span>
           <span>📊 ${(usage.promptTokens||0).toLocaleString()} → ${(usage.outputTokens||0).toLocaleString()} 토큰</span>
         </span>`
@@ -3201,8 +3201,8 @@ window.QmsChat = {
     div.className = `ai-chat-msg ${role==='user'?'ai-msg-user':'ai-msg-ai'}`;
     /* 간단 마크다운 렌더 */
     div.innerHTML = content
-      .replace(/^### (.+)$/gm,'<b style="font-size:12px;color:var(--muted)">$1</b>')
-      .replace(/^## (.+)$/gm,'<b style="font-size:13px">$1</b>')
+      .replace(/^### (.+)$/gm,'<b style="font-size:13px;color:var(--muted)">$1</b>')
+      .replace(/^## (.+)$/gm,'<b style="font-size:14px">$1</b>')
       .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
       .replace(/\n/g,'<br>');
     wrap.appendChild(div);
