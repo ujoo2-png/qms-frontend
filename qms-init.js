@@ -59,8 +59,9 @@ function setupHotkeys(){
         document.querySelector('#gmo .btn-f8')?.click();
     }
     else if(ev.key==='Escape'){
+      if(ev.isComposing) return;   /* [v2.259] 한글 입력(조합) 중 ESC 무시 */
       if(!document.getElementById('spOverlay').classList.contains('hidden'))SearchPop.close();
-      else Modal.close();
+      else Modal.tryDismiss();   /* [v2.259] 작성 중인 창은 ESC로 닫히지 않음 */
     }
   });
   // Search 팝업 Enter → search

@@ -71,7 +71,8 @@ const Toast={
 
 /* ══ 모달 ══ */
 const Modal={
-  open({title,body,foot='',size='mlg'}={}){
+  open({title,body,foot='',size='mlg',lock}={}){
+    this._lock=lock;   /* [v2.259] true=항상 보호, false=보호 안 함, 생략=입력칸 유무로 자동 판단 */
     const box=document.getElementById('gmoBox');
     const mo=document.getElementById('gmo');
     /* 버그수정: 드래그 후 남은 인라인 스타일 완전 초기화
@@ -83,6 +84,9 @@ const Modal={
     document.getElementById('mBody').innerHTML=body||'';
     document.getElementById('mFoot').innerHTML=foot;
     mo.classList.remove('hidden');
+    /* [v2.259] 작성 보호: 입력 상태 초기화 + 뒤로가기/배경 휠 보호 바인딩 */
+    this._dirty=false; this._dn=false; this._hintAt=0;
+    this._bindGuards(); this._pushGuard();
     // 헤더 드래그 재바인딩 (매 open마다)
     const hd=box.querySelector('.mhd');
     if(hd) hd._dragBound=false;
@@ -95,7 +99,62 @@ const Modal={
     // 인라인 스타일 초기화 → 다음 open시 중앙 배치 보장
     box.removeAttribute('style');
     mo.removeAttribute('style');
+    this._dirty=false; this._popGuard();   /* [v2.259] */
   },
+  /* ════════════════════════════════════════════════════════════════
+     [v2.259] 작성 중 팝업 보호 — 전체 메뉴 공통
+     근본원인: ① 배경(바깥) 클릭 ② ESC ③ 입력 중 마우스를 놓은 위치가 배경(드래그 선택 후 mouseup)
+              ④ 브라우저 뒤로가기(마우스 뒤로 버튼·Alt+←) ⑤ 새로고침/탭 닫기 가 모두 창을 즉시 닫거나 입력을 날림
+     정책: 입력칸이 있는 창(작성/수정 폼)은 ①②③④로 절대 닫히지 않고(살짝 흔들며 안내),
+           ✕ 버튼은 입력이 있으면 확인 후 닫음, [취소]/[저장] 등 명시적 버튼은 기존대로 즉시 동작.
+           입력칸이 없는 창(확인/안내)은 기존처럼 ESC·배경 클릭으로 닫힘.
+     ════════════════════════════════════════════════════════════════ */
+  _dirty:false,_dn:false,_hist:false,_skipPop:0,_hintAt:0,_bound:false,
+  _isOpen(){ const m=document.getElementById('gmo'); return !!m&&!m.classList.contains('hidden'); },
+  _isForm(){
+    if(this._lock===true) return true; if(this._lock===false) return false;   /* open({lock}) 명시 지정 우선 */
+    const b=document.getElementById('mBody'); if(!b) return false;
+    const f=b.querySelectorAll('input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]):not([readonly]):not([disabled]),textarea:not([readonly]):not([disabled]),select:not([disabled])');
+    if(!f.length) return false;
+    /* 검색창 하나뿐인 선택/조회 창은 작성 폼이 아니므로 기존처럼 ESC·배경 클릭으로 닫힘 */
+    if(f.length===1&&f[0].tagName==='INPUT'&&(f[0].type==='search'||/검색|search|kw|filter|keyword/i.test((f[0].id||'')+(f[0].placeholder||'')+(f[0].name||'')))) return false;
+    return true;
+  },
+  _nudge(msg){
+    const box=document.getElementById('gmoBox'); if(!box) return;
+    box.classList.remove('mb-shake'); void box.offsetWidth; box.classList.add('mb-shake');
+    setTimeout(()=>box.classList.remove('mb-shake'),450);
+    const now=Date.now();
+    if(now-this._hintAt>8000){ this._hintAt=now;
+      try{ Toast.show(msg||'작성 중인 창은 바깥 클릭·ESC로 닫히지 않습니다. 닫으려면 [취소] 또는 ✕ 버튼을 사용하세요.','info',3500); }catch(e){} }
+  },
+  /* ESC·배경 클릭: 작성 창이면 유지, 확인/안내 창이면 닫기 */
+  tryDismiss(){ if(!this._isOpen()) return; if(this._isForm()){ this._nudge(); return; } this.close(); },
+  /* 헤더 ✕: 입력한 내용이 있으면 확인 후 닫기 */
+  requestClose(){
+    if(this._isOpen()&&this._isForm()&&this._dirty&&!window.confirm('작성 중인 내용이 있습니다.\n닫으면 입력한 내용이 사라집니다. 닫을까요?')) return;
+    this.close();
+  },
+  _onDown(e){ this._dn=(e.target===e.currentTarget); },
+  _onBackdrop(e){ const ok=(e.target===e.currentTarget)&&this._dn; this._dn=false; if(ok) this.tryDismiss(); },
+  _bindGuards(){
+    if(this._bound) return; this._bound=true;
+    const mo=document.getElementById('gmo');
+    const mark=e=>{ if(Modal._isOpen()&&e.target&&e.target.closest&&e.target.closest('#mBody')) Modal._dirty=true; };   /* 닫힌 뒤 blur로 발생하는 change 무시 */
+    mo.addEventListener('input',mark,true); mo.addEventListener('change',mark,true);
+    /* 배경 위에서 휠을 돌려도 뒤쪽 화면이 스크롤되지 않게 */
+    mo.addEventListener('wheel',e=>{ if(e.target===mo) e.preventDefault(); },{passive:false});
+    window.addEventListener('beforeunload',e=>{ if(Modal._isOpen()&&Modal._isForm()&&Modal._dirty){ e.preventDefault(); e.returnValue=''; return ''; } });
+    window.addEventListener('popstate',()=>{
+      if(Modal._skipPop>0){ Modal._skipPop--; return; }
+      if(!Modal._isOpen()) return;
+      Modal._hist=false;
+      if(Modal._isForm()){ Modal._pushGuard(); Modal._nudge('뒤로 가기로는 작성 중인 창이 닫히지 않습니다. [취소] 또는 ✕ 버튼을 사용하세요.'); }
+      else Modal.close();
+    });
+  },
+  _pushGuard(){ if(this._hist) return; try{ history.pushState({qmsModal:1},''); this._hist=true; }catch(e){} },
+  _popGuard(){ if(!this._hist) return; this._hist=false; this._skipPop++; try{ history.back(); }catch(e){ this._skipPop=0; } },
   /* 모달 드래그 이동 — 헤더(.mhd) 잡고 이동, 화면 밖 이탈 방지 */
   _initDrag(box){
     const hd=box.querySelector('.mhd');
