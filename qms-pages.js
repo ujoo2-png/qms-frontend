@@ -1,3 +1,10 @@
+/* [v2.262] 변경이력:
+   ① [내 정보] 상단 원형 아바타 클릭 → 기본 아바타 12종 / 내 사진(PNG·JPG·WEBP, 2MB) / 기본(이름 글자) 선택
+   ② [내 정보]에 서명 이미지 입력란 추가(PNG·JPG, 2MB, 삭제 가능)
+   ③ [설정→사용자 관리→사용자 수정]과 같은 공통 부품(_avBox/_avPanel/_sigBlock) 사용 → 두 화면이 항상 동일하게 동작·저장
+   ④ 선택한 아바타는 홈 프로필 버튼·좌측 사용자 표시(#uav)에 즉시 반영(_avApplyAll)
+   ⑤ users.avatar 컬럼 미배포 시: avatar 만 저장하지 않고 원인·조치 안내(다른 정보는 정상 저장) — 구형 DB 오류 방지
+   ⑥ SQL: v2.262_user_avatar.sql (컬럼 추가 + 본인 수정 허용 목록에 avatar 추가) */
 /* [v2.260] 변경이력:
    1. 파일 미리보기: 외부 Google Docs Viewer 의존 제거 → _pvRender(공통)로 앱이 파일을 직접 받아 표시
       (xlsx/xls/csv=시트 탭+표, docx=변환 표시, pdf=Blob, pptx/ppt/doc=Office Online 보조, 실패 시 원인+조치+다운로드). 문서·교정 분할 뷰 공통.
@@ -111,7 +118,7 @@ async home(){
         <div id="wfInsightPanel" style="background:rgba(254,243,199,0.6);border:1px solid #fbbf24;border-radius:8px;padding:6px 10px;margin:6px 0;min-height:20px"></div>
         <!-- A안: 👤 이름(개인정보수정) + 🚪 로그아웃 버튼 나란히 -->
         <div class="hw-profile-btn" onclick="Pages._profileEdit()" title="개인정보 수정">
-          <div class="hw-profile-avatar">${H.e(loginUser.name.charAt(0))}</div>
+          <div class="hw-profile-avatar" style="${Pages._avStyle(loginUser)}">${Pages._avText(loginUser)}</div>
           <span class="hw-profile-name">${H.e(loginUser.name)}</span>
         </div>
         <div class="hw-logout-btn" onclick="Auth.logout()" title="로그아웃">
@@ -645,6 +652,95 @@ async _changePw(){
 /* ── 개인정보 팝업 ──
    [v2.394] 2-B: 로그인 사용자 실제 정보 표시
    Auth._u에서 직접 읽어 항상 최신 정보 반영 */
+/* ════════════════════════════════════════════════════════════════════════
+   [v2.262] 아바타·서명 공통 부품 — [내 정보]와 [설정→사용자 관리→사용자 수정]이 같은 부품을 사용(항상 동일하게 동작)
+   저장값(users.avatar): 'a1'~'a12' = 기본 아바타 / 'img:https://…' = 내 사진 / 빈 값 = 이름 첫 글자(기존 표시)
+   ※ users.avatar 컬럼은 v2.262_user_avatar.sql 실행 후 사용 가능 — 미실행 시 저장하지 않고 이유를 안내한다.
+   ════════════════════════════════════════════════════════════════════════ */
+_AV:[
+  {id:'a1', e:'🐶',bg:'#fde68a'},{id:'a2', e:'🐱',bg:'#fecaca'},{id:'a3', e:'🐰',bg:'#fbcfe8'},
+  {id:'a4', e:'🐼',bg:'#e2e8f0'},{id:'a5', e:'🦊',bg:'#fed7aa'},{id:'a6', e:'🐯',bg:'#fef08a'},
+  {id:'a7', e:'🐸',bg:'#bbf7d0'},{id:'a8', e:'🐧',bg:'#bae6fd'},{id:'a9', e:'🦉',bg:'#ddd6fe'},
+  {id:'a10',e:'🐳',bg:'#a5f3fc'},{id:'a11',e:'🦄',bg:'#f5d0fe'},{id:'a12',e:'🌻',bg:'#fde68a'}
+],
+_avPhoto(u){const v=(u&&u.avatar)||'';if(typeof v==='string'&&v.indexOf('img:')===0){const url=v.slice(4);if(/^https:\/\/[^\s"'()<>\\]+$/.test(url))return url;}return '';},
+_avStyle(u){   /* 동그라미 배경 스타일 — 기본(글자)이면 '' (기존 CSS 그라디언트 사용) */
+  const ph=Pages._avPhoto(u);if(ph)return 'background:url("'+ph+'") center/cover #f1f5f9;color:transparent';
+  const a=Pages._AV.find(x=>x.id===(u&&u.avatar));if(a)return 'background:'+a.bg;
+  return '';
+},
+_avText(u){const ph=Pages._avPhoto(u);if(ph)return '';const a=Pages._AV.find(x=>x.id===(u&&u.avatar));if(a)return a.e;return H.e(((u&&(u.name||u.username))||'?').charAt(0));},
+_avFill(el,u){if(!el)return;el.style.background='';el.style.color='';const st=Pages._avStyle(u);if(st){st.split(';').forEach(kv=>{const i=kv.indexOf(':');if(i>0)el.style.setProperty(kv.slice(0,i).trim(),kv.slice(i+1).trim());});}el.innerHTML=Pages._avText(u);},
+_avApplyAll(){   /* 상단/좌측/홈의 내 아바타를 한 번에 갱신 */
+  const u=Auth._u;if(!u)return;
+  Pages._avFill(document.getElementById('uav'),u);
+  document.querySelectorAll('.hw-profile-avatar').forEach(el=>Pages._avFill(el,u));
+},
+_avReady(){return [...(DB.users||[]),Auth._u].some(x=>x&&typeof x==='object'&&('avatar' in x));},
+_avBox(u,sz){return '<div id="avCur" onclick="Pages._avToggle()" title="클릭하여 아바타 선택" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(sz*0.45)+'px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3b82f6,#6366f1);cursor:pointer;position:relative;margin:0 auto;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;'+Pages._avStyle(u)+'">'+Pages._avText(u)+'<span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid #cbd5e1;font-size:13px;line-height:18px;text-align:center;color:#475569">✎</span></div>';},
+_avPanel(){
+  window._avSel=undefined;window._avFile=null;window._sigDel=false;
+  const btn='border:2px solid transparent;border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
+  return '<div id="avPanel" style="display:none;margin:10px auto 4px;padding:10px;border:1px solid var(--bd,#e2e8f0);border-radius:10px;background:#f8fafc;max-width:360px">'
+    +'<div style="font-size:13px;color:#64748b;margin-bottom:6px;text-align:left">기본 아바타 12종 중 선택하거나, 내 사진을 올릴 수 있습니다.</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;justify-items:center">'
+    +Pages._AV.map(a=>'<button type="button" id="avb_'+a.id+'" title="'+a.id+'" style="'+btn+';background:'+a.bg+'" onclick="Pages._avSet(\''+a.id+'\')">'+a.e+'</button>').join('')
+    +'</div><div style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap">'
+    +'<label class="btn bout bsm" style="cursor:pointer">📷 내 사진<input type="file" id="av_file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="Pages._avFilePick(this)"></label>'
+    +'<button type="button" class="btn bout bsm" onclick="Pages._avSet(\'\')">기본(이름 글자)</button></div>'
+    +'<div id="avMsg" style="font-size:13px;color:#64748b;margin-top:6px"></div></div>';
+},
+_avToggle(){const p=document.getElementById('avPanel');if(p)p.style.display=p.style.display==='none'?'block':'none';},
+_avShow(v,blob){
+  const el=document.getElementById('avCur');if(!el)return;
+  const u={avatar:v,name:el.dataset.nm||''};
+  const tmpl=blob?'background:url("'+blob+'") center/cover #f1f5f9;color:transparent':Pages._avStyle(u);
+  el.style.background=tmpl?'':'linear-gradient(135deg,#3b82f6,#6366f1)';
+  if(tmpl)tmpl.split(';').forEach(kv=>{const i=kv.indexOf(':');if(i>0)el.style.setProperty(kv.slice(0,i).trim(),kv.slice(i+1).trim());});
+  if(!blob)el.style.color=Pages._AV.find(a=>a.id===v)?'':'#fff';
+  const badge=el.querySelector('span');
+  el.firstChild&&el.firstChild.nodeType===3&&el.removeChild(el.firstChild);
+  if(!blob)el.insertAdjacentHTML('afterbegin',Pages._avText(u));
+  const m=document.getElementById('avMsg');if(m)m.textContent=v===''&&!blob?'기본(이름 글자)로 변경 예정 — 저장해야 적용됩니다.':'선택됨 — 저장해야 적용됩니다.';
+},
+_avSet(v){window._avSel=v;window._avFile=null;Pages._avShow(v,null);},
+_avFilePick(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const m=document.getElementById('avMsg');
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){if(m)m.textContent='사진 형식 오류: PNG·JPG·WEBP 파일만 사용할 수 있습니다. 다른 파일을 선택하세요.';inp.value='';return;}
+  if(f.size>2*1024*1024){if(m)m.textContent='사진 용량 초과: '+(f.size/1048576).toFixed(1)+'MB — 2MB 이하로 줄여서 다시 선택하세요.';inp.value='';return;}
+  window._avSel='__file';window._avFile=f;Pages._avShow('__file',URL.createObjectURL(f));
+},
+async _avResolve(){   /* 저장 직전 호출 — {changed,value}. 컬럼 미배포 시 changed:false + 안내 */
+  const sel=window._avSel;if(sel===undefined)return{changed:false};
+  if(!Pages._avReady()){Toast.show('아바타는 저장되지 않았습니다. 원인: DB에 avatar 컬럼이 없습니다. 조치: 관리자가 v2.262_user_avatar.sql 을 실행한 뒤 다시 시도하세요. (다른 정보는 저장됩니다)','warn',9000);return{changed:false};}
+  if(sel==='__file'&&window._avFile){
+    const up=await SB.uploadFile('avatar',window._avFile);
+    if(up&&up.url)return{changed:true,value:'img:'+up.url};
+    Toast.show('사진 업로드 실패 — 아바타는 변경되지 않았습니다. (다른 정보는 저장됩니다)','warn',6000);return{changed:false};
+  }
+  return{changed:true,value:sel};
+},
+_sigBlock(url){   /* 서명 이미지 입력 — 두 화면 공통(입력 id 동일: uf_sig) */
+  return '<div id="sigBox" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+   +'<span id="sigPrev">'+(url?'<img src="'+H.e(url)+'" alt="서명" style="height:44px;max-width:120px;object-fit:contain;border:1px solid var(--brd);border-radius:6px;background:#fff;padding:2px">':'<span style="font-size:13px;color:var(--tm)">등록된 서명 없음</span>')+'</span>'
+   +(url?'<button type="button" id="sigDelBtn" class="btn bxs bred bsm" onclick="Pages._sigDelete()">🗑️ 삭제</button>':'')
+   +'<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:13px;color:var(--muted)">🖊️ 이미지 선택<input type="file" id="uf_sig" accept="image/png,image/jpeg" style="display:none" onchange="Pages._sigChosen(this)"></label>'
+   +'<span id="sigMsg" style="font-size:13px;color:var(--pri)"></span></div>';
+},
+_sigChosen(inp){
+  const f=inp.files&&inp.files[0];const m=document.getElementById('sigMsg');if(!f)return;
+  if(!/^image\/(png|jpeg)$/.test(f.type)){if(m){m.style.color='var(--err)';m.textContent='형식 오류: PNG·JPG만 가능합니다. 다른 파일을 선택하세요.';}inp.value='';return;}
+  if(f.size>2*1024*1024){if(m){m.style.color='var(--err)';m.textContent='용량 초과('+(f.size/1048576).toFixed(1)+'MB): 2MB 이하로 줄여서 선택하세요.';}inp.value='';return;}
+  window._sigDel=false;const pv=document.getElementById('sigPrev');
+  if(pv)pv.innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="서명 미리보기" style="height:44px;max-width:120px;object-fit:contain;border:1px solid var(--brd);border-radius:6px;background:#fff;padding:2px">';
+  if(m){m.style.color='var(--pri)';m.textContent=f.name+' (저장 시 적용)';}
+},
+_sigDelete(){
+  window._sigDel=true;const inp=document.getElementById('uf_sig');if(inp)inp.value='';
+  const pv=document.getElementById('sigPrev');if(pv)pv.style.opacity='0.3';
+  const m=document.getElementById('sigMsg');if(m){m.style.color='var(--err)';m.textContent='(삭제 예정 — 저장 시 적용)';}
+},
 _profileEdit(){
   /* Auth._u가 없으면 sessionStorage에서 복원 */
   let user=Auth._u;
@@ -656,7 +752,8 @@ _profileEdit(){
   const roleMap={admin:'관리자',manager:'매니저',user:'사용자',viewer:'뷰어'};
   Modal.open({title:'👤 내 정보',size:'mmd',
     body:`<div style="text-align:center;margin-bottom:18px">
-      <div style="width:56px;height:56px;background:linear-gradient(135deg,#3b82f6,#6366f1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;margin:0 auto 8px">${H.e((user.name||user.username||'?').charAt(0))}</div>
+      ${Pages._avBox(user,64).replace('id="avCur"','id="avCur" data-nm="'+H.e(user.name||user.username||'')+'"')}
+      ${Pages._avPanel()}
       <div style="font-size:16px;font-weight:700;margin-bottom:2px">${H.e(user.name||user.username)}</div>
       <div style="font-size:13px;color:#64748b">${H.e(user.username)} · ${roleMap[user.role]||user.role||''}</div>
     </div>
@@ -675,6 +772,9 @@ _profileEdit(){
         <input class="fc" id="pf_pw" type="password" placeholder="변경 시만 입력 (8자 이상)"></div>
       <div class="fgroup ff"><label class="fl">비밀번호 확인</label>
         <input class="fc" id="pf_pw2" type="password" placeholder="변경 시만 입력"></div>
+      <!-- [v2.262] 서명 이미지 — 사용자 수정 창과 동일 부품 -->
+      <div class="fgroup ff" style="grid-column:1/-1"><label class="fl">서명 이미지 <span style="font-size:13px;color:var(--tm);font-weight:400">(결재란 출력용)</span></label>
+        ${Pages._sigBlock(user.signature_url)}</div>
     </div>`,
     foot:`<button class="btn bout" onclick="Modal.close()">취소</button>
           <button class="btn bpri" onclick="Pages._profileSave(${user.id||'null'},'${H.e(user.username)}')">저장</button>`
@@ -962,6 +1062,19 @@ async _profileSave(userId, username){
   const today=H.today();
   const patch={name, department:g('pf_dept'), tel:g('pf_tel'), email, updated_at:today};
   if(pw) patch.password=await H.sha256(pw);
+  /* [v2.262] 서명 이미지 업로드/삭제 + 아바타 — 사용자 수정 창(_uSave)과 같은 규칙 */
+  {
+    let sig=Auth._u?.signature_url||null;
+    if(window._sigDel){sig=null;window._sigDel=false;}
+    const sEl=document.getElementById('uf_sig');
+    if(sEl?.files?.length){
+      const up=await SB.uploadFile('signature',sEl.files[0]);
+      if(up?.url) sig=up.url; else Toast.show('서명 이미지 업로드 실패. 다른 정보는 저장됩니다.','warn');
+    }
+    if(sig!==(Auth._u?.signature_url||null)) patch.signature_url=sig;
+    const av=await Pages._avResolve();
+    if(av.changed) patch.avatar=av.value;
+  }
   /* [v2.256] 가상 admin 세션 전용 처리 제거 — 모든 계정은 DB(users)로만 수정 */
   if(!userId||userId==='null'){Toast.show('사용자 정보를 찾을 수 없습니다. 다시 로그인하세요.','err');return;}
   {
@@ -980,6 +1093,7 @@ async _profileSave(userId, username){
   if(tbuser) tbuser.textContent=name;
   const uname=document.getElementById('uname');
   if(uname) uname.textContent=name;
+  Pages._avApplyAll();   /* [v2.262] 아바타 즉시 반영 */
   Toast.show('개인정보가 수정되었습니다.','ok');
   Modal.close();
 },
@@ -1722,6 +1836,11 @@ _uForm(row=null){
   Modal.open({title:e?'👤 사용자 수정':'👤 사용자 등록',size:'mlg',
     body:`
     <div style="padding:4px 0">
+      <!-- [v2.262] 아바타 — 내 정보와 같은 부품(원을 클릭하여 선택) -->
+      <div style="text-align:center;margin-bottom:12px">
+        ${Pages._avBox(row||{name:''},56).replace('id="avCur"','id="avCur" data-nm="'+H.e(row?.name||'')+'"')}
+        ${Pages._avPanel()}
+      </div>
       <!-- 아이디 / 이름 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
@@ -1753,20 +1872,10 @@ _uForm(row=null){
           <input class="fc" id="uf_pw2" type="password" placeholder="${e?'변경 시만 입력':''}">
         </div>
       </div>
-      <!-- 서명 이미지 [v2.145] — 향후 출력물 결재란에 사용 -->
+      <!-- 서명 이미지 [v2.145] — 향후 출력물 결재란에 사용 / [v2.262] 내 정보와 같은 공통 부품 사용 -->
       <div style="margin-bottom:12px">
         <label style="font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:4px">서명 이미지 <span style="font-size:13px;color:var(--tm);font-weight:400">(결재란 출력용)</span></label>
-        <div style="display:flex;align-items:center;gap:10px">
-          ${row?.signature_url
-            ?`<img src="${H.e(row.signature_url)}" alt="서명" style="height:44px;max-width:120px;object-fit:contain;border:1px solid var(--brd);border-radius:6px;background:#fff;padding:2px">
-               <button type="button" class="btn bxs bred bsm" onclick="window._sigDel=true;this.previousElementSibling.style.opacity='0.3';this.nextElementSibling.textContent='(삭제 예정)'">🗑️ 삭제</button>
-               <span style="font-size:13px;color:var(--err)"></span>`
-            :'<span style="font-size:13px;color:var(--tm)">등록된 서명 없음</span>'}
-          <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px dashed var(--brd);border-radius:6px;cursor:pointer;font-size:13px;color:var(--muted)">
-            🖊️ 이미지 선택<input type="file" id="uf_sig" accept="image/png,image/jpeg,image/jpg" style="display:none"
-              onchange="this.closest('div').nextElementSibling?.remove();var n=document.createElement('span');n.style.cssText='font-size:13px;color:var(--pri);margin-left:4px';n.textContent=this.files[0]?.name||'';this.closest('label').insertAdjacentElement('afterend',n)">
-          </label>
-        </div>
+        ${Pages._sigBlock(row?.signature_url)}
       </div>
       <!-- 부서 / 연락처 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
@@ -1871,6 +1980,8 @@ async _uSave(id){
     if(up?.url) signature_url=up.url;
     else Toast.show('서명 이미지 업로드 실패. 다른 정보는 저장됩니다.','warn');
   }
+  /* [v2.262] 아바타 — 컬럼 미배포면 저장하지 않고 안내(_avResolve) */
+  const _av=await Pages._avResolve();
   const row={
     username:uid, name,
     department:g('uf_dept'), tel:g('uf_tel'), email,
@@ -1879,6 +1990,7 @@ async _uSave(id){
     active:Number(document.getElementById('uf_active')?.value||1),
     signature_url,
   };
+  if(_av.changed) row.avatar=_av.value;   /* [v2.262] */
   // password 해시 포함 (신규 등록 시 필수, 수정 시 입력한 경우만)
   if(pwHash) row.password=pwHash;
   if(id){
@@ -1893,6 +2005,7 @@ async _uSave(id){
     /* [v2.394] admin 계정 이메일 수정 시 로그인창 footer 반영 */
     if(Auth._u&&Auth._u.role==='admin'&&Auth._u.id===id){
       Auth._u={...Auth._u,..._rowC};
+      Pages._avApplyAll();   /* [v2.262] */
       sessionStorage.setItem('qms_auth',JSON.stringify({cur:Auth._cur||'user',u:Auth._u,tok:Auth._tok||null}));
       const eSpan=document.getElementById('adminContactEmail');
       if(eSpan&&email) eSpan.textContent=email;

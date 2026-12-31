@@ -102,6 +102,7 @@ function setupHotkeys(){
         const el=document.getElementById(id);
         if(el)el.textContent=[(u.name||u.username||'?')[0],u.name||u.username,roleLabel[u.role]||'사용자',u.name||u.username][i];
       });
+    try{ if(typeof Pages!=='undefined'&&Pages._avApplyAll) Pages._avApplyAll(); }catch(e){}   /* [v2.262] 아바타 반영 */
       /* [v2.102] pw 먼저 설정 → app 표시 시 홈 초기화면 노출 방지 */
       const pw=document.getElementById('pw');
       if(pw) pw.innerHTML='<div style="padding:60px;text-align:center;color:var(--tm);font-size:15px">⏳ 데이터 불러오는 중...</div>';

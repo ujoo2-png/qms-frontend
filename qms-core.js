@@ -332,6 +332,7 @@ const Auth={
       const e=document.getElementById(el);
       if(e)e.textContent=[(user.name||user.username||'?')[0],user.name||user.username,roleLabel[user.role]||'사용자',user.name||user.username][i];
     });
+    try{ if(typeof Pages!=='undefined'&&Pages._avApplyAll) Pages._avApplyAll(); }catch(e){}   /* [v2.262] 아바타 반영 */
     /* [v2.394] 최근 로그인 시각 SB 업데이트 */
     /* [v2.257] 서버 로그인은 last_login 을 서버가 기록(users 쓰기 잠금 대비). 구형 경로에서만 직접 갱신 */
     if(_sb&&user.id&&!tok) _sb.from('users').update({last_login:H.today()}).eq('id',user.id).then(()=>{});
