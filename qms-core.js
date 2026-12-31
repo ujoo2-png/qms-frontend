@@ -838,7 +838,7 @@ const UI={
     const unreadCnt=myMentions.filter(m=>!m.read).length;
     /* 헤더 배지 업데이트 */
     const mph=document.querySelector('.mph span');
-    if(mph) mph.innerHTML='🔔 멘션 알림'+(unreadCnt?` <span style="background:var(--err);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px">${unreadCnt}</span>`:'');
+    if(mph) mph.innerHTML='🔔 멘션 알림'+(unreadCnt?` <span style="background:var(--err);color:#fff;border-radius:10px;padding:1px 6px;font-size:12px">${unreadCnt}</span>`:'');
     if(!myMentions.length){
       list.innerHTML='<div style="text-align:center;padding:20px;color:var(--tm);font-size:12px">📭 멘션이 없습니다.</div>';
       return;
@@ -855,10 +855,10 @@ const UI={
         onclick="${mpopClick}">
         <div class="mpf" style="display:flex;align-items:center;gap:6px">
           ${unread?'<span style="width:6px;height:6px;background:#ef4444;border-radius:50%;display:inline-block;flex-shrink:0"></span>':''}
-          <span style="font-size:10px">${tIcon}</span>
+          <span style="font-size:12px">${tIcon}</span>
           <span style="font-weight:600">${H.e(m.from||'?')}</span>
-          <span style="color:var(--tm);font-size:10px">→ ${H.e((m._rcp&&m._rcp.length?m._rcp:[m.to]).slice(0,2).join(', '))}${(m._rcp||[]).length>2?' 외 '+((m._rcp||[]).length-2)+'명':''}</span>
-          <span style="margin-left:auto;font-size:9px;color:${pColor}">${m.priority==='urgent'?'🔴긴급':''}</span>
+          <span style="color:var(--tm);font-size:12px">→ ${H.e((m._rcp&&m._rcp.length?m._rcp:[m.to]).slice(0,2).join(', '))}${(m._rcp||[]).length>2?' 외 '+((m._rcp||[]).length-2)+'명':''}</span>
+          <span style="margin-left:auto;font-size:12px;color:${pColor}">${m.priority==='urgent'?'🔴긴급':''}</span>
         </div>
         <div class="mpt">${H.e((m.text||'').slice(0,50))}${(m.text||'').length>50?'…':''}</div>
         <div class="mpd">${dt}</div>
@@ -901,10 +901,10 @@ const Tbl={
     const from=(page-1)*ps+1, to=Math.min(page*ps,total);
     /* 정렬 화살표 */
     const sortArrow=(key)=>{
-      if(Tbl._sortKey!==key) return '<span style="opacity:.25;font-size:9px;margin-left:3px">↕</span>';
+      if(Tbl._sortKey!==key) return '<span style="opacity:.25;font-size:12px;margin-left:3px">↕</span>';
       return Tbl._sortDir===1
-        ?'<span style="color:var(--pri);font-size:10px;margin-left:3px">↑</span>'
-        :'<span style="color:var(--pri);font-size:10px;margin-left:3px">↓</span>';
+        ?'<span style="color:var(--pri);font-size:12px;margin-left:3px">↑</span>'
+        :'<span style="color:var(--pri);font-size:12px;margin-left:3px">↓</span>';
     };
     /* 헤더 — 클릭 정렬 */
     const ths=`<th class="tc"><input type="checkbox" onchange="Tbl.chkAll(this)"></th><th class="tn">No</th>${cols.map(col=>`<th style="${col.w?`width:${col.w}`:''}${col.align?`;text-align:${col.align}`:''}${col.key?';cursor:pointer;user-select:none':''}" onclick="${col.key?`Tbl._sort('${col.key}')`:''}">` +`<span style="${col.req?'color:#dc2626;font-weight:700':''}">` +col.label+`</span>${col.req?'<span style="color:#dc2626"> *</span>':''}${col.key?sortArrow(col.key):''}</th>`).join('')}`;
@@ -933,7 +933,7 @@ const Tbl={
           ${[10,20,50,100].map(n=>`<option value="${n}"${ps===n?' selected':''}>${n}건</option>`).join('')}
         </select>
         <div class="pb-wrap" style="display:flex;gap:2px">${bs.join('')}</div>
-        <div class="pi" style="flex-shrink:0;font-size:11px;color:var(--tm)">${from}–${to}/${total}건</div>
+        <div class="pi" style="flex-shrink:0;font-size:12px;color:var(--tm)">${from}–${to}/${total}건</div>
       </div>`;
     }
     /* [v2.394] 건수는 pager 안에 포함, 삭제버튼은 하단 별도 */
@@ -1042,7 +1042,7 @@ const Cmt={
               <div class="cav">${(c.author||c.from_name||'?').charAt(0)}</div>
               <div>
                 <div class="cun">${H.e(c.author||c.from_name||'사용자')}
-                  <span style="color:var(--tm);font-size:11px">${H.e(c.dept||c.from_dept||'')}</span>
+                  <span style="color:var(--tm);font-size:12px">${H.e(c.dept||c.from_dept||'')}</span>
                 </div>
                 <div class="cdt">${H.e(c.time||c.created_at||'')}</div>
               </div>
@@ -1220,9 +1220,9 @@ const FM={
           <div style="flex:1;min-width:0">
             <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
               ${canView?'📄':'📎'} ${H.e(f.name)}
-              ${f.isLocal?`<span style="font-size:10px;color:var(--acc);margin-left:6px;font-weight:400">로컬</span>`:''}
+              ${f.isLocal?`<span style="font-size:12px;color:var(--acc);margin-left:6px;font-weight:400">로컬</span>`:''}
             </div>
-            <div style="font-size:11px;color:var(--tm)">${f.size||''} · ${f.date||''}</div>
+            <div style="font-size:12px;color:var(--tm)">${f.size||''} · ${f.date||''}</div>
           </div>
           <div style="display:flex;gap:5px;flex-shrink:0">
             ${previewBtn}
@@ -1245,7 +1245,7 @@ const FM={
         <span style="font-size:22px">📁</span>
         <div>
           <div style="font-size:13px;font-weight:600">파일 선택 또는 드래그</div>
-          <div style="font-size:11px;color:var(--tm)">모든 형식 지원 (최대 50MB)</div>
+          <div style="font-size:12px;color:var(--tm)">모든 형식 지원 (최대 50MB)</div>
         </div>
         <input type="file" multiple style="display:none" onchange="FM.add('${k}',this)">
       </label>`,
@@ -1583,7 +1583,40 @@ const TopNav={
    ══════════════════════════════════════════════════════ */
 /* ══ 내비 ══ */
 const Nav={
+  _last:{page:'home',params:{}},_rfAt:0,
+  /* [v2.260] 공통 새로고침 — 상단 ⟳ 버튼·F5가 사용
+     근본원인: ① F5는 열려 있는 작성 창을 말없이 닫아(v2.259 보호와 충돌) 입력이 사라졌고 ② car_input 같은 전체 화면 작성 폼은
+     사이드바에 없어 F5 시 '홈'으로 이동했으며 ③ 일부 목록은 로그인 때 읽은 캐시(DB.*)를 써서 다른 사용자의 등록분이 안 보였음. */
+  _RF_DATA:{items:['items'],vendors:['vendors'],equip:['equip'],cal:['cals','equip'],msa:['equip'],car:['cars'],car_input:[],
+            users:['users'],mentions:['mentions'],nc:['nc'],docs:['docs']},
+  _RF_FORMS:['car_input'],
+  async refresh(){
+    if(!Auth._u) return;
+    /* ① 작성 중인 팝업이 있으면 새로고침하지 않음 */
+    if(Modal._isOpen()&&Modal._isForm()){
+      Modal._nudge('작성 중인 창이 열려 있어 새로고침할 수 없습니다. 저장 또는 취소한 뒤 다시 눌러 주세요.'); return;
+    }
+    const now=Date.now(); if(now-this._rfAt<2000) return; this._rfAt=now;   /* 연속 클릭 방지(무료 DB 요청 절약) */
+    const page=(this._last&&this._last.page)||sessionStorage.getItem('qms_page')||document.querySelector('.ni.active')?.dataset?.p||'home';
+    const params=(this._last&&this._last.params)||{};
+    /* ② 전체 화면 작성 폼은 확인 후 진행 */
+    if(this._RF_FORMS.includes(page)&&!window.confirm('작성 중인 내용이 있으면 새로고침 시 사라집니다.\n새로고침할까요?')) return;
+    const btn=document.getElementById('tbRefresh'); if(btn) btn.classList.add('spin');
+    try{
+      /* ③ 현재 화면에 필요한 캐시만 서버에서 다시 읽기 */
+      const GET={items:['getItems','items'],vendors:['getVendors','vendors'],equip:['getEquip','equip'],cals:['getCals','cals'],
+                 cars:['getCars','cars'],users:['getUsers','users'],mentions:['getMentions','mentions'],nc:['getNc','nc'],docs:['getDocs','docs']};
+      for(const key of (this._RF_DATA[page]||[])){
+        const g=GET[key]; if(!g||!SB[g[0]]) continue;
+        try{ const d=await SB[g[0]](); if(Array.isArray(d)) DB[g[1]]=d; }catch(e){ console.warn('[새로고침]',key,e); }
+      }
+      window._docRows=null; window._recRows=null; window._calRows=null;   /* 화면 전용 캐시 비움(각 화면이 다시 조회) */
+      this.go(page,params);
+      Toast.show('최신 데이터로 새로고침했습니다.','info',1500);
+    } finally { if(btn) setTimeout(()=>btn.classList.remove('spin'),400); }
+  },
   go(page, params={}){
+    this._last={page,params};   /* [v2.260] 새로고침이 같은 화면·같은 대상(carId 등)으로 복귀하도록 기억 */
     /* [v2.192] params 지원 추가 — Nav.go('car_input',{carId:123}) */
     /* C안: 현재 페이지를 sessionStorage에 저장 → F5 후 복원 */
     if(Auth._u) sessionStorage.setItem('qms_page', page);
@@ -1767,7 +1800,7 @@ const QnA = {
     /* 관리자 액션 버튼 */
     if (isAdmin) {
       actEl.innerHTML =
-        `<select class="fsel" style="font-size:11px;padding:3px 6px" onchange="QnA.updateStatus(${r.id},this.value)">
+        `<select class="fsel" style="font-size:12px;padding:3px 6px" onchange="QnA.updateStatus(${r.id},this.value)">
           <option value="open"        ${r.status==='open'?'selected':''}>접수됨</option>
           <option value="in_progress" ${r.status==='in_progress'?'selected':''}>처리중</option>
           <option value="resolved"    ${r.status==='resolved'?'selected':''}>해결됨</option>
@@ -1802,9 +1835,9 @@ const QnA = {
           ${replies.map(rep =>
             `<div style="background:${rep.is_answer?'#f0fdf4':'var(--bg2)'};border:1px solid ${rep.is_answer?'#86efac':'var(--bd)'};border-radius:var(--r);padding:10px 14px">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
-                ${rep.is_answer ? '<span style="font-size:10px;font-weight:700;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:3px">✅ 공식 답변</span>' : ''}
+                ${rep.is_answer ? '<span style="font-size:12px;font-weight:700;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:3px">✅ 공식 답변</span>' : ''}
                 <span style="font-size:12px;font-weight:600">${H.e(rep.author)}</span>
-                <span style="font-size:11px;color:var(--tm)">${rep.created_at ? new Date(rep.created_at).toLocaleDateString('ko-KR') : ''}</span>
+                <span style="font-size:12px;color:var(--tm)">${rep.created_at ? new Date(rep.created_at).toLocaleDateString('ko-KR') : ''}</span>
                 ${isAdmin ? `<button class="btn bxs berr" style="margin-left:auto" onclick="QnA.deleteReply(${rep.id},${r.id})">삭제</button>` : ''}
               </div>
               <div style="font-size:13px;line-height:1.6;white-space:pre-wrap">${H.e(rep.body)}</div>
@@ -2022,7 +2055,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:11px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_pr:{title:'공정검사 검색',
       fields:[
         {id:'si_no',   label:'검사번호',type:'text',ph:'INS-'},
@@ -2046,7 +2079,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:11px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_pu:{title:'구매검사 검색',
       fields:[
         {id:'si_no',    label:'검사번호',type:'text',  ph:'INS-'},
@@ -2070,7 +2103,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:11px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_ou:{title:'외주검사 검색',
       fields:[
         {id:'si_no',    label:'검사번호',type:'text',  ph:'INS-'},
@@ -2094,7 +2127,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:11px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     insp_fi:{title:'최종검사 검색',
       fields:[
         {id:'si_no',   label:'검사번호',type:'text',ph:'INS-'},
@@ -2118,7 +2151,7 @@ var SearchPop=window.SearchPop={
         if(f.si_result&&r.result!==f.si_result)return false;
         return true;
       }),
-      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:11px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
+      row:(r)=>[`<span class="badge bblu">${H.e(r.type)}검사</span>`,H.e(r.vendor||'-'),H.e(r.insp_no),H.e(r.insp_date),H.e(r.inspector),`<span style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.item_code)}</span>`,H.e(r.item_name),H.e(r.spec||'-'),H.e(r.insp_method),`<span class="badge ${r.result==='합격'?'bgrn':'bred'}">${H.e(r.result)}</span>`,H.n(r.qty),H.n(r.pass_qty),`<span style="${r.fail_qty>0?'color:var(--err);font-weight:700':''}">${H.n(r.fail_qty)}</span>`,`${r.defect_rate?.toFixed(1)||0}%`,H.e(r.wo_no||'-'),H.e(r.note||'-')]},
     nc:{title:'부적합 검색',
       fields:[
         {id:'sn_inout', label:'사내외',  type:'select',opts:['','사내','사외']},
@@ -2413,7 +2446,7 @@ var SearchPop=window.SearchPop={
         return true;
       }),
       row:(r)=>[
-        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='유효성평가'?'bblu':r.status==='대책실시'?'bamb':'bgry'}" style="font-size:10px">${H.e(r.status||'-')}</span>`,
+        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='유효성평가'?'bblu':r.status==='대책실시'?'bamb':'bgry'}" style="font-size:12px">${H.e(r.status||'-')}</span>`,
         H.e(r.no||'-'),H.e(r.src||'-'),H.e(r.nc_no||'-'),H.e(r.title||'-'),H.e(r.assignee||'-'),H.e(r.open||'-'),H.e(r.due||'-')],
     },
 
@@ -2439,7 +2472,7 @@ var SearchPop=window.SearchPop={
         return true;
       }),
       row:(r)=>[
-        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='보고'?'bpur':r.status==='실시중'?'bamb':'bgry'}" style="font-size:10px">${H.e(r.status||'-')}</span>`,
+        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='보고'?'bpur':r.status==='실시중'?'bamb':'bgry'}" style="font-size:12px">${H.e(r.status||'-')}</span>`,
         H.e(r.no||'-'),H.e(r.audit_type||'-'),H.e(r.scope||'-'),H.e(r.auditee_dept||'-'),
         H.e(r.plan_date||'-'),H.e(r.auditor||'-'),H.e(String(r.findings_count||0))],
       onRow:(r)=>Pages._auditDetail(r),
@@ -2473,7 +2506,7 @@ var SearchPop=window.SearchPop={
         return true;
       }),
       row:(r)=>[
-        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='진행중'?'bblu':r.status==='보류'?'bred':'bgry'}" style="font-size:10px">${H.e(r.status||'-')}</span>`,
+        `<span class="badge ${r.status==='완료'?'bgrn':r.status==='진행중'?'bblu':r.status==='보류'?'bred':'bgry'}" style="font-size:12px">${H.e(r.status||'-')}</span>`,
         H.e(r.vendor_name||'-'),H.e(r.audit_type||'-'),H.e(r.plan_date||'-'),
         H.e(r.actual_date||'-'),H.e(r.auditor||'-'),H.e(String(r.score??'-')),H.e(r.next_date||'-')],
     },
@@ -2582,7 +2615,7 @@ var SearchPop=window.SearchPop={
 
     /* 날짜 퀵버튼 */
     const qbtnsHtml=cfg.quickDate?`<div style="display:flex;gap:3px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--bd)">
-      <span style="font-size:11px;color:var(--tm);font-weight:600;margin-right:4px">기간:</span>
+      <span style="font-size:12px;color:var(--tm);font-weight:600;margin-right:4px">기간:</span>
       ${[['week','이번주'],['month','이번달'],['last_month','지난달'],['h1','상반기'],['h2','하반기'],['q1','1분기'],['q2','2분기'],['q3','3분기'],['q4','4분기']].map(([k,l])=>`<button class="btn bxs bout" onclick="(function(){const [f,t]=DateRange.get('${k}');const fe=document.getElementById('si_from'),te=document.getElementById('si_to');if(fe)fe.value=f;if(te)te.value=t;SearchPop.search();})()">${l}</button>`).join('')}
     </div>`:'';
 
@@ -2876,7 +2909,7 @@ const GeminiAI={
     const renderInline = t => t
       .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
       .replace(/\*(.+?)\*/g,'<em>$1</em>')
-      .replace(/`(.+?)`/g,'<code style="background:var(--bg2);padding:1px 4px;border-radius:3px;font-size:11px">$1</code>');
+      .replace(/`(.+?)`/g,'<code style="background:var(--bg2);padding:1px 4px;border-radius:3px;font-size:12px">$1</code>');
 
     for(let raw of lines){
       const line = raw.trimEnd();
@@ -2906,7 +2939,7 @@ const GeminiAI={
     if(inTable) flushTable();
 
     const usageTxt = usage
-      ?`<span style="font-size:11px;color:var(--muted);display:flex;gap:12px;align-items:center">
+      ?`<span style="font-size:12px;color:var(--muted);display:flex;gap:12px;align-items:center">
           <span>🤖 ${usage.model||'Groq'}</span>
           <span>📊 ${(usage.promptTokens||0).toLocaleString()} → ${(usage.outputTokens||0).toLocaleString()} 토큰</span>
         </span>`

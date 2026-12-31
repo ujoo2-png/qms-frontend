@@ -15,19 +15,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QMS - 품질경영시스템 v2.259</title>
+<title>QMS - 품질경영시스템 v2.260</title>
+<!-- [v2.260] 폰트 라이선스: Noto Sans KR·JetBrains Mono = SIL OFL 1.1(오픈 라이선스, 상업·사내 사용 허용) -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <!-- [v2.110] QR 코드 생성 — 마이머신카드 출력용 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link rel="stylesheet" href="qms-style.css?v=2.259">
+<link rel="stylesheet" href="qms-style.css?v=2.260">
 <!-- Supabase JS SDK CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
 <!-- ══ Search 팝업 (F3) ══ -->
-<div id="spOverlay" class="sp-overlay hidden" onmousedown="this._dn=(event.target===this)" onclick="if(event.target===this&&this._dn)SearchPop.close();this._dn=false"><!-- [v2.259] 드래그 후 배경에서 마우스를 놓아도 닫히지 않게 -->
+<div id="spOverlay" class="sp-overlay hidden" onmousedown="this._dn=(event.target===this)" onclick="if(event.target===this&&this._dn)SearchPop.close();this._dn=false"><!-- [v2.260] 드래그 후 배경에서 마우스를 놓아도 닫히지 않게 -->
   <div class="sp-box">
     <div class="sp-head">
       <h3>🔎 <span id="spTitle">통합 검색</span></h3>
@@ -62,7 +63,7 @@
       <!-- [v2.394] 멘션함 바로가기 -->
       <button class="btn bpri bsm" onclick="Auth.enterApp();Nav.go('mentions')" style="min-width:90px;position:relative">
         💬 멘션함
-        <span id="mentionTopBadge" class="mention-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px;min-width:18px;text-align:center"></span>
+        <span id="mentionTopBadge" class="mention-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 6px;min-width:18px;text-align:center"></span>
       </button>
       <button class="btn bout bsm" onclick="Auth.enterApp()" style="min-width:90px">다음에 보기</button>
       <button class="btn bpri bsm" onclick="Auth.enterApp()" style="min-width:100px">✓ 확인 후 입장</button>
@@ -80,7 +81,7 @@
         <div class="lo-mark">Q</div>
         <div>
           <div class="lo-sys-name">QMS</div>
-          <div class="lo-sys-sub">품질경영시스템 · Quality Management System · v2.259</div>
+          <div class="lo-sys-sub">품질경영시스템 · Quality Management System · v2.260</div>
         </div>
       </div>
     </div>
@@ -117,7 +118,7 @@
             <input type="checkbox" id="rememberMe" style="width:14px;height:14px"> 로그인 상태 유지
           </label>
           <!-- [v2.394] Caps Lock 경고 -->
-          <span id="capsWarn" style="display:none;font-size:11px;font-weight:600;color:#dc2626;margin-left:auto">🔒 Caps Lock 켜짐</span>
+          <span id="capsWarn" style="display:none;font-size:12px;font-weight:600;color:#dc2626;margin-left:auto">🔒 Caps Lock 켜짐</span>
         </div>
         <button class="lo-btn" onclick="Auth.login()">로그인</button>
         <div class="lo-links" style="margin-top:14px">
@@ -147,7 +148,7 @@
           <div>아이디는 <strong id="foundId" style="color:var(--pri);font-size:16px"></strong> 입니다.</div>
         </div>
         <div id="findIdError" style="display:none;margin-top:14px;padding:14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--r);font-size:13px;text-align:center;color:#dc2626">
-          일치하는 계정을 찾을 수 없습니다.<br><span style="font-size:11px;color:#999">이름과 이메일을 다시 확인해주세요.</span>
+          일치하는 계정을 찾을 수 없습니다.<br><span style="font-size:12px;color:#999">이름과 이메일을 다시 확인해주세요.</span>
         </div>
         <div style="text-align:center;margin-top:16px">
           <span class="lo-link" onclick="Auth.switchTab('login',document.querySelectorAll('.lo-tab')[0])">← 로그인으로 돌아가기</span>
@@ -172,7 +173,7 @@
             <div style="color:#78350f;line-height:1.8">
               비밀번호 재설정은 <strong>시스템 관리자</strong>에게 문의하세요.<br>
               관리자가 임시 비밀번호를 발급해 드립니다.<br>
-              <span style="font-size:11px;color:#a16207">📞 관리자 문의 → 아래 버튼을 클릭하세요</span>
+              <span style="font-size:12px;color:#a16207">📞 관리자 문의 → 아래 버튼을 클릭하세요</span>
             </div>
           </div>
           <button class="lo-btn lo-sec" onclick="Auth.findPwStep2()" style="width:100%">📞 관리자에게 문의하기</button>
@@ -189,40 +190,40 @@
       <div id="tabSignup" class="lo-panel">
         <div style="margin-bottom:10px">
           <div style="font-size:13px;font-weight:700;color:var(--tx);margin-bottom:2px">회원가입</div>
-          <div style="font-size:11px;color:var(--tm)">가입 후 관리자 승인 시 로그인 가능합니다. <span style="color:#3b82f6">① 신청 → ② 승인 → ③ 로그인</span></div>
+          <div style="font-size:12px;color:var(--tm)">가입 후 관리자 승인 시 로그인 가능합니다. <span style="color:#3b82f6">① 신청 → ② 승인 → ③ 로그인</span></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div>
-              <label style="font-size:10px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">아이디 <span style="color:#ef4444">*</span></label>
+              <label style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">아이디 <span style="color:#ef4444">*</span></label>
               <input class="fc" style="padding:6px 9px;font-size:12px" type="text" id="suId" placeholder="영문/숫자 4자 이상" autocomplete="off">
             </div>
             <div>
-              <label style="font-size:10px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">이름 <span style="color:#ef4444">*</span></label>
+              <label style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">이름 <span style="color:#ef4444">*</span></label>
               <input class="fc" style="padding:6px 9px;font-size:12px" type="text" id="suName" placeholder="실명">
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div>
-              <label style="font-size:10px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">비밀번호 <span style="color:#ef4444">*</span></label>
+              <label style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">비밀번호 <span style="color:#ef4444">*</span></label>
               <input class="fc" style="padding:6px 9px;font-size:12px" type="password" id="suPw" placeholder="8자 이상">
             </div>
             <div>
-              <label style="font-size:10px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">비밀번호 확인 <span style="color:#ef4444">*</span></label>
+              <label style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">비밀번호 확인 <span style="color:#ef4444">*</span></label>
               <input class="fc" style="padding:6px 9px;font-size:12px" type="password" id="suPw2" placeholder="재입력">
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px">
             <div>
-              <label style="font-size:10px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">부서 <span style="color:#ef4444">*</span></label>
+              <label style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">부서 <span style="color:#ef4444">*</span></label>
               <input class="fc" style="padding:6px 9px;font-size:12px" type="text" id="suDept" placeholder="품질팀">
             </div>
             <div>
-              <label style="font-size:10px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">연락처 <span style="color:#ef4444">*</span></label>
+              <label style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">연락처 <span style="color:#ef4444">*</span></label>
               <input class="fc" style="padding:6px 9px;font-size:12px" type="text" id="suTel" placeholder="010-0000-0000">
             </div>
             <div>
-              <label style="font-size:10px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">E-MAIL <span style="color:#ef4444">*</span></label>
+              <label style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:2px;display:block">E-MAIL <span style="color:#ef4444">*</span></label>
               <input class="fc" style="padding:6px 9px;font-size:12px" type="email" id="suEmail" placeholder="example@company.com">
             </div>
           </div>
@@ -230,10 +231,10 @@
         <div class="lo-errmsg" id="errSignup" style="margin-bottom:5px"></div>
         <button class="lo-btn" onclick="Auth.signup()" style="padding:9px;font-size:13px">가입 신청</button>
         <div style="text-align:center;margin-top:6px">
-          <span class="lo-link" style="font-size:11px;color:var(--tm)" onclick="Auth.switchTab('login',document.querySelectorAll('.lo-tab')[0])">← 로그인으로 돌아가기</span>
+          <span class="lo-link" style="font-size:12px;color:var(--tm)" onclick="Auth.switchTab('login',document.querySelectorAll('.lo-tab')[0])">← 로그인으로 돌아가기</span>
         </div>
       </div>
-    <div class="lo-footer">© 2026 QMS 품질경영시스템 &nbsp;|&nbsp; <span id="loginVer">v2.259</span> &nbsp;|&nbsp; 관리자 문의: <span id="adminContactEmail">관리자 이메일 확인 중…</span></div>
+    <div class="lo-footer">© 2026 QMS 품질경영시스템 &nbsp;|&nbsp; <span id="loginVer">v2.260</span> &nbsp;|&nbsp; 관리자 문의: <span id="adminContactEmail">관리자 이메일 확인 중…</span></div>
   </div>
 </div>
 
@@ -244,7 +245,7 @@
       <div class="sbb" onclick="Nav.go('home')">
         <img class="sb-logo-img" src="${App.logo||''}" id="sbLogoImg" style="${App.logo?'':'display:none'}" alt="INNODIS">
         <span class="sb-logo-def" id="sbLogoDef" style="${App.logo?'display:none':''}">QMS</span>
-        <div><div class="bn" style="display:none"></div><div class="bv">v2.259</div></div>
+        <div><div class="bn" style="display:none"></div><div class="bv">v2.260</div></div>
       </div>
       <button class="sbt" onclick="UI.toggleSB()">☰</button>
     </div>
@@ -315,7 +316,7 @@
       </div>
       <div class="ns"><div class="nst">문서관리</div>
         <div class="ni" data-p="docs" onclick="Nav.go('docs')"><span class="nii">📄</span><span class="nt">문서 목록</span></div>
-        <div class="ni" data-p="doc_approval" onclick="Nav.go('doc_approval')"><span class="nii">✍️</span><span class="nt">결재함 <span id="ni_approval_badge" style="display:none;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px;margin-left:4px">0</span></span></div>
+        <div class="ni" data-p="doc_approval" onclick="Nav.go('doc_approval')"><span class="nii">✍️</span><span class="nt">결재함 <span id="ni_approval_badge" style="display:none;background:#ef4444;color:#fff;font-size:12px;font-weight:700;padding:1px 5px;border-radius:999px;margin-left:4px">0</span></span></div>
         <div class="ni" data-p="doc_history_home" onclick="Nav.go('doc_history_home')"><span class="nii">🕐</span><span class="nt">개정 이력</span></div>
         <div class="ni" data-p="doc_search" onclick="Nav.go('doc_search')"><span class="nii">🔍</span><span class="nt">지식 검색</span></div>
         <div class="ni" data-p="doc_recommend" onclick="Nav.go('doc_recommend')"><span class="nii">💡</span><span class="nt">연관 문서</span></div>
@@ -359,14 +360,16 @@
         <!-- [v2.394] 멘션함 상단 메뉴 추가 -->
         <!-- [v2.394] 시스템 탭 추가 -->
         <div class="tb-mod" data-mod="시스템" onclick="TopNav.select(this,'시스템')">시스템</div>
-        <div class="tb-mod tb-mod-mention" data-mod="멘션함" onclick="TopNav.selectMention()" id="tbMentionBtn" style="position:relative">💬 멘션함<span id="tbMentionBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center"></span></div>
+        <div class="tb-mod tb-mod-mention" data-mod="멘션함" onclick="TopNav.selectMention()" id="tbMentionBtn" style="position:relative">💬 멘션함<span id="tbMentionBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;font-size:12px;display:flex;align-items:center;justify-content:center"></span></div>
       </div>
       <div class="tb-right">
         <!-- [v2.110] Q&A 버튼: tbd 왼쪽 배치 / 이름 Q&A -->
-        <!-- [v2.259] 챗봇 연결 상태 -->
+        <!-- [v2.260] 챗봇 연결 상태 -->
         <button class="qna-topbar-btn" id="aiStatusChip" onclick="QmsAI.chipClick()" title="챗봇 연결 상태">⚪ 챗봇 확인중</button>
         <button class="qna-topbar-btn" id="qnaBtn" onclick="Nav.go('qna')" title="Q&A / 매뉴얼 / 팁">Q&amp;A</button>
         <div class="tbd" id="tbd"></div>
+        <!-- [v2.260] 공통 새로고침: 현재 화면의 최신 데이터를 다시 불러옴 (F5와 동일, 작성 중 창이 있으면 보호) -->
+        <button class="ib" id="tbRefresh" onclick="Nav.refresh()" title="화면 새로고침 (F5) — 다른 사용자가 등록한 최신 내용 반영">⟳</button>
         <button class="ib" onclick="UI.toggleMpop()" title="멘션">🔔<span class="bdot" id="bdot"></span></button>
         <!-- [v2.394] 2-B: 이름 클릭 → 개인정보 팝업 -->
         <div class="tbu" id="tbuser"
@@ -422,7 +425,7 @@
       <span style="font-size:22px">🤖</span>
       <div>
         <div style="font-size:14px;font-weight:800;color:#1f2937">QMS AI 어시스턴트</div>
-        <div id="aiChatCtxLabel" style="font-size:11px;color:#44403c">홈 · 데이터 참조 준비</div>
+        <div id="aiChatCtxLabel" style="font-size:12px;color:#44403c">홈 · 데이터 참조 준비</div>
       </div>
     </div>
     <div style="display:flex;gap:6px">
@@ -457,7 +460,7 @@
 
   <!-- 현재 컨텍스트 표시 + 입력창 -->
   <div style="flex-shrink:0;border-top:1px solid var(--brd,#e2e8f0)">
-    <div id="aiChatCtxBar" style="padding:6px 14px;font-size:11px;
+    <div id="aiChatCtxBar" style="padding:6px 14px;font-size:12px;
       color:var(--muted,#94a3b8);background:var(--bg2,#f8fafc);
       border-bottom:1px solid var(--brd,#e2e8f0)">
       📍 현재 페이지 데이터를 자동으로 참조합니다
@@ -481,7 +484,7 @@
 </div>
 
 <!-- 전역 모달 -->
-<div id="gmo" class="mo hidden" onmousedown="Modal._onDown(event)" onclick="Modal._onBackdrop(event)"><!-- [v2.259] 배경 클릭/ESC로 작성 중 창이 닫히지 않도록 Modal.tryDismiss 정책 적용 -->
+<div id="gmo" class="mo hidden" onmousedown="Modal._onDown(event)" onclick="Modal._onBackdrop(event)"><!-- [v2.260] 배경 클릭/ESC로 작성 중 창이 닫히지 않도록 Modal.tryDismiss 정책 적용 -->
   <div class="mb mlg" id="gmoBox">
     <div class="mhd"><h3 id="mTitle">-</h3><button class="mcl" onclick="Modal.requestClose()">✕</button></div>
     <div class="mbd" id="mBody"></div>
@@ -492,12 +495,12 @@
 
 
 <!-- QMS 분리 파일 로드 순서: db → core → pages → excel → init -->
-<script src="qms-db.js?v=2.259"></script>
-<script src="qms-core.js?v=2.259"></script>
-<script src="qms-pages.js?v=2.259"></script>
-<script src="qms-excel.js?v=2.259"></script>
+<script src="qms-db.js?v=2.260"></script>
+<script src="qms-core.js?v=2.260"></script>
+<script src="qms-pages.js?v=2.260"></script>
+<script src="qms-excel.js?v=2.260"></script>
   <script>/* Cfg 전역 보장 */if(typeof window.Cfg==='undefined'&&typeof Cfg!=='undefined')window.Cfg=Cfg;if(typeof window.ExcelMgr==='undefined'&&typeof ExcelMgr!=='undefined')window.ExcelMgr=ExcelMgr;</script>
-<script src="qms-init.js?v=2.259"></script>
+<script src="qms-init.js?v=2.260"></script>
 <!-- [v2.204] 플로팅 AI 버튼 — Q 텍스트, 200%, 투명배경, 드래그 이동 -->
 <button id="aiChatFloatBtn"
   onclick="if(window.QmsChat)QmsChat.open();else Toast&&Toast.show('잠시 후 다시 시도하세요.','warn')"

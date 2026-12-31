@@ -47,11 +47,8 @@ function setupHotkeys(){
     else if(ev.key==='F5'){
       /* [v2.394] F5 브라우저 새로고침 방지 — 앱 내부에서 현재 페이지 재렌더 */
       ev.preventDefault();
-      if(Auth._u){
-        const page=document.querySelector('.ni.active')?.dataset?.p||'home';
-        Nav.go(page);
-        Toast.show('화면을 새로고침했습니다.','info',1500);
-      }
+      /* [v2.260] 공통 Nav.refresh 사용 — 작성 팝업 보호·전체화면 작성 폼 확인·최신 데이터 재조회 */
+      if(Auth._u) Nav.refresh();
     }
     else if(ev.key==='F8'){
       ev.preventDefault();

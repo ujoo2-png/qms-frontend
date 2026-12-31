@@ -54,11 +54,11 @@ var Cfg=window.Cfg={
           <div style="display:flex;flex-direction:column;gap:6px;width:100%">
             ${n.file?`<div id="nfPreview" style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg);border-radius:var(--r);border:1px solid var(--bd)">
               <span style="font-size:12px">📎 ${H.e(n.file.name||n.file)}</span>
-              <button class="btn bxs berr" style="font-size:10px;padding:1px 6px" onclick="Cfg._noticeRemoveFile()">삭제</button>
+              <button class="btn bxs berr" style="font-size:12px;padding:1px 6px" onclick="Cfg._noticeRemoveFile()">삭제</button>
             </div>`:'<div id="nfPreview"></div>'}
             <input type="file" id="nf" class="fc" style="font-size:12px"
               onchange="Cfg._noticePreviewFile(this)" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.png,.zip">
-            <div style="font-size:11px;color:var(--tm)">지원: PDF, Word, Excel, PPT, 이미지, ZIP (최대 10MB)</div>
+            <div style="font-size:12px;color:var(--tm)">지원: PDF, Word, Excel, PPT, 이미지, ZIP (최대 10MB)</div>
           </div>
         </div>
       </div>`,
@@ -73,7 +73,7 @@ var Cfg=window.Cfg={
     const prev=document.getElementById('nfPreview');
     if(prev) prev.innerHTML='<div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg);border-radius:var(--r);border:1px solid var(--bd)">'
       +'<span style="font-size:12px">📎 '+H.e(f.name)+'</span>'
-      +'<button class="btn bxs berr" style="font-size:10px;padding:1px 6px" onclick="Cfg._noticeRemoveFile()">삭제</button>'
+      +'<button class="btn bxs berr" style="font-size:12px;padding:1px 6px" onclick="Cfg._noticeRemoveFile()">삭제</button>'
       +'</div>';
   },
   /* [v2.394] 첨부파일 삭제 */
@@ -253,7 +253,7 @@ async insp_std(){
     {key:'criteria',label:'항목수',w:'70px',align:'center',render:v=>`<strong>${(v||[]).length}개</strong>`},
     {key:'aql',label:'AQL',w:'58px',align:'center'},{key:'insp_level',label:'검사수준',w:'75px',align:'center'},
     {key:'rev',label:'Rev',w:'55px',align:'center'},{key:'effective_date',label:'개정일',w:'88px'},{key:'created_by',label:'작성자',w:'72px'},
-    {key:'file_url',label:'파일',w:'60px',align:'center',render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#f97316;border-radius:50%;color:#fff;font-size:13px;text-decoration:none" title="첨부파일 보기">📄</a>`:'<span style="color:var(--tl);font-size:11px">—</span>'},
+    {key:'file_url',label:'파일',w:'60px',align:'center',render:v=>v?`<a href="${H.e(v)}" target="_blank" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#f97316;border-radius:50%;color:#fff;font-size:13px;text-decoration:none" title="첨부파일 보기">📄</a>`:'<span style="color:var(--tl);font-size:12px">—</span>'},
   ],data,onDel:async(ids)=>{
       if(!ids.length){Toast.show('삭제할 항목을 선택하세요.','warn');return;}
       Modal.confirm({title:'🗑️ 기준서 삭제',
@@ -299,7 +299,7 @@ _inspStdForm(row=null){
     body:`<div class="fg2">
       <input type="hidden" id="stdId" value="${row?.id||''}">
       <div class="fgroup" style="grid-column:1/-1">
-        <label class="fl req">품목코드 <span style="font-size:10px;color:var(--tm)">직접 입력 또는 검색</span></label>
+        <label class="fl req">품목코드 <span style="font-size:12px;color:var(--tm)">직접 입력 또는 검색</span></label>
         <input class="fc" id="stdItemCode" list="stdItemList"
           value="${H.e(row?.item_code||'')}"
           placeholder="코드 또는 품목명으로 검색..."
@@ -323,7 +323,7 @@ _inspStdForm(row=null){
           ?`<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <a href="${H.e(row.file_url)}" target="_blank" class="btn bxs bblu bsm">📎 ${H.e(row.file_name||'현재 파일')}</a>
               <button type="button" class="btn bxs bred bsm" onclick="window._stdFileDel=true;this.style.display='none';this.nextElementSibling.textContent='(삭제 예정)'">🗑️ 삭제</button>
-              <span style="font-size:11px;color:var(--err)"></span>
+              <span style="font-size:12px;color:var(--err)"></span>
             </div>`
           :''}</div>
     </div>
@@ -423,7 +423,7 @@ _certDetail(row){
           <div class="ir"><div class="il">검사자/승인</div><div class="iv">${H.e(row.inspector)} / ${H.e(row.approver)}</div></div></div>
         </div>
         <div class="xl-result"><table><thead><tr><th>검사항목</th><th>규격/기준</th><th>측정값</th><th>판정</th></tr></thead>
-        <tbody>${row.results.map(r=>`<tr class="${r.judge==='합격'?'row-ok':'row-dup'}"><td><strong>${H.e(r.item)}</strong></td><td>${H.e(r.spec)}</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px">${H.e(r.measured)}</td><td><span class="badge ${r.judge==='합격'?'bgrn':'bred'}">${H.e(r.judge)}</span></td></tr>`).join('')}</tbody></table></div>
+        <tbody>${row.results.map(r=>`<tr class="${r.judge==='합격'?'row-ok':'row-dup'}"><td><strong>${H.e(r.item)}</strong></td><td>${H.e(r.spec)}</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(r.measured)}</td><td><span class="badge ${r.judge==='합격'?'bgrn':'bred'}">${H.e(r.judge)}</span></td></tr>`).join('')}</tbody></table></div>
         <div style="margin-top:14px;padding:12px 16px;border-radius:var(--r);background:${row.final==='합격'?'#f0fdf4':'#fff1f2'};border:2px solid ${row.final==='합격'?'#86efac':'#fca5a5'};display:flex;align-items:center;justify-content:space-between">
           <div style="font-size:16px;font-weight:800;color:${row.final==='합격'?'var(--ok)':'var(--err)'}">최종 판정: ${row.final==='합격'?'✅ 합격':'❌ 불합격'}</div>
           <div style="font-size:12px;color:var(--tm)">발행일: ${row.issued}</div>
@@ -469,7 +469,7 @@ _lotDetail(row){
     <div class="ir"><div class="il">수량/잔여</div><div class="iv">${H.n(row.recv_qty)}EA / 잔여 ${H.n(row.remain_qty)}EA</div></div>
     <div class="ir"><div class="il">검사결과</div><div class="iv"><span class="badge ${row.insp_result==='합격'?'bgrn':'bred'}">${H.e(row.insp_result)}</span></div></div>
     <div class="ir"><div class="il">Hold</div><div class="iv">${row.hold?`<span class="badge bred">Hold 중</span> <span style="font-size:12px;color:var(--tm)">${H.e(row.hold_reason||'')}</span>`:`<span class="badge bgrn">정상</span>`}</div></div>
-    ${row.used_in.length?`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;margin-bottom:9px">📦 사용처 (${row.used_in.length}건)</div><div class="xl-result"><table><thead><tr><th>LOT</th><th>품목</th><th>수량</th><th>처리일</th></tr></thead><tbody>${row.used_in.map(u=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:11px">${H.e(u.wip_lot)}</td><td>${H.e(u.item)}</td><td style="text-align:right">${H.n(u.qty)}EA</td><td>${u.date}</td></tr>`).join('')}</tbody></table></div></div>`:`<div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:var(--r);text-align:center;color:var(--tm)">사용 이력 없음</div>`}`,
+    ${row.used_in.length?`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;margin-bottom:9px">📦 사용처 (${row.used_in.length}건)</div><div class="xl-result"><table><thead><tr><th>LOT</th><th>품목</th><th>수량</th><th>처리일</th></tr></thead><tbody>${row.used_in.map(u=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:12px">${H.e(u.wip_lot)}</td><td>${H.e(u.item)}</td><td style="text-align:right">${H.n(u.qty)}EA</td><td>${u.date}</td></tr>`).join('')}</tbody></table></div></div>`:`<div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:var(--r);text-align:center;color:var(--tm)">사용 이력 없음</div>`}`,
     foot:`<button class="btn bout" onclick="Modal.close()">닫기</button>${row.hold?`<button class="btn bok" onclick="Toast.show('Hold 해제(더미)','ok')">Hold 해제</button>`:''}`});
 },
 hold_mgmt(){
@@ -1397,7 +1397,7 @@ var ExcelMgr=window.ExcelMgr={
       if(r._dup)
         statusTd=`<td><span class="xl-dup-badge">⚠️ 중복</span></td>`;
       else if(r._validErr)
-        statusTd=`<td><span style="background:#fef3c7;color:#92400e;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700">🚫 ${H.e(r._validErr)}</span></td>`;
+        statusTd=`<td><span style="background:#fef3c7;color:#92400e;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700">🚫 ${H.e(r._validErr)}</span></td>`;
       else
         statusTd=`<td><span class="xl-ok-badge">✅ 등록가능</span></td>`;
       return`<tr class="${r._dup?'row-dup':r._validErr?'row-dup':'row-ok'}">${tds}${statusTd}</tr>`;
@@ -2028,9 +2028,9 @@ var ExcelMgr=window.ExcelMgr={
         const allOk=totalErr===0;
         const summaryHtml=
           '<div style="display:flex;gap:10px;margin-bottom:12px">'+
-          '<div class="sd-card" style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--ok)">'+totalOk+'</div><div style="font-size:11px;color:var(--tm)">✅ 등록 가능</div></div>'+
-          '<div class="sd-card" style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--err)">'+totalErr+'</div><div style="font-size:11px;color:var(--tm)">❌ 오류 행</div></div>'+
-          '<div class="sd-card" style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--warn)">'+totalDup+'</div><div style="font-size:11px;color:var(--tm)">⚠️ 중복 행</div></div>'+
+          '<div class="sd-card" style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--ok)">'+totalOk+'</div><div style="font-size:12px;color:var(--tm)">✅ 등록 가능</div></div>'+
+          '<div class="sd-card" style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--err)">'+totalErr+'</div><div style="font-size:12px;color:var(--tm)">❌ 오류 행</div></div>'+
+          '<div class="sd-card" style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--warn)">'+totalDup+'</div><div style="font-size:12px;color:var(--tm)">⚠️ 중복 행</div></div>'+
           '</div>'+
           (allOk
             ?'<div style="padding:10px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--r);font-size:13px;font-weight:600;color:var(--ok);margin-bottom:10px">✅ 전체 정합성 검사 통과! 등록 버튼이 활성화됩니다.</div>'
@@ -2044,13 +2044,13 @@ var ExcelMgr=window.ExcelMgr={
           return '<div style="margin-bottom:10px;border:1px solid '+(r.ok?'#86efac':'#fca5a5')+';border-radius:var(--r);overflow:hidden">'+
             '<div style="padding:8px 12px;background:'+(r.ok?'#f0fdf4':'#fef2f2')+';display:flex;align-items:center;gap:8px">'+
             '<span>'+(r.ok?'✅':'❌')+'</span><strong style="font-size:13px">'+sName+'</strong>'+
-            '<span class="badge '+(r.ok?'bgrn':'berr')+'" style="font-size:11px">'+r.rows.length+'행</span>'+
-            '<span class="badge bgrn" style="font-size:11px">등록가능 '+r.okRows.length+'</span>'+
-            (r.errRows.length?'<span class="badge berr" style="font-size:11px">오류 '+r.errRows.length+'</span>':'')+
-            (r.dupRows.length?'<span class="badge bamb" style="font-size:11px">중복 '+r.dupRows.length+'</span>':'')+
+            '<span class="badge '+(r.ok?'bgrn':'berr')+'" style="font-size:12px">'+r.rows.length+'행</span>'+
+            '<span class="badge bgrn" style="font-size:12px">등록가능 '+r.okRows.length+'</span>'+
+            (r.errRows.length?'<span class="badge berr" style="font-size:12px">오류 '+r.errRows.length+'</span>':'')+
+            (r.dupRows.length?'<span class="badge bamb" style="font-size:12px">중복 '+r.dupRows.length+'</span>':'')+
             '</div>'+
             (r.errRows.length?
-              '<div style="max-height:160px;overflow-y:auto;padding:8px"><table style="width:100%;font-size:11px;border-collapse:collapse">'+
+              '<div style="max-height:160px;overflow-y:auto;padding:8px"><table style="width:100%;font-size:12px;border-collapse:collapse">'+
               '<thead><tr style="background:var(--bg2)"><th style="padding:4px 8px;text-align:left;border-bottom:1px solid var(--bd)">행</th>'+
               '<th style="padding:4px 8px;text-align:left;border-bottom:1px solid var(--bd)">키값</th>'+
               '<th style="padding:4px 8px;text-align:left;border-bottom:1px solid var(--bd)">오류 원인</th></tr></thead><tbody>'+
@@ -2362,12 +2362,12 @@ var ExcelMgr=window.ExcelMgr={
           +'<strong>\u2705 '+totalSuccess+'\uac74 \uc800\uc7a5 \uc644\ub8cc</strong> (\uc548\uc804 \ucef4\ub7fc)<br>'
           +'\uc544\ub798 SQL \uc2e4\ud589 \ud6c4 \uc7ac\uc5c5\ub85c\ub4dc\ud558\uba74 \ubaa8\ub4e0 \ucef4\ub7fc \uc800\uc7a5</div>'
           +'<div style="position:relative">'
-          +'<pre id="sqlBox" style="background:#1e293b;color:#e2e8f0;padding:12px;border-radius:var(--r);font-size:11px;white-space:pre-wrap">'+H.e(sq)+'</pre>'
+          +'<pre id="sqlBox" style="background:#1e293b;color:#e2e8f0;padding:12px;border-radius:var(--r);font-size:12px;white-space:pre-wrap">'+H.e(sq)+'</pre>'
           +'<button class="btn bsm bpri" style="position:absolute;top:8px;right:8px" onclick="Pages._copySql()">\uD83D\uDCCB \ubcf5\uc0ac</button>'
           +'</div>',
         foot:'<button class="btn bpri" onclick="Modal.close()">\ud655\uc778</button>'});
     } else if(totalFail>0){
-      const ed=failMsgs.map((m,i)=>'<div style="padding:3px 0;font-size:11px">'+(i+1)+'. '+H.e(m)+'</div>').join('');
+      const ed=failMsgs.map((m,i)=>'<div style="padding:3px 0;font-size:12px">'+(i+1)+'. '+H.e(m)+'</div>').join('');
       Modal.open({title:'\u274c \ub4f1\ub85d \uc2e4\ud328 \uc6d0\uc778',size:'mlg',
         body:'<div style="padding:8px;background:#fef2f2;border-radius:var(--r);margin-bottom:10px;font-size:13px">\u2705 '+totalSuccess+'\uac74 \uc131\uacf5 / \u274c '+totalFail+'\uac74 \uc2e4\ud328</div>'
           +'<div style="background:#1e293b;color:#e2e8f0;padding:10px;border-radius:var(--r);max-height:180px;overflow-y:auto">'+ed+'</div>',
